@@ -25,7 +25,7 @@ func (m Model) layout() layout {
 	listW := max(contentW*2/5, minListWidth)
 	listW = min(listW, contentW)
 	previewW := max(contentW-listW-lipgloss.Width(separator), 0)
-	return layout{contentW: contentW, listW: listW, previewW: previewW, bodyH: max(boxH-4, 0)}
+	return layout{contentW: contentW, listW: listW, previewW: previewW, bodyH: max(boxH-5, 0)}
 }
 
 func (m Model) View() string {
@@ -45,7 +45,7 @@ func (m Model) View() string {
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(Accent).
 		Padding(0, 1).
-		Render(strings.Join([]string{m.promptLine(l.contentW), rule, body}, "\n"))
+		Render(strings.Join([]string{lipgloss.NewStyle().MaxWidth(l.contentW).Render(m.header()), m.promptLine(l.contentW), rule, body}, "\n"))
 	footer := lipgloss.NewStyle().PaddingLeft(2).Render(m.footer(l.contentW))
 	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, lipgloss.JoinVertical(lipgloss.Left, box, footer))
 }
