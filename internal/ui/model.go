@@ -114,7 +114,7 @@ func (m *Model) move(delta int) {
 }
 
 func (m *Model) scroll() {
-	h := m.layout().bodyH
+	h := m.layout().listH
 	if h < 1 {
 		return
 	}
