@@ -1,0 +1,4 @@
+worktree /synthetic/repo
+HEAD 1111111111111111111111111111111111111111
+branch refs/heads/main
+
