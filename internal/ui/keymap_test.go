@@ -35,3 +35,10 @@ func TestKeyMapMatches(t *testing.T) {
 		})
 	}
 }
+
+func TestKeyMapHelp(t *testing.T) {
+	k := newKeyMap()
+	if !key.Matches(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("?")}, k.Help) || k.Help.Help() != (key.Help{Key: "?", Desc: "help"}) {
+		t.Errorf("help binding %+v", k.Help.Help())
+	}
+}

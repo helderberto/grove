@@ -15,8 +15,8 @@ func TestFooterReflectsState(t *testing.T) {
 		want    []string
 		notWant []string
 	}{
-		{"with results", nil, []string{"⏎ resume", "↑ up", "↓ down", "ctrl+a show gone", "ctrl+d preview down", "ctrl+u preview up", "esc quit"}, nil},
-		{"zero results", []tea.Msg{typed("zzzzz")}, []string{"esc quit"}, []string{"resume", "↑ up", "↓ down", "ctrl+d", "ctrl+u"}},
+		{"with results", nil, []string{"⏎ resume", "↑ up", "↓ down", "ctrl+a show gone", "ctrl+d preview down", "ctrl+u preview up", "esc quit", "? help"}, nil},
+		{"zero results", []tea.Msg{typed("zzzzz")}, []string{"esc quit"}, []string{"resume", "↑ up", "↓ down", "ctrl+d", "ctrl+u", "? help"}},
 		{"gone shown", []tea.Msg{tea.KeyMsg{Type: tea.KeyCtrlA}}, []string{"ctrl+a hide gone"}, []string{"show gone"}},
 	}
 	for _, c := range cases {
@@ -39,7 +39,7 @@ func TestFooterReflectsState(t *testing.T) {
 
 func TestFooterTruncates(t *testing.T) {
 	m := newModel(Options{})
-	for _, width := range []int{60, 30, 12} {
+	for _, width := range []int{96, 60, 30, 12} {
 		out := m.footer(width)
 		if w := lipgloss.Width(out); w > width || strings.Contains(out, "\n") {
 			t.Errorf("width %d: got %d %q", width, w, out)
