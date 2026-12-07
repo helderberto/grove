@@ -54,6 +54,7 @@ Homebrew: coming soon.
 
 ```bash
 grove          # open the picker
+grove dash     # lazygit-style dashboard: trees, sessions, preview
 grove ls       # tab-separated list, for scripts
 grove --all    # include gone sessions (also: grove ls --all)
 grove --icons  # Nerd Font icons (also: GROVE_ICONS=1)
@@ -76,6 +77,19 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 | `Esc`, `Ctrl-c`      | Quit                    |
 
 **Tip:** bind grove to a Ghostty keybind, or add `alias gv=grove` to your shell config.
+
+### Dashboard
+
+`grove dash` opens a lazygit-style view. Left: `1 Trees` (repos and their worktrees, found from the directories of your sessions) and `2 Sessions` (sessions of the selected tree). Right: preview of the selected session. It takes `--all` and `--icons` too.
+
+| Key                  | Action                         |
+| -------------------- | ------------------------------ |
+| `1` / `2`            | Jump to Trees / Sessions       |
+| `Tab` / `Shift-Tab`  | Cycle panel focus              |
+| `j` / `k`, `↑` / `↓` | Move within the panel          |
+| `Enter`              | On a tree: focus Sessions. On a session: resume it |
+| `/`                  | Open the fuzzy picker          |
+| `q`, `Esc`, `Ctrl-c` | Quit                           |
 
 ### Inline mode
 
@@ -152,7 +166,7 @@ Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `Resume
 
 - [ ] More agents: Codex
 - [ ] Settings file, vim keymap, and themes such as Catppuccin, Nord and Dracula
-- [ ] Lazygit-style dashboard
+- [x] Lazygit-style dashboard
 - [ ] Prune gone worktrees
 - [ ] Homebrew formula
 - [ ] Open a session in a new Ghostty tab or split
