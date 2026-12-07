@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" width="120" alt="grove logo: a tree drawn as a git graph, the live branch in orange"></p>
+<p align="center"><img src="docs/assets/banner/banner.png" alt="grove: pick up where your coding agents left off"></p>
 
 # helderberto/grove
 
@@ -117,7 +117,7 @@ Run one at a time, so two agents never take the same issue. Setup, tokens and ho
 
 ## Contributing
 
-PRs welcome. Adding an agent is the best way in. See [CONTRIBUTING.md](CONTRIBUTING.md).
+PRs welcome. Adding an agent is the best way in. See [CONTRIBUTING.md](CONTRIBUTING.md). Logo, palette and social images: [docs/brand.md](docs/brand.md).
 
 ---
 
