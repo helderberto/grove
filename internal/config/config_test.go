@@ -1,0 +1,68 @@
+package config
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestPath(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", "/xdg")
+	if got, err := Path(); err != nil || got != "/xdg/grove/config.toml" {
+		t.Errorf("xdg: %q %v", got, err)
+	}
+	t.Setenv("XDG_CONFIG_HOME", "")
+	t.Setenv("HOME", "/home/u")
+	if got, err := Path(); err != nil || got != "/home/u/.config/grove/config.toml" {
+		t.Errorf("home: %q %v", got, err)
+	}
+}
+
+func TestLoad(t *testing.T) {
+	cases := []struct {
+		name, body string
+		want       Config
+		errHas     []string
+	}{
+		{name: "valid", body: "theme = \"branch\"\nkeymap = \"vim\"\nshow_gone = true\n", want: Config{Theme: "branch", Keymap: "vim", ShowGone: true}},
+		{name: "partial", body: "keymap = \"vim\"\n", want: Config{Theme: "branch", Keymap: "vim"}},
+		{name: "unknown key", body: "colour = \"red\"\n", errHas: []string{"colour", "theme", "keymap", "show_gone"}},
+		{name: "bad keymap", body: "keymap = \"emacs\"\n", errHas: []string{"keymap", "emacs", "default", "vim"}},
+		{name: "bad theme", body: "theme = \"nord\"\n", errHas: []string{"theme", "nord", "branch"}},
+		{name: "bad type", body: "show_gone = \"yes\"\n", errHas: []string{"show_gone"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "config.toml")
+			if err := os.WriteFile(path, []byte(c.body), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			got, err := Load(path)
+			if c.errHas == nil {
+				if err != nil || got != c.want {
+					t.Errorf("got %+v %v want %+v", got, err, c.want)
+				}
+				return
+			}
+			if err == nil {
+				t.Fatalf("want error, got %+v", got)
+			}
+			for _, s := range c.errHas {
+				if !strings.Contains(err.Error(), s) {
+					t.Errorf("error %q missing %q", err, s)
+				}
+			}
+		})
+	}
+}
+
+func TestLoadMissingFileIsDefault(t *testing.T) {
+	got, err := Load(filepath.Join(t.TempDir(), "nope.toml"))
+	if err != nil || got != Default() {
+		t.Errorf("got %+v %v", got, err)
+	}
+	if Default() != (Config{Theme: "branch", Keymap: "default"}) {
+		t.Errorf("default %+v", Default())
+	}
+}

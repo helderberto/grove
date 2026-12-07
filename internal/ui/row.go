@@ -11,7 +11,7 @@ func (m Model) renderList(l layout) string {
 	if len(m.items) == 0 {
 		return lipgloss.NewStyle().Foreground(Muted).Render("no matches")
 	}
-	end := min(m.offset+l.bodyH, len(m.items))
+	end := min(m.offset+l.listH, len(m.items))
 	rows := make([]string, 0, end-m.offset)
 	for i := m.offset; i < end; i++ {
 		rows = append(rows, m.renderRow(m.items[i], i == m.cursor, l.listW))
