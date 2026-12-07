@@ -20,6 +20,9 @@ func (m Model) View() string {
 		Render(strings.Join([]string{lipgloss.NewStyle().MaxWidth(l.contentW).Render(m.header()), m.promptLine(l.contentW), rule, m.body(l)}, "\n"))
 	footer := lipgloss.NewStyle().PaddingLeft(2).Render(m.footer(l.contentW))
 	picker := lipgloss.JoinVertical(lipgloss.Left, box, footer)
+	if m.helpOpen {
+		picker = m.helpOverlay()
+	}
 	if m.inline {
 		return picker
 	}
@@ -46,8 +49,12 @@ func (m Model) rule(width int) string {
 
 func (m Model) promptLine(width int) string {
 	count := lipgloss.NewStyle().Foreground(m.theme.Muted).Render(fmt.Sprintf("%d/%d", len(m.items), len(m.visible)))
+	label := ""
+	if mode := m.modeLabel(); mode != "" {
+		label = lipgloss.NewStyle().Foreground(m.theme.Accent).Bold(true).Render(mode) + " "
+	}
 	in := m.input
-	in.Width = max(width-lipgloss.Width(count)-4, 1)
-	gap := max(width-lipgloss.Width(in.View())-lipgloss.Width(count), 1)
-	return in.View() + strings.Repeat(" ", gap) + count
+	in.Width = max(width-lipgloss.Width(label)-lipgloss.Width(count)-4, 1)
+	gap := max(width-lipgloss.Width(label)-lipgloss.Width(in.View())-lipgloss.Width(count), 1)
+	return label + in.View() + strings.Repeat(" ", gap) + count
 }

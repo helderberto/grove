@@ -2,6 +2,7 @@ package ui
 
 import (
 	"strings"
+	"time"
 
 	"github.com/charmbracelet/lipgloss"
 )
@@ -9,36 +10,50 @@ import (
 const labelWidth = 13
 
 func (m Model) renderPreview(width int) string {
-	if len(m.items) == 0 || width <= labelWidth {
+	if len(m.items) == 0 {
 		return ""
 	}
-	it := m.items[m.cursor]
+	return sessionPreview(m.items[m.cursor], previewOptions{Width: width, Icons: m.icons, Now: m.now(), Theme: m.theme})
+}
+
+type previewOptions struct {
+	Width int
+	Icons Icons
+	Now   time.Time
+	Theme Theme
+}
+
+func sessionPreview(it Item, o previewOptions) string {
+	width := o.Width
+	if width <= labelWidth {
+		return ""
+	}
 	s := it.Session
-	text := lipgloss.NewStyle().Foreground(m.theme.Text)
+	text := lipgloss.NewStyle().Foreground(o.Theme.Text)
 	wrap := lipgloss.NewStyle().Width(width)
 	field := func(label, value string, idx []int) string {
-		l := lipgloss.NewStyle().Foreground(m.theme.Muted).Width(labelWidth).Render(label)
-		v := lipgloss.NewStyle().Width(width - labelWidth).Render(m.theme.highlight(value, idx, &text))
+		l := lipgloss.NewStyle().Foreground(o.Theme.Muted).Width(labelWidth).Render(label)
+		v := lipgloss.NewStyle().Width(width - labelWidth).Render(o.Theme.highlight(value, idx, &text))
 		return lipgloss.JoinHorizontal(lipgloss.Top, l, v)
 	}
 	worktree := s.Worktree
 	if worktree == "" {
 		worktree = "-"
 	}
-	agent := lipgloss.NewStyle().Foreground(m.theme.agentColor(s.Agent)).Render(prefix(m.icons.Agent, s.Agent))
-	active := s.LastActive.Local().Format("2006-01-02 15:04") + " (" + relativeTime(m.now(), s.LastActive) + ")"
+	agent := lipgloss.NewStyle().Foreground(o.Theme.agentColor(s.Agent)).Render(prefix(o.Icons.Agent, s.Agent))
+	active := s.LastActive.Local().Format("2006-01-02 15:04") + " (" + relativeTime(o.Now, s.LastActive) + ")"
 	return strings.Join([]string{
 		field("Repo", s.Repo, it.Repo),
-		field("Worktree", prefix(m.icons.Worktree, worktree), shift(it.Worktree, m.icons.Worktree)),
-		field("Branch", prefix(m.icons.Branch, s.Branch), shift(it.Branch, m.icons.Branch)),
+		field("Worktree", prefix(o.Icons.Worktree, worktree), shift(it.Worktree, o.Icons.Worktree)),
+		field("Branch", prefix(o.Icons.Branch, s.Branch), shift(it.Branch, o.Icons.Branch)),
 		field("Path", s.Cwd, nil),
 		field("Agent", agent, nil),
 		field("Session", s.ID, nil),
 		field("Last active", active, nil),
 		"",
-		m.theme.section("First prompt", wrap.Render(m.theme.highlight(s.FirstPrompt, it.Prompt, &text))),
+		o.Theme.section("First prompt", wrap.Render(o.Theme.highlight(s.FirstPrompt, it.Prompt, &text))),
 		"",
-		m.theme.section("Last prompt", wrap.Render(text.Render(s.LastPrompt))),
+		o.Theme.section("Last prompt", wrap.Render(text.Render(s.LastPrompt))),
 	}, "\n")
 }
 

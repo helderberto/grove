@@ -27,6 +27,7 @@ func runConfig(sub string, env Env) int {
 
 type settings struct {
 	showGone bool
+	keymap   string
 	theme    ui.Theme
 }
 
@@ -44,5 +45,5 @@ func loadSettings(fs *flag.FlagSet, env Env) (settings, error) {
 		}
 	})
 	theme, err := ui.ThemeByName(cfg.Theme)
-	return settings{showGone: cfg.ShowGone, theme: theme}, err
+	return settings{showGone: cfg.ShowGone, keymap: cfg.Keymap, theme: theme}, err
 }
