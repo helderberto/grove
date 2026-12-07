@@ -24,6 +24,7 @@ type Session struct {
 	Branch      string
 	LastActive  time.Time
 	FirstPrompt string
+	LastPrompt  string
 	Repo        string
 	Worktree    string
 	Status      Status

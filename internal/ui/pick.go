@@ -12,3 +12,10 @@ func Pick(m Model, opts ...tea.ProgramOption) (*session.Session, error) {
 	}
 	return final.(Model).Chosen(), nil
 }
+
+func ProgramOptions(inline bool) []tea.ProgramOption {
+	if inline {
+		return nil
+	}
+	return []tea.ProgramOption{tea.WithAltScreen()}
+}

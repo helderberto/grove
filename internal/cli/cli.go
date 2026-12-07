@@ -10,24 +10,40 @@ import (
 	"github.com/helderberto/grove/internal/session"
 )
 
+type PickOptions struct {
+	ShowGone, Inline bool
+	Height           int
+}
+
+const (
+	defaultHeight = 15
+	minHeight     = 7
+)
+
 type Env struct {
 	Stdout, Stderr io.Writer
 	Agents         []agent.Agent
 	Version        string
-	Pick           func(list []session.Session, showGone bool) (*session.Session, error)
+	Pick           func(list []session.Session, opts PickOptions) (*session.Session, error)
 	Resume         func(cmd []string, cwd string) error
+	ConfigPath     string
 }
 
 const usage = `Usage:
   grove [--all]       open the session picker
+  grove --inline [--height N]
+                      open the picker under the prompt, N lines tall
   grove ls [--all]    print sessions as tab-separated rows
+  grove config path   print the settings file path
+  grove config init   write a default settings file
   grove --version
 
 Flags:
 `
 
 func Run(args []string, env Env) int {
-	var all, version bool
+	var all, version, inline bool
+	var height int
 	fs := flag.NewFlagSet("grove", flag.ContinueOnError)
 	fs.SetOutput(env.Stderr)
 	fs.Usage = func() {
@@ -36,6 +52,8 @@ func Run(args []string, env Env) int {
 	}
 	fs.BoolVar(&all, "all", false, "include sessions whose directory is gone")
 	fs.BoolVar(&version, "version", false, "print version")
+	fs.BoolVar(&inline, "inline", false, "draw the picker under the prompt instead of full screen")
+	fs.IntVar(&height, "height", defaultHeight, "inline picker height in lines, implies --inline")
 
 	cmd, err := parse(fs, args)
 	if errors.Is(err, flag.ErrHelp) {
@@ -44,13 +62,25 @@ func Run(args []string, env Env) int {
 	if err != nil {
 		return 2
 	}
+	if height < minHeight {
+		fmt.Fprintf(env.Stderr, "grove: --height must be at least %d\n", minHeight)
+		return 2
+	}
 	if version {
 		fmt.Fprintf(env.Stdout, "grove %s\n", env.Version)
 		return 0
 	}
+	if cmd == "config" {
+		return runConfig(fs.Arg(0), env)
+	}
 	if cmd != "" && cmd != "ls" {
 		fmt.Fprintf(env.Stderr, "unknown command %q\n", cmd)
 		fs.Usage()
+		return 2
+	}
+	all, err = showGone(fs, all, env)
+	if err != nil {
+		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 2
 	}
 	list, err := collect(env.Agents)
@@ -62,7 +92,8 @@ func Run(args []string, env Env) int {
 		writeLs(env.Stdout, filterGone(list, all))
 		return 0
 	}
-	return pick(list, all, env)
+	opts := PickOptions{ShowGone: all, Inline: inline || isSet(fs, "height"), Height: height}
+	return pick(list, opts, env)
 }
 
 func parse(fs *flag.FlagSet, args []string) (string, error) {
@@ -102,8 +133,18 @@ func filterGone(list []session.Session, all bool) []session.Session {
 	return out
 }
 
-func pick(list []session.Session, all bool, env Env) int {
-	chosen, err := env.Pick(list, all)
+func isSet(fs *flag.FlagSet, name string) bool {
+	set := false
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == name {
+			set = true
+		}
+	})
+	return set
+}
+
+func pick(list []session.Session, opts PickOptions, env Env) int {
+	chosen, err := env.Pick(list, opts)
 	if err != nil {
 		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 1
