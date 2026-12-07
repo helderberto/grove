@@ -9,8 +9,8 @@ import (
 func (m Model) footer(width int) string {
 	h := help.New()
 	h.Width = width
-	muted := lipgloss.NewStyle().Foreground(Muted)
-	h.Styles.ShortKey = lipgloss.NewStyle().Foreground(Accent)
+	muted := lipgloss.NewStyle().Foreground(m.theme.Muted)
+	h.Styles.ShortKey = lipgloss.NewStyle().Foreground(m.theme.Accent)
 	h.Styles.ShortDesc = muted
 	h.Styles.ShortSeparator = muted
 	h.Styles.Ellipsis = muted

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/helderberto/grove/internal/session"
+	"github.com/helderberto/grove/internal/ui"
 )
 
 func TestInlineFlags(t *testing.T) {
@@ -23,6 +24,7 @@ func TestInlineFlags(t *testing.T) {
 		if code := Run(c.args, h.env); code != 0 {
 			t.Fatalf("%v: code %d: %s", c.args, code, h.errOut.String())
 		}
+		c.want.Theme = ui.Branch
 		if h.picked.opts != c.want {
 			t.Errorf("%v: got %+v want %+v", c.args, h.picked.opts, c.want)
 		}

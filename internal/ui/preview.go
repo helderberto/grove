@@ -13,13 +13,14 @@ func (m Model) renderPreview(width int) string {
 	if len(m.items) == 0 {
 		return ""
 	}
-	return sessionPreview(m.items[m.cursor], previewOptions{Width: width, Icons: m.icons, Now: m.now()})
+	return sessionPreview(m.items[m.cursor], previewOptions{Width: width, Icons: m.icons, Now: m.now(), Theme: m.theme})
 }
 
 type previewOptions struct {
 	Width int
 	Icons Icons
 	Now   time.Time
+	Theme Theme
 }
 
 func sessionPreview(it Item, o previewOptions) string {
@@ -28,18 +29,18 @@ func sessionPreview(it Item, o previewOptions) string {
 		return ""
 	}
 	s := it.Session
-	text := lipgloss.NewStyle().Foreground(Text)
+	text := lipgloss.NewStyle().Foreground(o.Theme.Text)
 	wrap := lipgloss.NewStyle().Width(width)
 	field := func(label, value string, idx []int) string {
-		l := lipgloss.NewStyle().Foreground(Muted).Width(labelWidth).Render(label)
-		v := lipgloss.NewStyle().Width(width - labelWidth).Render(highlight(value, idx, &text))
+		l := lipgloss.NewStyle().Foreground(o.Theme.Muted).Width(labelWidth).Render(label)
+		v := lipgloss.NewStyle().Width(width - labelWidth).Render(o.Theme.highlight(value, idx, &text))
 		return lipgloss.JoinHorizontal(lipgloss.Top, l, v)
 	}
 	worktree := s.Worktree
 	if worktree == "" {
 		worktree = "-"
 	}
-	agent := lipgloss.NewStyle().Foreground(agentColor(s.Agent)).Render(prefix(o.Icons.Agent, s.Agent))
+	agent := lipgloss.NewStyle().Foreground(o.Theme.agentColor(s.Agent)).Render(prefix(o.Icons.Agent, s.Agent))
 	active := s.LastActive.Local().Format("2006-01-02 15:04") + " (" + relativeTime(o.Now, s.LastActive) + ")"
 	return strings.Join([]string{
 		field("Repo", s.Repo, it.Repo),
@@ -50,14 +51,14 @@ func sessionPreview(it Item, o previewOptions) string {
 		field("Session", s.ID, nil),
 		field("Last active", active, nil),
 		"",
-		section("First prompt", wrap.Render(highlight(s.FirstPrompt, it.Prompt, &text))),
+		o.Theme.section("First prompt", wrap.Render(o.Theme.highlight(s.FirstPrompt, it.Prompt, &text))),
 		"",
-		section("Last prompt", wrap.Render(text.Render(s.LastPrompt))),
+		o.Theme.section("Last prompt", wrap.Render(text.Render(s.LastPrompt))),
 	}, "\n")
 }
 
-func section(label, body string) string {
-	l := lipgloss.NewStyle().Foreground(Muted).Render(label)
+func (t Theme) section(label, body string) string {
+	l := lipgloss.NewStyle().Foreground(t.Muted).Render(label)
 	return l + "\n" + body
 }
 
@@ -72,16 +73,16 @@ func (m *Model) resetPreview() {
 	m.preview.GotoTop()
 }
 
-func agentColor(name string) lipgloss.Color {
+func (t Theme) agentColor(name string) lipgloss.Color {
 	switch name {
 	case "codex":
-		return AgentCodex
+		return t.AgentCodex
 	case "copilot":
-		return AgentCopilot
+		return t.AgentCopilot
 	case "gemini":
-		return AgentGemini
+		return t.AgentGemini
 	case "grok":
-		return AgentGrok
+		return t.AgentGrok
 	}
-	return AgentClaude
+	return t.AgentClaude
 }

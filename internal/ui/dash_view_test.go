@@ -48,8 +48,8 @@ func TestDashViewFocusedBorderColor(t *testing.T) {
 	prev := lipgloss.ColorProfile()
 	lipgloss.SetColorProfile(termenv.TrueColor)
 	t.Cleanup(func() { lipgloss.SetColorProfile(prev) })
-	accent := termenv.TrueColor.Color(string(Accent)).Sequence(false)
-	inactive := termenv.TrueColor.Color(string(BorderInactive)).Sequence(false)
+	accent := termenv.TrueColor.Color(string(Branch.Accent)).Sequence(false)
+	inactive := termenv.TrueColor.Color(string(Branch.Border)).Sequence(false)
 	cases := []struct {
 		name          string
 		keys          []tea.Msg
@@ -67,6 +67,22 @@ func TestDashViewFocusedBorderColor(t *testing.T) {
 			}
 			if got := borderBefore(out, c.idle); !strings.Contains(got, inactive) || strings.Contains(got, accent) {
 				t.Errorf("%s border %q not inactive", c.idle, got)
+			}
+		})
+	}
+}
+
+func TestDashViewUsesTheme(t *testing.T) {
+	prev := lipgloss.ColorProfile()
+	lipgloss.SetColorProfile(termenv.TrueColor)
+	t.Cleanup(func() { lipgloss.SetColorProfile(prev) })
+	for _, th := range []Theme{Branch, nord} {
+		t.Run(th.Name, func(t *testing.T) {
+			d := NewDash(sampleTrees(), DashOptions{Theme: th})
+			next, _ := d.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
+			accent := termenv.TrueColor.Color(string(th.Accent)).Sequence(false)
+			if out := next.(Dash).View(); !strings.Contains(out, accent) {
+				t.Errorf("view lacks %s accent", th.Name)
 			}
 		})
 	}

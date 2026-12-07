@@ -13,14 +13,14 @@ type headerState struct {
 	Agent      string
 }
 
-func headerText(s headerState) string {
-	muted := lipgloss.NewStyle().Foreground(Muted)
+func headerText(s headerState, t Theme) string {
+	muted := lipgloss.NewStyle().Foreground(t.Muted)
 	gone := fmt.Sprintf("%d gone", s.Gone)
 	if s.Gone > 0 {
 		if !s.ShowGone {
 			gone += " (hidden)"
 		}
-		gone = lipgloss.NewStyle().Foreground(Gone).Render(gone)
+		gone = lipgloss.NewStyle().Foreground(t.Gone).Render(gone)
 	} else {
 		gone = muted.Render(gone)
 	}
@@ -41,5 +41,5 @@ func (m Model) header() string {
 			s.Live++
 		}
 	}
-	return headerText(s)
+	return headerText(s, m.theme)
 }

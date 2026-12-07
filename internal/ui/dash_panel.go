@@ -11,12 +11,13 @@ type panel struct {
 	Body          []string
 	Width, Height int
 	Focused       bool
+	Theme         Theme
 }
 
 func (p panel) render() string {
-	color := BorderInactive
+	color := p.Theme.Border
 	if p.Focused {
-		color = Accent
+		color = p.Theme.Accent
 	}
 	border := lipgloss.NewStyle().Foreground(color)
 	innerW, innerH := max(p.Width-2, 1), max(p.Height-2, 1)
@@ -39,15 +40,16 @@ type dashRow struct {
 type rowStyle struct {
 	Width    int
 	Selected bool
+	Theme    Theme
 }
 
 func (r dashRow) render(o rowStyle) string {
-	base := lipgloss.NewStyle().Foreground(Text)
-	muted := lipgloss.NewStyle().Foreground(Muted)
+	base := lipgloss.NewStyle().Foreground(o.Theme.Text)
+	muted := lipgloss.NewStyle().Foreground(o.Theme.Muted)
 	marker := " "
 	if o.Selected {
-		base, muted = base.Background(SelectionBg), muted.Background(SelectionBg)
-		marker = base.Foreground(Accent).Render("▌")
+		base, muted = base.Background(o.Theme.Selection), muted.Background(o.Theme.Selection)
+		marker = base.Foreground(o.Theme.Accent).Render("▌")
 	}
 	icon := ""
 	if r.Icon != "" {

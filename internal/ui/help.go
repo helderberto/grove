@@ -46,9 +46,9 @@ func (m Model) helpGroups() []helpGroup {
 }
 
 func (m Model) helpOverlay() string {
-	title := lipgloss.NewStyle().Foreground(Accent).Bold(true)
-	keyStyle := lipgloss.NewStyle().Foreground(Accent).Width(m.helpKeyWidth() + 2)
-	desc := lipgloss.NewStyle().Foreground(Text)
+	title := lipgloss.NewStyle().Foreground(m.theme.Accent).Bold(true)
+	keyStyle := lipgloss.NewStyle().Foreground(m.theme.Accent).Width(m.helpKeyWidth() + 2)
+	desc := lipgloss.NewStyle().Foreground(m.theme.Text)
 	var lines []string
 	for i, g := range m.helpGroups() {
 		if i > 0 {
@@ -61,7 +61,7 @@ func (m Model) helpOverlay() string {
 	}
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
-		BorderForeground(Accent).
+		BorderForeground(m.theme.Accent).
 		Padding(0, 2).
 		Render(strings.Join(lines, "\n"))
 }

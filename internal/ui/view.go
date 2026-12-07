@@ -15,7 +15,7 @@ func (m Model) View() string {
 	rule := m.rule(l.contentW)
 	box := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
-		BorderForeground(Accent).
+		BorderForeground(m.theme.Accent).
 		Padding(0, 1).
 		Render(strings.Join([]string{lipgloss.NewStyle().MaxWidth(l.contentW).Render(m.header()), m.promptLine(l.contentW), rule, m.body(l)}, "\n"))
 	footer := lipgloss.NewStyle().PaddingLeft(2).Render(m.footer(l.contentW))
@@ -38,20 +38,20 @@ func (m Model) body(l layout) string {
 	if l.mode == vertical {
 		return strings.Join([]string{list, m.rule(l.contentW), preview}, "\n")
 	}
-	sepRow := lipgloss.NewStyle().Foreground(BorderInactive).Render(separator)
+	sepRow := lipgloss.NewStyle().Foreground(m.theme.Border).Render(separator)
 	sepCol := strings.TrimSuffix(strings.Repeat(sepRow+"\n", l.listH), "\n")
 	return lipgloss.JoinHorizontal(lipgloss.Top, list, sepCol, preview)
 }
 
 func (m Model) rule(width int) string {
-	return lipgloss.NewStyle().Foreground(BorderInactive).Render(strings.Repeat("─", width))
+	return lipgloss.NewStyle().Foreground(m.theme.Border).Render(strings.Repeat("─", width))
 }
 
 func (m Model) promptLine(width int) string {
-	count := lipgloss.NewStyle().Foreground(Muted).Render(fmt.Sprintf("%d/%d", len(m.items), len(m.visible)))
+	count := lipgloss.NewStyle().Foreground(m.theme.Muted).Render(fmt.Sprintf("%d/%d", len(m.items), len(m.visible)))
 	label := ""
 	if mode := m.modeLabel(); mode != "" {
-		label = lipgloss.NewStyle().Foreground(Accent).Bold(true).Render(mode) + " "
+		label = lipgloss.NewStyle().Foreground(m.theme.Accent).Bold(true).Render(mode) + " "
 	}
 	in := m.input
 	in.Width = max(width-lipgloss.Width(label)-lipgloss.Width(count)-4, 1)

@@ -29,7 +29,7 @@ func TestLoad(t *testing.T) {
 		{name: "partial", body: "keymap = \"vim\"\n", want: Config{Theme: "branch", Keymap: "vim"}},
 		{name: "unknown key", body: "colour = \"red\"\n", errHas: []string{"colour", "theme", "keymap", "show_gone"}},
 		{name: "bad keymap", body: "keymap = \"emacs\"\n", errHas: []string{"keymap", "emacs", "default", "vim"}},
-		{name: "bad theme", body: "theme = \"nord\"\n", errHas: []string{"theme", "nord", "branch"}},
+		{name: "theme left to the ui", body: "theme = \"nord\"\n", want: Config{Theme: "nord", Keymap: "default"}},
 		{name: "bad type", body: "show_gone = \"yes\"\n", errHas: []string{"show_gone"}},
 	}
 	for _, c := range cases {

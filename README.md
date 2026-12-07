@@ -59,6 +59,8 @@ grove ls       # tab-separated list, for scripts
 grove --all    # include gone sessions (also: grove ls --all)
 grove --icons  # Nerd Font icons (also: GROVE_ICONS=1)
 grove --inline # draw under the prompt, 15 lines tall (no full screen)
+grove --theme nord  # pick a color theme for this run
+grove themes   # list themes, each with a color sample
 grove --height 25  # inline, 25 lines tall
 grove --version
 grove --help
@@ -152,7 +154,7 @@ Full example, with the defaults:
 ```toml
 # grove settings. Delete a line to use its default.
 
-# Color theme. Allowed: "branch".
+# Color theme. "grove themes" lists them. The --theme flag overrides it.
 theme = "branch"
 
 # Picker key bindings. Allowed: "default", "vim".
@@ -163,6 +165,26 @@ show_gone = false
 ```
 
 CLI flags win over the file, and the file wins over defaults. An unknown key or invalid value exits with code 2 and names the key and its allowed values.
+
+### Themes
+
+Set `theme` in the file or pass `--theme <name>`. An unknown name exits with code 2 and lists the available ones.
+
+| Theme | Family |
+| --- | --- |
+| `branch` | grove default |
+| `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte` | [Catppuccin](https://catppuccin.com/palette) |
+| `nord` | [Nord](https://www.nordtheme.com) |
+| `dracula` | [Dracula](https://draculatheme.com) |
+| `gruvbox-dark`, `gruvbox-light` | [Gruvbox](https://github.com/morhetz/gruvbox) |
+| `tokyo-night` | [Tokyo Night](https://github.com/folke/tokyonight.nvim) |
+| `rose-pine`, `rose-pine-dawn` | [Rosé Pine](https://rosepinetheme.com) |
+| `solarized-dark`, `solarized-light` | [Solarized](https://ethanschoonover.com/solarized) |
+| `everforest-dark` | [Everforest](https://github.com/sainnhe/everforest) |
+| `kanagawa` | [Kanagawa](https://github.com/rebelot/kanagawa.nvim) |
+| `one-dark` | [One Dark](https://github.com/atom/atom/tree/master/packages/one-dark-syntax) |
+
+Every theme keeps text, muted, accent and match at 4.5:1 contrast or more on its background. Where an upstream palette falls short, only the muted color is adjusted.
 
 ---
 

@@ -9,12 +9,14 @@ import (
 	"github.com/helderberto/grove/internal/agent"
 	"github.com/helderberto/grove/internal/git"
 	"github.com/helderberto/grove/internal/session"
+	"github.com/helderberto/grove/internal/ui"
 )
 
 type PickOptions struct {
 	ShowGone, Inline, Icons bool
 	Height                  int
 	Keymap                  string
+	Theme                   ui.Theme
 }
 
 const (
@@ -35,13 +37,15 @@ type Env struct {
 }
 
 const usage = `Usage:
-  grove [--all] [--icons]  open the session picker
+  grove [--all] [--icons] [--theme NAME]
+                           open the session picker
   grove --inline [--height N]
                            open the picker under the prompt, N lines tall
   grove dash [--all]       open the lazygit-style dashboard
   grove ls [--all]         print sessions as tab-separated rows
   grove config path        print the settings file path
   grove config init        write a default settings file
+  grove themes             list color themes with a sample
   grove --version
 
 Flags:
@@ -61,6 +65,7 @@ func Run(args []string, env Env) int {
 	fs.BoolVar(&version, "version", false, "print version")
 	fs.BoolVar(&inline, "inline", false, "draw the picker under the prompt instead of full screen")
 	fs.IntVar(&height, "height", defaultHeight, "inline picker height in lines, implies --inline")
+	fs.String("theme", "", "color theme, see grove themes")
 
 	cmd, err := parse(fs, args)
 	if errors.Is(err, flag.ErrHelp) {
@@ -80,12 +85,16 @@ func Run(args []string, env Env) int {
 	if cmd == "config" {
 		return runConfig(fs.Arg(0), env)
 	}
+	if cmd == "themes" {
+		writeThemes(env.Stdout)
+		return 0
+	}
 	if cmd != "" && cmd != "ls" && cmd != "dash" {
 		fmt.Fprintf(env.Stderr, "unknown command %q\n", cmd)
 		fs.Usage()
 		return 2
 	}
-	cfg, err := loadConfig(fs, all, env)
+	s, err := loadSettings(fs, env)
 	if err != nil {
 		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 2
@@ -96,10 +105,10 @@ func Run(args []string, env Env) int {
 		return 1
 	}
 	if cmd == "ls" {
-		writeLs(env.Stdout, filterGone(list, cfg.ShowGone))
+		writeLs(env.Stdout, filterGone(list, s.showGone))
 		return 0
 	}
-	opts := PickOptions{ShowGone: cfg.ShowGone, Keymap: cfg.Keymap, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
+	opts := PickOptions{ShowGone: s.showGone, Keymap: s.keymap, Theme: s.theme, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
 	if cmd == "dash" {
 		return dash(list, opts, env)
 	}

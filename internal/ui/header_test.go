@@ -21,7 +21,7 @@ func TestHeaderText(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := headerText(tt.state); got != tt.want {
+			if got := headerText(tt.state, Branch); got != tt.want {
 				t.Errorf("got %q want %q", got, tt.want)
 			}
 		})

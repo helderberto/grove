@@ -23,11 +23,11 @@ func (d Dash) View() string {
 	treesH := bodyH / 2
 	sessionsH := bodyH - treesH
 	left := lipgloss.JoinVertical(lipgloss.Left,
-		panel{Title: "1 Trees", Body: d.treeRows(leftW-2, treesH-2), Width: leftW, Height: treesH, Focused: d.focus == treesPanel}.render(),
-		panel{Title: "2 Sessions", Body: d.sessionRows(leftW-2, sessionsH-2), Width: leftW, Height: sessionsH, Focused: d.focus == sessionsPanel}.render(),
+		panel{Title: "1 Trees", Body: d.treeRows(leftW-2, treesH-2), Width: leftW, Height: treesH, Focused: d.focus == treesPanel, Theme: d.theme}.render(),
+		panel{Title: "2 Sessions", Body: d.sessionRows(leftW-2, sessionsH-2), Width: leftW, Height: sessionsH, Focused: d.focus == sessionsPanel, Theme: d.theme}.render(),
 	)
 	previewW := d.width - leftW
-	preview := panel{Title: "Preview", Body: d.previewRows(previewW - 2), Width: previewW, Height: bodyH}.render()
+	preview := panel{Title: "Preview", Body: d.previewRows(previewW - 2), Width: previewW, Height: bodyH, Theme: d.theme}.render()
 	return lipgloss.JoinHorizontal(lipgloss.Top, left, preview) + "\n" + d.dashFooter()
 }
 
@@ -37,10 +37,10 @@ func (d Dash) treeRows(width, height int) []string {
 	for i := start; i < min(start+height, len(d.trees)); i++ {
 		t := d.trees[i]
 		r := dashRow{Label: t.Label(), Right: strconv.Itoa(len(t.Sessions))}
-		rows = append(rows, r.render(rowStyle{Width: width, Selected: i == d.tree}))
+		rows = append(rows, r.render(rowStyle{Width: width, Selected: i == d.tree, Theme: d.theme}))
 	}
 	if len(rows) == 0 {
-		return []string{lipgloss.NewStyle().Foreground(Muted).Render(" no trees")}
+		return []string{lipgloss.NewStyle().Foreground(d.theme.Muted).Render(" no trees")}
 	}
 	return rows
 }
@@ -53,14 +53,14 @@ func (d Dash) sessionRows(width, height int) []string {
 		s := list[i]
 		r := dashRow{
 			Icon:      d.icons.Status(s.Status),
-			IconColor: statusColor(s.Status),
+			IconColor: d.theme.statusColor(s.Status),
 			Label:     s.Agent + " " + session.CollapseText(s.FirstPrompt, width),
 			Right:     relativeTime(d.now(), s.LastActive),
 		}
-		rows = append(rows, r.render(rowStyle{Width: width, Selected: i == d.sess}))
+		rows = append(rows, r.render(rowStyle{Width: width, Selected: i == d.sess, Theme: d.theme}))
 	}
 	if len(rows) == 0 {
-		return []string{lipgloss.NewStyle().Foreground(Muted).Render(" no sessions")}
+		return []string{lipgloss.NewStyle().Foreground(d.theme.Muted).Render(" no sessions")}
 	}
 	return rows
 }
@@ -70,13 +70,13 @@ func (d Dash) previewRows(width int) []string {
 	if !ok {
 		return nil
 	}
-	text := sessionPreview(Item{Session: s}, previewOptions{Width: width - 2, Icons: d.icons, Now: d.now()})
+	text := sessionPreview(Item{Session: s}, previewOptions{Width: width - 2, Icons: d.icons, Now: d.now(), Theme: d.theme})
 	return strings.Split(lipgloss.NewStyle().PaddingLeft(1).Render(text), "\n")
 }
 
 func (d Dash) dashFooter() string {
-	key := lipgloss.NewStyle().Foreground(Accent)
-	muted := lipgloss.NewStyle().Foreground(Muted)
+	key := lipgloss.NewStyle().Foreground(d.theme.Accent)
+	muted := lipgloss.NewStyle().Foreground(d.theme.Muted)
 	parts := [][2]string{{"1/2", "panel"}, {"tab", "cycle"}, {"j/k", "move"}, {"⏎", "resume"}, {"/", "search"}, {"q", "quit"}}
 	out := make([]string, len(parts))
 	for i, p := range parts {

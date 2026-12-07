@@ -16,6 +16,7 @@ type Options struct {
 	Inline   bool
 	Keymap   string
 	Height   int
+	Theme    Theme
 	Now      func() time.Time
 }
 
@@ -42,19 +43,24 @@ type Model struct {
 	inlineH   int
 	quitting  bool
 	helpOpen  bool
+	theme     Theme
 }
 
 func New(list []session.Session, opts Options) Model {
+	theme := opts.Theme
+	if theme.Name == "" {
+		theme = Branch
+	}
 	in := textinput.New()
 	in.Prompt = "> "
-	in.PromptStyle = in.PromptStyle.Foreground(Accent)
-	in.TextStyle = in.TextStyle.Foreground(Text)
+	in.PromptStyle = in.PromptStyle.Foreground(theme.Accent)
+	in.TextStyle = in.TextStyle.Foreground(theme.Text)
 	in.Focus()
 	now := opts.Now
 	if now == nil {
 		now = time.Now
 	}
-	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons)}
+	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons), theme: theme}
 	if opts.Keymap == "vim" {
 		m.vim, m.vimKeys = true, newVimKeyMap()
 		m.input.Blur()

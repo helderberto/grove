@@ -38,13 +38,13 @@ func main() {
 		Version: versionFrom(version, info),
 		Getenv:  os.Getenv,
 		Pick: func(list []session.Session, o cli.PickOptions) (*session.Session, error) {
-			m := ui.New(list, ui.Options{ShowGone: o.ShowGone, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap})
+			m := ui.New(list, ui.Options{ShowGone: o.ShowGone, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap, Theme: o.Theme})
 			return ui.Pick(m, ui.ProgramOptions(o.Inline)...)
 		},
 		Resume:    cli.DefaultLauncher().Resume,
 		Worktrees: git.List,
 		Dash: func(trees []git.Tree, o cli.PickOptions) (cli.DashResult, error) {
-			d, err := ui.RunDash(ui.NewDash(trees, ui.DashOptions{Icons: o.Icons}), ui.ProgramOptions(false)...)
+			d, err := ui.RunDash(ui.NewDash(trees, ui.DashOptions{Icons: o.Icons, Theme: o.Theme}), ui.ProgramOptions(false)...)
 			return cli.DashResult{Session: d.Chosen(), Search: d.Search()}, err
 		},
 		ConfigPath: cfgPath,

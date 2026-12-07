@@ -19,6 +19,7 @@ const (
 type DashOptions struct {
 	Icons bool
 	Now   func() time.Time
+	Theme Theme
 }
 
 type Dash struct {
@@ -31,6 +32,7 @@ type Dash struct {
 	chosen        *session.Session
 	search        bool
 	quitting      bool
+	theme         Theme
 }
 
 func NewDash(trees []git.Tree, opts DashOptions) Dash {
@@ -38,7 +40,11 @@ func NewDash(trees []git.Tree, opts DashOptions) Dash {
 	if now == nil {
 		now = time.Now
 	}
-	return Dash{trees: trees, icons: IconSet(opts.Icons), now: now}
+	theme := opts.Theme
+	if theme.Name == "" {
+		theme = Branch
+	}
+	return Dash{trees: trees, icons: IconSet(opts.Icons), now: now, theme: theme}
 }
 
 func (d Dash) Chosen() *session.Session { return d.chosen }
