@@ -10,6 +10,8 @@ import (
 
 type Options struct {
 	ShowGone bool
+	Inline   bool
+	Height   int
 	Now      func() time.Time
 }
 
@@ -25,6 +27,9 @@ type Model struct {
 	height   int
 	chosen   *session.Session
 	now      func() time.Time
+	inline   bool
+	inlineH  int
+	quitting bool
 }
 
 func New(list []session.Session, opts Options) Model {
@@ -37,7 +42,7 @@ func New(list []session.Session, opts Options) Model {
 	if now == nil {
 		now = time.Now
 	}
-	m := Model{sessions: list, input: in, showGone: opts.ShowGone, now: now}
+	m := Model{sessions: list, input: in, showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height}
 	m.refilter()
 	return m
 }
@@ -50,6 +55,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+		if m.inline {
+			m.height = min(msg.Height, m.inlineH)
+		}
 		m.scroll()
 		return m, nil
 	case tea.KeyMsg:
@@ -69,6 +77,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 	switch msg.String() {
 	case "ctrl+c", "esc":
+		m.quitting = true
 		return m, tea.Quit, true
 	case "enter":
 		if len(m.items) == 0 {
@@ -76,6 +85,7 @@ func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 		}
 		c := m.items[m.cursor].Session
 		m.chosen = &c
+		m.quitting = true
 		return m, tea.Quit, true
 	case "up", "ctrl+p":
 		m.move(-1)
