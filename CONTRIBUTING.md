@@ -55,6 +55,8 @@ When in doubt, open an issue first to discuss scope.
 
 Requires Go, `make` and [golangci-lint](https://golangci-lint.run): `brew install go golangci-lint`.
 
+With [asdf](https://asdf-vm.com), `.tool-versions` pins Go: `asdf plugin add golang && asdf install`.
+
 ```bash
 git clone https://github.com/<you>/grove.git
 cd grove
