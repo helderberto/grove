@@ -44,6 +44,10 @@ func loadSettings(fs *flag.FlagSet, env Env) (settings, error) {
 			cfg.Theme = f.Value.String()
 		}
 	})
-	theme, err := ui.ThemeByName(cfg.Theme)
+	themes, err := loadThemes(cfg, env)
+	if err != nil {
+		return settings{}, err
+	}
+	theme, err := ui.Lookup(themes, cfg.Theme)
 	return settings{showGone: cfg.ShowGone, keymap: cfg.Keymap, theme: theme}, err
 }

@@ -187,6 +187,23 @@ Set `theme` in the file or pass `--theme <name>`. An unknown name exits with cod
 
 Every theme keeps text, muted, accent and match at 4.5:1 contrast or more on its background. Where an upstream palette falls short, only the muted color is adjusted.
 
+#### Custom themes
+
+Define a theme in a `[themes.<name>]` table, then select it like a built-in one:
+
+```toml
+theme = "midnight"
+
+[themes.midnight]
+base = "nord"        # built-in to inherit unset roles from, default "branch"
+accent = "#FF8800"
+selection = "#2B3A55"
+```
+
+Roles: `bg`, `panel`, `border`, `selection`, `text`, `muted`, `accent`, `match`, `live`, `stale`, `gone`, `agent_claude`, `agent_codex`, `agent_copilot`, `agent_gemini`, `agent_grok`. Colors are `#RRGGBB` hex. An invalid hex or unknown role exits with code 2 and names the key, such as `themes.midnight.accent`.
+
+Custom themes show in `grove themes` after the built-ins. A custom theme named like a built-in replaces it and prints a warning on stderr. Contrast is up to you.
+
 ---
 
 ## How it works
