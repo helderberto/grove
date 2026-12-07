@@ -1,5 +1,7 @@
 .PHONY: build test vet fmt lint install
 
+export GOPATH ?= $(HOME)/go
+
 build:
 	go build -o grove .
 
