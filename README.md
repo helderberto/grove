@@ -121,4 +121,4 @@ PRs welcome. Adding an agent is the best way in. See [CONTRIBUTING.md](CONTRIBUT
 
 ## License
 
-[MIT](LICENSE) © Helder Burato Berto
+[MIT](LICENSE) © [Helder Berto](https://github.com/helderberto)
