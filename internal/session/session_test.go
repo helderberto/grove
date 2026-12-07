@@ -32,7 +32,9 @@ func TestStatusFor(t *testing.T) {
 		t.Errorf("missing dir: got %q", got)
 	}
 	f := t.TempDir() + "/file"
-	os.WriteFile(f, nil, 0o600)
+	if err := os.WriteFile(f, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
 	if got := StatusFor(f); got != StatusGone {
 		t.Errorf("file: got %q", got)
 	}

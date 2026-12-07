@@ -70,10 +70,14 @@ func TestSessionsMissingRoot(t *testing.T) {
 func TestSessionsHugeLine(t *testing.T) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "p")
-	os.Mkdir(dir, 0o755)
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	huge := `{"type":"file-history-snapshot","blob":"` + strings.Repeat("x", 5<<20) + `"}`
 	user := `{"type":"user","cwd":"` + root + `","sessionId":"s1","timestamp":"2026-01-01T00:00:00Z","message":{"content":"hi"}}`
-	os.WriteFile(filepath.Join(dir, "s1.jsonl"), []byte(huge+"\n"+user+"\n"), 0o600)
+	if err := os.WriteFile(filepath.Join(dir, "s1.jsonl"), []byte(huge+"\n"+user+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	list, err := New(root).Sessions()
 	if err != nil || len(list) != 1 || list[0].Status != session.StatusLive {
 		t.Errorf("got %+v %v", list, err)

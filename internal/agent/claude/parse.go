@@ -38,7 +38,7 @@ func parseFile(path string) (session.Session, bool) {
 	if err != nil {
 		return session.Session{}, false
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	var s session.Session
 	sc := bufio.NewScanner(f)
