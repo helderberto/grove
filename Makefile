@@ -1,5 +1,7 @@
 .PHONY: build test vet fmt lint install
 
+export GOMODCACHE ?= $(HOME)/go/pkg/mod
+
 build:
 	go build -o grove .
 
