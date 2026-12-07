@@ -1,0 +1,2 @@
+{"timestamp":"2026-01-03T09:00:00.000Z","type":"session_meta","payload":{"id":"33333333-3333-4333-8333-333333333333","cwd":"/synthetic/repo-three","timestamp":"2026-01-03T09:00:00.000Z","source":"exec"}}
+{"timestamp":"2026-01-03T09:00:01.000Z","type":"event_msg","payload":{"type":"user_message","message":"non-interactive run"}}

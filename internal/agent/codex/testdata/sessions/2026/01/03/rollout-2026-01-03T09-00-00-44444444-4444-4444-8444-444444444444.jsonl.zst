@@ -1,0 +1,2 @@
+{"timestamp":"2026-01-03T09:00:00.000Z","type":"session_meta","payload":{"id":"44444444-4444-4444-8444-444444444444","cwd":"/synthetic/repo-four","timestamp":"2026-01-03T09:00:00.000Z","source":"cli"}}
+{"timestamp":"2026-01-03T09:00:01.000Z","type":"event_msg","payload":{"type":"user_message","message":"archived"}}
