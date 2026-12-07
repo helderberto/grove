@@ -89,7 +89,7 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 | Claude Code | ✅ Supported |
 | Codex CLI | 🗺️ Planned ([#20](https://github.com/helderberto/grove/issues/20)) |
 | Grok Build | 🗺️ Planned ([#21](https://github.com/helderberto/grove/issues/21)) |
-| GitHub Copilot CLI | 🗺️ Planned ([#22](https://github.com/helderberto/grove/issues/22)) |
+| GitHub Copilot CLI | ✅ Supported |
 | Gemini CLI | 🗺️ Planned ([#23](https://github.com/helderberto/grove/issues/23)) |
 | VS Code chat | ❌ Can't be resumed from a terminal |
 
