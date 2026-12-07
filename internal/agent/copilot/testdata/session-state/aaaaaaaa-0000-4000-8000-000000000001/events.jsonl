@@ -1,0 +1,4 @@
+{"type":"session.start","data":{"sessionId":"aaaaaaaa-0000-4000-8000-000000000001"},"timestamp":"2026-03-01T10:00:00.000Z"}
+{not json
+{"type":"user.message","data":{"content":"fix the\n  parser please"},"timestamp":"2026-03-01T10:00:01.000Z"}
+{"type":"user.message","data":{"content":"second prompt"},"timestamp":"2026-03-01T10:05:00.000Z"}

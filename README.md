@@ -117,7 +117,7 @@ CLI flags win over the file, and the file wins over defaults. An unknown key or 
 | Claude Code | ✅ Supported |
 | Codex CLI | 🗺️ Planned ([#20](https://github.com/helderberto/grove/issues/20)) |
 | Grok Build | ✅ Supported |
-| GitHub Copilot CLI | 🗺️ Planned ([#22](https://github.com/helderberto/grove/issues/22)) |
+| GitHub Copilot CLI | ✅ Supported |
 | Gemini CLI | 🗺️ Planned ([#23](https://github.com/helderberto/grove/issues/23)) |
 | VS Code chat | ❌ Can't be resumed from a terminal |
 

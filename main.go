@@ -8,6 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/helderberto/grove/internal/agent"
 	"github.com/helderberto/grove/internal/agent/claude"
+	"github.com/helderberto/grove/internal/agent/copilot"
 	"github.com/helderberto/grove/internal/agent/grok"
 	"github.com/helderberto/grove/internal/cli"
 	"github.com/helderberto/grove/internal/config"
@@ -48,11 +49,15 @@ func defaultAgents() ([]agent.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
+	copilotRoot, err := copilot.DefaultRoot()
+	if err != nil {
+		return nil, err
+	}
 	grokRoot, err := grok.DefaultRoot()
 	if err != nil {
 		return nil, err
 	}
-	return []agent.Agent{claude.New(claudeRoot), grok.New(grokRoot)}, nil
+	return []agent.Agent{claude.New(claudeRoot), grok.New(grokRoot), copilot.New(copilotRoot)}, nil
 }
 
 func versionFrom(v string, info *debug.BuildInfo) string {
