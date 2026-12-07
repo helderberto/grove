@@ -12,11 +12,11 @@ func TestInlineFlags(t *testing.T) {
 		args []string
 		want PickOptions
 	}{
-		{nil, PickOptions{Height: 15}},
-		{[]string{"--inline"}, PickOptions{Inline: true, Height: 15}},
-		{[]string{"--inline", "--height", "10"}, PickOptions{Inline: true, Height: 10}},
-		{[]string{"--height", "20"}, PickOptions{Inline: true, Height: 20}},
-		{[]string{"--inline", "--all"}, PickOptions{Inline: true, Height: 15, ShowGone: true}},
+		{nil, PickOptions{Height: 15, Keymap: "default"}},
+		{[]string{"--inline"}, PickOptions{Inline: true, Height: 15, Keymap: "default"}},
+		{[]string{"--inline", "--height", "10"}, PickOptions{Inline: true, Height: 10, Keymap: "default"}},
+		{[]string{"--height", "20"}, PickOptions{Inline: true, Height: 20, Keymap: "default"}},
+		{[]string{"--inline", "--all"}, PickOptions{Inline: true, Height: 15, ShowGone: true, Keymap: "default"}},
 	}
 	for _, c := range cases {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})

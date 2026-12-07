@@ -76,6 +76,33 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 | `?`                  | Toggle help (typed into the filter when it has text) |
 | `Esc`, `Ctrl-c`      | Quit                    |
 
+#### Vim keymap
+
+Set `keymap = "vim"` in the [config](#configuration) for modal keys. The prompt line shows the mode, `NORMAL` or `FILTER`. grove starts in normal mode.
+
+Normal mode:
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| `j` / `k`, `↓` / `↑` | Move selection          |
+| `gg` / `G`           | Jump to top / bottom    |
+| `Enter`              | Resume the session      |
+| `/`, `i`             | Enter filter mode       |
+| `Ctrl-a`             | Toggle gone sessions    |
+| `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
+| `q`, `Esc`, `Ctrl-c` | Quit                    |
+| `?`                  | Toggle help             |
+
+Filter mode:
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| type                 | Filter sessions         |
+| `↑` / `↓`, `Ctrl-p` / `Ctrl-n` | Move selection |
+| `Enter`              | Resume the session      |
+| `Esc`                | Back to normal mode, keeping the query |
+| `Ctrl-c`             | Quit                    |
+
 **Tip:** bind grove to a Ghostty keybind, or add `alias gv=grove` to your shell config.
 
 ### Dashboard

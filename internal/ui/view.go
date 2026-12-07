@@ -49,8 +49,12 @@ func (m Model) rule(width int) string {
 
 func (m Model) promptLine(width int) string {
 	count := lipgloss.NewStyle().Foreground(Muted).Render(fmt.Sprintf("%d/%d", len(m.items), len(m.visible)))
+	label := ""
+	if mode := m.modeLabel(); mode != "" {
+		label = lipgloss.NewStyle().Foreground(Accent).Bold(true).Render(mode) + " "
+	}
 	in := m.input
-	in.Width = max(width-lipgloss.Width(count)-4, 1)
-	gap := max(width-lipgloss.Width(in.View())-lipgloss.Width(count), 1)
-	return in.View() + strings.Repeat(" ", gap) + count
+	in.Width = max(width-lipgloss.Width(label)-lipgloss.Width(count)-4, 1)
+	gap := max(width-lipgloss.Width(label)-lipgloss.Width(in.View())-lipgloss.Width(count), 1)
+	return label + in.View() + strings.Repeat(" ", gap) + count
 }

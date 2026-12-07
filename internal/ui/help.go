@@ -30,6 +30,14 @@ func (m Model) handleHelpKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 
 func (m Model) helpGroups() []helpGroup {
 	k := m.keys
+	if m.vim {
+		v := m.vimKeys
+		return []helpGroup{
+			{"Navigation", []key.Binding{v.Down, v.Up, v.Top, v.Bottom}},
+			{"Actions", []key.Binding{k.Resume, v.Filter, v.Normal, v.Quit}},
+			{"View", []key.Binding{k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Help}},
+		}
+	}
 	return []helpGroup{
 		{"Navigation", []key.Binding{k.Up, k.Down}},
 		{"Actions", []key.Binding{k.Resume, k.Quit}},

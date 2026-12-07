@@ -25,3 +25,25 @@ func newKeyMap() keyMap {
 		Help:       key.NewBinding(key.WithKeys("?"), key.WithHelp("?", "help")),
 	}
 }
+
+type vimKeyMap struct {
+	Up     key.Binding
+	Down   key.Binding
+	Top    key.Binding
+	Bottom key.Binding
+	Filter key.Binding
+	Quit   key.Binding
+	Normal key.Binding
+}
+
+func newVimKeyMap() vimKeyMap {
+	return vimKeyMap{
+		Up:     key.NewBinding(key.WithKeys("k", "up", "ctrl+p"), key.WithHelp("k", "up")),
+		Down:   key.NewBinding(key.WithKeys("j", "down", "ctrl+n"), key.WithHelp("j", "down")),
+		Top:    key.NewBinding(key.WithKeys("g"), key.WithHelp("gg", "top")),
+		Bottom: key.NewBinding(key.WithKeys("G"), key.WithHelp("G", "bottom")),
+		Filter: key.NewBinding(key.WithKeys("/", "i"), key.WithHelp("/", "filter")),
+		Quit:   key.NewBinding(key.WithKeys("q", "esc", "ctrl+c"), key.WithHelp("q", "quit")),
+		Normal: key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "normal")),
+	}
+}

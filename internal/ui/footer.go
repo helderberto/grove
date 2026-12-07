@@ -29,6 +29,17 @@ func (m Model) footerKeys() []key.Binding {
 	if m.showGone {
 		k.ToggleGone.SetHelp("ctrl+a", "hide gone")
 	}
-	k.Help.SetEnabled(m.input.Value() == "")
-	return []key.Binding{k.Resume, k.Up, k.Down, k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Quit, k.Help}
+	if !m.vim {
+		k.Help.SetEnabled(m.input.Value() == "")
+		return []key.Binding{k.Resume, k.Up, k.Down, k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Quit, k.Help}
+	}
+	if m.filtering {
+		return []key.Binding{k.Resume, k.Up, k.Down, k.ToggleGone, k.ScrollDown, k.ScrollUp, m.vimKeys.Normal}
+	}
+	v := m.vimKeys
+	v.Up.SetEnabled(hasItems)
+	v.Down.SetEnabled(hasItems)
+	v.Top.SetEnabled(hasItems)
+	v.Bottom.SetEnabled(hasItems)
+	return []key.Binding{k.Resume, v.Down, v.Up, v.Top, v.Bottom, v.Filter, k.ToggleGone, k.ScrollDown, k.ScrollUp, v.Quit, k.Help}
 }

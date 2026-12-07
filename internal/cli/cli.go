@@ -14,6 +14,7 @@ import (
 type PickOptions struct {
 	ShowGone, Inline, Icons bool
 	Height                  int
+	Keymap                  string
 }
 
 const (
@@ -84,7 +85,7 @@ func Run(args []string, env Env) int {
 		fs.Usage()
 		return 2
 	}
-	all, err = showGone(fs, all, env)
+	cfg, err := loadConfig(fs, all, env)
 	if err != nil {
 		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 2
@@ -95,10 +96,10 @@ func Run(args []string, env Env) int {
 		return 1
 	}
 	if cmd == "ls" {
-		writeLs(env.Stdout, filterGone(list, all))
+		writeLs(env.Stdout, filterGone(list, cfg.ShowGone))
 		return 0
 	}
-	opts := PickOptions{ShowGone: all, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
+	opts := PickOptions{ShowGone: cfg.ShowGone, Keymap: cfg.Keymap, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
 	if cmd == "dash" {
 		return dash(list, opts, env)
 	}
