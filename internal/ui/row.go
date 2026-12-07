@@ -27,7 +27,7 @@ func (m Model) renderRow(it Item, selected bool, width int) string {
 		base, muted = base.Background(SelectionBg), muted.Background(SelectionBg)
 		marker = lipgloss.NewStyle().Background(SelectionBg).Foreground(Accent).Render("▌")
 	}
-	dot := base.Foreground(statusColor(it.Session.Status)).Render("●")
+	dot := base.Foreground(statusColor(it.Session.Status)).Render(m.icons.Status(it.Session.Status))
 	age := muted.Render(relativeTime(m.now(), it.Session.LastActive))
 	label, idx := rowLabel(it)
 	room := max(width-lipgloss.Width(age)-5, 1)
