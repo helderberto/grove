@@ -14,7 +14,8 @@ func (m Model) footer(width int) string {
 	h.Styles.ShortDesc = muted
 	h.Styles.ShortSeparator = muted
 	h.Styles.Ellipsis = muted
-	return h.ShortHelpView(m.footerKeys())
+	// bubbles help still appends an item when its ellipsis does not fit.
+	return lipgloss.NewStyle().MaxWidth(width).Render(h.ShortHelpView(m.footerKeys()))
 }
 
 func (m Model) footerKeys() []key.Binding {
@@ -28,5 +29,6 @@ func (m Model) footerKeys() []key.Binding {
 	if m.showGone {
 		k.ToggleGone.SetHelp("ctrl+a", "hide gone")
 	}
-	return []key.Binding{k.Resume, k.Up, k.Down, k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Quit}
+	k.Help.SetEnabled(m.input.Value() == "")
+	return []key.Binding{k.Resume, k.Up, k.Down, k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Quit, k.Help}
 }
