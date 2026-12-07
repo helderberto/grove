@@ -117,6 +117,7 @@ Filter mode:
 | `Tab` / `Shift-Tab`  | Cycle panel focus              |
 | `j` / `k`, `↑` / `↓` | Move within the panel          |
 | `Enter`              | On a tree: focus Sessions. On a session: resume it |
+| `d`                  | On a `.claude/worktrees/` tree: remove it (`git worktree remove`, after `y/N` confirm) |
 | `/`                  | Open the fuzzy picker          |
 | `q`, `Esc`, `Ctrl-c` | Quit                           |
 
