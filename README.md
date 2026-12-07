@@ -66,7 +66,7 @@ grove --version
 grove --help
 ```
 
-Enter does `cd` to the session's directory, then replaces grove with `claude --resume <id>`.
+Enter does `cd` to the session's directory, then replaces grove with the agent's resume command (`claude --resume <id>` or `codex resume <id>`).
 
 | Key                  | Action                  |
 | -------------------- | ----------------------- |
@@ -222,9 +222,9 @@ Custom themes show in `grove themes` after the built-ins. A custom theme named l
 
 ## How it works
 
-1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
+1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl`, `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`) and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
 2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`.
-3. **Resume.** grove changes to the session's directory and replaces itself with `claude --resume <id>` through `exec`. No wrapper process stays behind.
+3. **Resume.** grove changes to the session's directory and replaces itself with the agent's resume command through `exec`. No wrapper process stays behind.
 
 ---
 
@@ -233,7 +233,7 @@ Custom themes show in `grove themes` after the built-ins. A custom theme named l
 | Agent | Status |
 | --- | --- |
 | Claude Code | ✅ Supported |
-| Codex CLI | 🗺️ Planned ([#20](https://github.com/helderberto/grove/issues/20)) |
+| Codex CLI | ✅ Supported |
 | Grok Build | ✅ Supported |
 | GitHub Copilot CLI | ✅ Supported |
 | Gemini CLI | ✅ Supported |
@@ -245,7 +245,6 @@ Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `Resume
 
 ## Roadmap
 
-- [ ] More agents: Codex
 - [ ] Settings file, vim keymap, and themes such as Catppuccin, Nord and Dracula
 - [x] Lazygit-style dashboard
 - [ ] Prune gone worktrees

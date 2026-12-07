@@ -7,6 +7,7 @@ import (
 
 	"github.com/helderberto/grove/internal/agent"
 	"github.com/helderberto/grove/internal/agent/claude"
+	"github.com/helderberto/grove/internal/agent/codex"
 	"github.com/helderberto/grove/internal/agent/copilot"
 	"github.com/helderberto/grove/internal/agent/gemini"
 	"github.com/helderberto/grove/internal/agent/grok"
@@ -69,11 +70,15 @@ func defaultAgents() ([]agent.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
+	codexRoot, err := codex.DefaultRoot()
+	if err != nil {
+		return nil, err
+	}
 	claudeAgent := claude.New(claudeRoot)
 	if cachePath, err := claude.DefaultCachePath(); err == nil {
 		claudeAgent.WithCache(cachePath)
 	}
-	return []agent.Agent{claudeAgent, grok.New(grokRoot), copilot.New(copilotRoot), gemini.New(geminiRoot)}, nil
+	return []agent.Agent{claudeAgent, codex.New(codexRoot), grok.New(grokRoot), copilot.New(copilotRoot), gemini.New(geminiRoot)}, nil
 }
 
 func versionFrom(v string, info *debug.BuildInfo) string {
