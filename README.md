@@ -56,6 +56,7 @@ Homebrew: coming soon.
 grove          # open the picker
 grove ls       # tab-separated list, for scripts
 grove --all    # include gone sessions (also: grove ls --all)
+grove --icons  # Nerd Font icons (also: GROVE_ICONS=1)
 grove --version
 grove --help
 ```
