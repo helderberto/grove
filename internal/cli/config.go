@@ -47,3 +47,9 @@ func loadSettings(fs *flag.FlagSet, env Env) (settings, error) {
 	theme, err := ui.ThemeByName(cfg.Theme)
 	return settings{showGone: cfg.ShowGone, keymap: cfg.Keymap, theme: theme}, err
 }
+
+func SaveSettings(path string) func(ui.Settings) error {
+	return func(s ui.Settings) error {
+		return config.Save(path, config.Config{Theme: s.Theme, Keymap: s.Keymap, ShowGone: s.ShowGone})
+	}
+}
