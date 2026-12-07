@@ -7,6 +7,7 @@ import (
 	"io"
 
 	"github.com/helderberto/grove/internal/agent"
+	"github.com/helderberto/grove/internal/git"
 	"github.com/helderberto/grove/internal/session"
 )
 
@@ -27,6 +28,8 @@ type Env struct {
 	Getenv         func(key string) string
 	Pick           func(list []session.Session, opts PickOptions) (*session.Session, error)
 	Resume         func(cmd []string, cwd string) error
+	Worktrees      git.Lister
+	Dash           func(trees []git.Tree, opts PickOptions) (DashResult, error)
 	ConfigPath     string
 }
 
@@ -34,6 +37,7 @@ const usage = `Usage:
   grove [--all] [--icons]  open the session picker
   grove --inline [--height N]
                            open the picker under the prompt, N lines tall
+  grove dash [--all]       open the lazygit-style dashboard
   grove ls [--all]         print sessions as tab-separated rows
   grove config path        print the settings file path
   grove config init        write a default settings file
@@ -75,7 +79,7 @@ func Run(args []string, env Env) int {
 	if cmd == "config" {
 		return runConfig(fs.Arg(0), env)
 	}
-	if cmd != "" && cmd != "ls" {
+	if cmd != "" && cmd != "ls" && cmd != "dash" {
 		fmt.Fprintf(env.Stderr, "unknown command %q\n", cmd)
 		fs.Usage()
 		return 2
@@ -95,6 +99,9 @@ func Run(args []string, env Env) int {
 		return 0
 	}
 	opts := PickOptions{ShowGone: all, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
+	if cmd == "dash" {
+		return dash(list, opts, env)
+	}
 	return pick(list, opts, env)
 }
 
@@ -154,16 +161,5 @@ func pick(list []session.Session, opts PickOptions, env Env) int {
 	if chosen == nil {
 		return 0
 	}
-	for _, a := range env.Agents {
-		if a.Name() != chosen.Agent {
-			continue
-		}
-		if err := env.Resume(a.ResumeCmd(*chosen), chosen.Cwd); err != nil {
-			fmt.Fprintln(env.Stderr, "grove:", err)
-			return 1
-		}
-		return 0
-	}
-	fmt.Fprintf(env.Stderr, "grove: no agent %q\n", chosen.Agent)
-	return 1
+	return resume(*chosen, env)
 }
