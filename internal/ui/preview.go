@@ -40,8 +40,11 @@ func (m Model) renderPreview(width int) string {
 }
 
 func agentColor(name string) lipgloss.Color {
-	if name == "codex" {
+	switch name {
+	case "codex":
 		return AgentCodex
+	case "grok":
+		return AgentGrok
 	}
 	return AgentClaude
 }
