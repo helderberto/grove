@@ -38,6 +38,13 @@ cd grove
 make install
 ```
 
+The Go version is pinned in `.tool-versions`. With [asdf](https://asdf-vm.com), install it before `make install`:
+
+```bash
+asdf plugin add golang
+asdf install
+```
+
 Homebrew: coming soon.
 
 ---
