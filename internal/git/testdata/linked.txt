@@ -1,0 +1,4 @@
+worktree /synthetic/repo/.claude/worktrees/feat-x
+HEAD 2222222222222222222222222222222222222222
+branch refs/heads/feat/x
+
