@@ -66,7 +66,16 @@ make lint      # gofmt, go vet, golangci-lint
 make install   # install grove locally
 ```
 
-CI runs lint (gofmt, go vet, golangci-lint) and `go test -race` on Linux and macOS. Pushing a `v*` tag runs GoReleaser, which publishes binaries for macOS and Linux to a GitHub release.
+CI (`.github/workflows/ci.yml`) runs these checks:
+
+| Job | Runs | On |
+| --- | --- | --- |
+| `lint` | gofmt, go vet, golangci-lint at the `.tool-versions` version | every PR and push |
+| `test` | `go test -race` and build on Linux | every PR and push |
+| `test-macos` | `go test -race` and build on macOS | pushes to `main` and `v*` tags |
+| `ci` | passes when the jobs above pass or are skipped | every PR and push |
+
+`ci` is the only required check for branch protection. A new push to a PR cancels its previous run. Pushing a `v*` tag runs GoReleaser, which publishes binaries for macOS and Linux to a GitHub release.
 
 Agents working through `agent-ready` issues: see [docs/agent-workflows.md](docs/agent-workflows.md).
 
