@@ -37,7 +37,7 @@ func main() {
 		Version: versionFrom(version, info),
 		Getenv:  os.Getenv,
 		Pick: func(list []session.Session, o cli.PickOptions) (*session.Session, error) {
-			m := ui.New(list, ui.Options{ShowGone: o.ShowGone, Inline: o.Inline, Height: o.Height, Icons: o.Icons})
+			m := ui.New(list, ui.Options{ShowGone: o.ShowGone, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap})
 			return ui.Pick(m, ui.ProgramOptions(o.Inline)...)
 		},
 		Resume:     cli.DefaultLauncher().Resume,

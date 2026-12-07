@@ -24,15 +24,15 @@ func runConfig(sub string, env Env) int {
 	return 2
 }
 
-func showGone(fs *flag.FlagSet, all bool, env Env) (bool, error) {
+func loadConfig(fs *flag.FlagSet, all bool, env Env) (config.Config, error) {
 	cfg, err := config.Load(env.ConfigPath)
 	if err != nil {
-		return false, err
+		return cfg, err
 	}
 	fs.Visit(func(f *flag.Flag) {
 		if f.Name == "all" {
 			cfg.ShowGone = all
 		}
 	})
-	return cfg.ShowGone, nil
+	return cfg, nil
 }

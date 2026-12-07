@@ -110,3 +110,18 @@ func TestPickerShowGoneFromConfig(t *testing.T) {
 		t.Error("showGone should be true")
 	}
 }
+
+func TestPickerKeymapFromConfig(t *testing.T) {
+	cases := []struct{ body, want string }{
+		{"", "default"},
+		{"keymap = \"vim\"\n", "vim"},
+	}
+	for _, c := range cases {
+		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
+		withConfig(t, h, c.body)
+		Run(nil, h.env)
+		if h.picked.opts.Keymap != c.want {
+			t.Errorf("%q: keymap %q", c.body, h.picked.opts.Keymap)
+		}
+	}
+}
