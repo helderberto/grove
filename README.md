@@ -60,7 +60,7 @@ grove --version
 grove --help
 ```
 
-Enter does `cd` to the session's directory, then replaces grove with `claude --resume <id>`.
+Enter does `cd` to the session's directory, then replaces grove with the agent's resume command (`claude --resume <id>` or `codex resume <id>`).
 
 | Key                  | Action                  |
 | -------------------- | ----------------------- |
@@ -76,9 +76,9 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 
 ## How it works
 
-1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
+1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`), and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
 2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`.
-3. **Resume.** grove changes to the session's directory and replaces itself with `claude --resume <id>` through `exec`. No wrapper process stays behind.
+3. **Resume.** grove changes to the session's directory and replaces itself with the agent's resume command through `exec`. No wrapper process stays behind.
 
 ---
 
@@ -87,7 +87,7 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 | Agent | Status |
 | --- | --- |
 | Claude Code | ✅ Supported |
-| Codex CLI | 🗺️ Planned ([#20](https://github.com/helderberto/grove/issues/20)) |
+| Codex CLI | ✅ Supported |
 | Grok Build | 🗺️ Planned ([#21](https://github.com/helderberto/grove/issues/21)) |
 | GitHub Copilot CLI | 🗺️ Planned ([#22](https://github.com/helderberto/grove/issues/22)) |
 | Gemini CLI | 🗺️ Planned ([#23](https://github.com/helderberto/grove/issues/23)) |
@@ -99,7 +99,7 @@ Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `Resume
 
 ## Roadmap
 
-- [ ] More agents: Codex, Grok Build, Copilot CLI, Gemini CLI
+- [ ] More agents: Grok Build, Copilot CLI, Gemini CLI
 - [ ] Settings file, vim keymap, and themes such as Catppuccin, Nord and Dracula
 - [ ] Lazygit-style dashboard
 - [ ] Prune gone worktrees
