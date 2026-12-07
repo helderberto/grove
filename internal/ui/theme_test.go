@@ -15,7 +15,7 @@ func TestPaletteValues(t *testing.T) {
 		{Accent, "#FF6A3D"}, {SelectionBg, "#2A1A14"}, {FuzzyMatch, "#FFD166"},
 		{Text, "#EDEDED"}, {Muted, "#8A8A8A"}, {Live, "#4CC38A"},
 		{Stale, "#F2A93B"}, {Gone, "#8A8A8A"}, {AgentClaude, "#D99A6C"},
-		{AgentCodex, "#7FA8D9"}, {AgentCopilot, "#A98BD9"},
+		{AgentCodex, "#7FA8D9"}, {AgentGrok, "#A99BD9"}, {AgentCopilot, "#A98BD9"},
 	}
 	for _, c := range cases {
 		if string(c.got) != c.want {

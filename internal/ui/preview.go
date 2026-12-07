@@ -45,6 +45,8 @@ func agentColor(name string) lipgloss.Color {
 		return AgentCodex
 	case "copilot":
 		return AgentCopilot
+	case "grok":
+		return AgentGrok
 	}
 	return AgentClaude
 }

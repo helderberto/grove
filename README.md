@@ -74,6 +74,34 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 
 ---
 
+## Configuration
+
+grove reads `$XDG_CONFIG_HOME/grove/config.toml`, or `~/.config/grove/config.toml` when `XDG_CONFIG_HOME` is unset. Without a file, grove uses the defaults.
+
+```bash
+grove config path   # print the settings file path
+grove config init   # write a default file, never overwrites
+```
+
+Full example, with the defaults:
+
+```toml
+# grove settings. Delete a line to use its default.
+
+# Color theme. Allowed: "branch".
+theme = "branch"
+
+# Picker key bindings. Allowed: "default", "vim".
+keymap = "default"
+
+# Show sessions whose directory is gone. The --all flag overrides it.
+show_gone = false
+```
+
+CLI flags win over the file, and the file wins over defaults. An unknown key or invalid value exits with code 2 and names the key and its allowed values.
+
+---
+
 ## How it works
 
 1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
@@ -88,7 +116,7 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 | --- | --- |
 | Claude Code | ✅ Supported |
 | Codex CLI | 🗺️ Planned ([#20](https://github.com/helderberto/grove/issues/20)) |
-| Grok Build | 🗺️ Planned ([#21](https://github.com/helderberto/grove/issues/21)) |
+| Grok Build | ✅ Supported |
 | GitHub Copilot CLI | ✅ Supported |
 | Gemini CLI | 🗺️ Planned ([#23](https://github.com/helderberto/grove/issues/23)) |
 | VS Code chat | ❌ Can't be resumed from a terminal |
@@ -99,7 +127,7 @@ Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `Resume
 
 ## Roadmap
 
-- [ ] More agents: Codex, Grok Build, Copilot CLI, Gemini CLI
+- [ ] More agents: Codex, Copilot CLI, Gemini CLI
 - [ ] Settings file, vim keymap, and themes such as Catppuccin, Nord and Dracula
 - [ ] Lazygit-style dashboard
 - [ ] Prune gone worktrees

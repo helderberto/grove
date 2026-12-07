@@ -29,15 +29,15 @@ func TestVersionFrom(t *testing.T) {
 func TestDefaultAgents(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("COPILOT_HOME", "")
-	list, err := defaultAgents()
+	got, err := defaultAgents()
 	if err != nil {
 		t.Fatal(err)
 	}
 	var names []string
-	for _, a := range list {
+	for _, a := range got {
 		names = append(names, a.Name())
 	}
-	if want := []string{"claude", "copilot"}; !reflect.DeepEqual(names, want) {
+	if want := []string{"claude", "grok", "copilot"}; !reflect.DeepEqual(names, want) {
 		t.Errorf("got %v", names)
 	}
 }
