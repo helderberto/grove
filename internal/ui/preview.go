@@ -49,7 +49,7 @@ func section(label, body string) string {
 
 func (m *Model) syncPreview() {
 	l := m.layout()
-	m.preview.Width, m.preview.Height = l.previewW, l.bodyH
+	m.preview.Width, m.preview.Height = l.previewW, l.previewH
 	m.preview.SetContent(m.renderPreview(l.previewW))
 }
 
@@ -59,8 +59,15 @@ func (m *Model) resetPreview() {
 }
 
 func agentColor(name string) lipgloss.Color {
-	if name == "codex" {
+	switch name {
+	case "codex":
 		return AgentCodex
+	case "copilot":
+		return AgentCopilot
+	case "gemini":
+		return AgentGemini
+	case "grok":
+		return AgentGrok
 	}
 	return AgentClaude
 }

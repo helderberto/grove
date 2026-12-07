@@ -11,7 +11,7 @@ func longModel() Model {
 	list := sample()
 	list[0].LastPrompt = strings.Repeat("later words ", 60)
 	list[1].LastPrompt = strings.Repeat("other words ", 60)
-	m, _ := press(New(list, Options{}), tea.WindowSizeMsg{Width: 80, Height: 16})
+	m, _ := press(New(list, Options{}), tea.WindowSizeMsg{Width: 120, Height: 30})
 	return m
 }
 
@@ -72,7 +72,8 @@ func TestPreviewEmptyWithoutItems(t *testing.T) {
 }
 
 func TestAgentColor(t *testing.T) {
-	if agentColor("codex") != AgentCodex || agentColor("claude") != AgentClaude {
+	if agentColor("codex") != AgentCodex || agentColor("grok") != AgentGrok || agentColor("claude") != AgentClaude || agentColor("copilot") != AgentCopilot ||
+		agentColor("gemini") != AgentGemini {
 		t.Error("agent colors")
 	}
 }

@@ -3,6 +3,7 @@ package ui
 import (
 	"time"
 
+	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/textinput"
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
@@ -20,6 +21,7 @@ type Model struct {
 	items    []Item
 	input    textinput.Model
 	preview  viewport.Model
+	keys     keyMap
 	showGone bool
 	cursor   int
 	offset   int
@@ -39,7 +41,7 @@ func New(list []session.Session, opts Options) Model {
 	if now == nil {
 		now = time.Now
 	}
-	m := Model{sessions: list, input: in, showGone: opts.ShowGone, now: now}
+	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now}
 	m.refilter()
 	return m
 }
@@ -70,30 +72,30 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
-	switch msg.String() {
-	case "ctrl+c", "esc":
+	switch {
+	case key.Matches(msg, m.keys.Quit):
 		return m, tea.Quit, true
-	case "enter":
+	case key.Matches(msg, m.keys.Resume):
 		if len(m.items) == 0 {
 			return m, nil, true
 		}
 		c := m.items[m.cursor].Session
 		m.chosen = &c
 		return m, tea.Quit, true
-	case "up", "ctrl+p":
+	case key.Matches(msg, m.keys.Up):
 		m.move(-1)
 		return m, nil, true
-	case "down", "ctrl+n":
+	case key.Matches(msg, m.keys.Down):
 		m.move(1)
 		return m, nil, true
-	case "ctrl+a":
+	case key.Matches(msg, m.keys.ToggleGone):
 		m.showGone = !m.showGone
 		m.refilter()
 		return m, nil, true
-	case "ctrl+d":
+	case key.Matches(msg, m.keys.ScrollDown):
 		m.preview.HalfPageDown()
 		return m, nil, true
-	case "ctrl+u":
+	case key.Matches(msg, m.keys.ScrollUp):
 		m.preview.HalfPageUp()
 		return m, nil, true
 	}
@@ -128,7 +130,7 @@ func (m *Model) move(delta int) {
 }
 
 func (m *Model) scroll() {
-	h := m.layout().bodyH
+	h := m.layout().listH
 	if h < 1 {
 		return
 	}
