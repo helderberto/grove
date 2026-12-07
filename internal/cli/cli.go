@@ -17,7 +17,7 @@ type PickOptions struct {
 
 const (
 	defaultHeight = 15
-	minHeight     = 5
+	minHeight     = 7
 )
 
 type Env struct {

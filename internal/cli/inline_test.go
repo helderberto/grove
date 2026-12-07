@@ -33,7 +33,7 @@ func TestInvalidHeight(t *testing.T) {
 	for _, args := range [][]string{
 		{"--inline", "--height", "0"},
 		{"--inline", "--height", "-3"},
-		{"--inline", "--height", "4"},
+		{"--inline", "--height", "6"},
 		{"--inline", "--height", "abc"},
 	} {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
