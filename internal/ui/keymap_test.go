@@ -19,6 +19,8 @@ func TestKeyMapMatches(t *testing.T) {
 		{"up", k.Up, []tea.KeyType{tea.KeyUp, tea.KeyCtrlP}},
 		{"down", k.Down, []tea.KeyType{tea.KeyDown, tea.KeyCtrlN}},
 		{"toggle gone", k.ToggleGone, []tea.KeyType{tea.KeyCtrlA}},
+		{"scroll down", k.ScrollDown, []tea.KeyType{tea.KeyCtrlD}},
+		{"scroll up", k.ScrollUp, []tea.KeyType{tea.KeyCtrlU}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

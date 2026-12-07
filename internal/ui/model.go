@@ -5,6 +5,7 @@ import (
 
 	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/textinput"
+	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/helderberto/grove/internal/session"
 )
@@ -19,6 +20,7 @@ type Model struct {
 	visible  []session.Session
 	items    []Item
 	input    textinput.Model
+	preview  viewport.Model
 	keys     keyMap
 	showGone bool
 	cursor   int
@@ -53,6 +55,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 		m.scroll()
+		m.syncPreview()
 		return m, nil
 	case tea.KeyMsg:
 		if next, cmd, handled := m.handleKey(msg); handled {
@@ -89,6 +92,12 @@ func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 		m.showGone = !m.showGone
 		m.refilter()
 		return m, nil, true
+	case key.Matches(msg, m.keys.ScrollDown):
+		m.preview.HalfPageDown()
+		return m, nil, true
+	case key.Matches(msg, m.keys.ScrollUp):
+		m.preview.HalfPageUp()
+		return m, nil, true
 	}
 	return m, nil, false
 }
@@ -102,9 +111,11 @@ func (m *Model) refilter() {
 	}
 	m.items = Filter(m.visible, m.input.Value())
 	m.cursor, m.offset = 0, 0
+	m.resetPreview()
 }
 
 func (m *Model) move(delta int) {
+	before := m.cursor
 	m.cursor += delta
 	if m.cursor < 0 {
 		m.cursor = 0
@@ -113,6 +124,9 @@ func (m *Model) move(delta int) {
 		m.cursor = max(len(m.items)-1, 0)
 	}
 	m.scroll()
+	if m.cursor != before {
+		m.resetPreview()
+	}
 }
 
 func (m *Model) scroll() {

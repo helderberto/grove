@@ -27,7 +27,7 @@ func (m Model) body(l layout) string {
 	if l.mode == listOnly {
 		return list
 	}
-	preview := lipgloss.NewStyle().Width(l.previewW).Height(l.previewH).MaxHeight(l.previewH).Render(m.renderPreview(l.previewW))
+	preview := lipgloss.NewStyle().Width(l.previewW).Height(l.previewH).MaxHeight(l.previewH).Render(m.preview.View())
 	if l.mode == vertical {
 		return strings.Join([]string{list, m.rule(l.contentW), preview}, "\n")
 	}

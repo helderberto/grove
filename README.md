@@ -68,6 +68,7 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 | `↑` / `↓`, `Ctrl-p` / `Ctrl-n` | Move selection |
 | `Enter`              | Resume the session      |
 | `Ctrl-a`             | Toggle gone sessions    |
+| `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
 | `Esc`, `Ctrl-c`      | Quit                    |
 
 **Tip:** bind grove to a Ghostty keybind, or add `alias gv=grove` to your shell config.

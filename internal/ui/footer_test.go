@@ -15,14 +15,14 @@ func TestFooterReflectsState(t *testing.T) {
 		want    []string
 		notWant []string
 	}{
-		{"with results", nil, []string{"⏎ resume", "↑ up", "↓ down", "ctrl+a show gone", "esc quit"}, nil},
-		{"zero results", []tea.Msg{typed("zzzzz")}, []string{"esc quit"}, []string{"resume", "↑ up", "↓ down"}},
+		{"with results", nil, []string{"⏎ resume", "↑ up", "↓ down", "ctrl+a show gone", "ctrl+d preview down", "ctrl+u preview up", "esc quit"}, nil},
+		{"zero results", []tea.Msg{typed("zzzzz")}, []string{"esc quit"}, []string{"resume", "↑ up", "↓ down", "ctrl+d", "ctrl+u"}},
 		{"gone shown", []tea.Msg{tea.KeyMsg{Type: tea.KeyCtrlA}}, []string{"ctrl+a hide gone"}, []string{"show gone"}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			m, _ := press(newModel(Options{}), c.msgs...)
-			out := m.footer(100)
+			out := m.footer(200)
 			for _, w := range c.want {
 				if !strings.Contains(out, w) {
 					t.Errorf("missing %q in %q", w, out)
