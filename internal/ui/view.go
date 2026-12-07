@@ -20,7 +20,7 @@ type layout struct {
 
 func (m Model) layout() layout {
 	boxW := min(m.width-2, maxBoxWidth)
-	boxH := min(m.height-1, maxBoxHeight)
+	boxH := min(m.height-2, maxBoxHeight)
 	contentW := max(boxW-4, 0)
 	listW := max(contentW*2/5, minListWidth)
 	listW = min(listW, contentW)
@@ -46,7 +46,8 @@ func (m Model) View() string {
 		BorderForeground(Accent).
 		Padding(0, 1).
 		Render(strings.Join([]string{lipgloss.NewStyle().MaxWidth(l.contentW).Render(m.header()), m.promptLine(l.contentW), rule, body}, "\n"))
-	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, box)
+	footer := lipgloss.NewStyle().PaddingLeft(2).Render(m.footer(l.contentW))
+	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, lipgloss.JoinVertical(lipgloss.Left, box, footer))
 }
 
 func (m Model) promptLine(width int) string {
