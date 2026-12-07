@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" width="120" alt="grove logo: a tree drawn as a git graph, the live branch in orange"></p>
+
 # helderberto/grove
 
 [![CI](https://github.com/helderberto/grove/actions/workflows/ci.yml/badge.svg)](https://github.com/helderberto/grove/actions/workflows/ci.yml)

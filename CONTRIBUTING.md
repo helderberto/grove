@@ -25,7 +25,7 @@ When in doubt, open an issue first to discuss scope.
 3. **Write a failing test first** that parses the fixtures into sessions.
 4. **Implement** `internal/agent/<name>/` with the `Agent` interface: `Name()`, `Sessions()`, `ResumeCmd()`.
 5. **Register** the agent so the picker and `grove ls` include it.
-6. **Give it a palette color** that fits the Moss theme.
+6. **Give it a palette color** that fits the default Branch theme.
 
 ## Workflow
 
