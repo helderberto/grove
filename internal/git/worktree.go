@@ -1,0 +1,52 @@
+package git
+
+import (
+	"os/exec"
+	"strings"
+)
+
+type Worktree struct {
+	Path     string
+	Branch   string
+	Head     string
+	Detached bool
+	Prunable bool
+}
+
+func List(repo string) ([]Worktree, error) {
+	out, err := exec.Command("git", "-C", repo, "worktree", "list", "--porcelain").Output()
+	if err != nil {
+		return nil, err
+	}
+	return Parse(string(out)), nil
+}
+
+func Parse(porcelain string) []Worktree {
+	var list []Worktree
+	for _, block := range strings.Split(porcelain, "\n\n") {
+		if w, ok := parseBlock(block); ok {
+			list = append(list, w)
+		}
+	}
+	return list
+}
+
+func parseBlock(block string) (Worktree, bool) {
+	var w Worktree
+	for _, line := range strings.Split(block, "\n") {
+		key, value, _ := strings.Cut(line, " ")
+		switch key {
+		case "worktree":
+			w.Path = value
+		case "HEAD":
+			w.Head = value
+		case "branch":
+			w.Branch = strings.TrimPrefix(value, "refs/heads/")
+		case "detached":
+			w.Detached = true
+		case "prunable":
+			w.Prunable = true
+		}
+	}
+	return w, w.Path != ""
+}
