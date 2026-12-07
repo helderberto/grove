@@ -1,0 +1,12 @@
+{
+  "name": "grove-sandcastle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sandcastle": "cd .. && tsx .sandcastle/main.mts"
+  },
+  "devDependencies": {
+    "@ai-hero/sandcastle": "0.18.0",
+    "tsx": "^4.19.0"
+  }
+}
