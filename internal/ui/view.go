@@ -20,6 +20,9 @@ func (m Model) View() string {
 		Render(strings.Join([]string{lipgloss.NewStyle().MaxWidth(l.contentW).Render(m.header()), m.promptLine(l.contentW), rule, m.body(l)}, "\n"))
 	footer := lipgloss.NewStyle().PaddingLeft(2).Render(m.footer(l.contentW))
 	picker := lipgloss.JoinVertical(lipgloss.Left, box, footer)
+	if m.settings.open {
+		picker = overlay(picker, m.settingsOverlay())
+	}
 	if m.helpOpen {
 		picker = m.helpOverlay()
 	}

@@ -56,11 +56,12 @@ func TestVimHelpListsVimKeys(t *testing.T) {
 
 func TestVimFooterHelp(t *testing.T) {
 	m := vimModel()
-	if out := m.footer(300); !strings.Contains(out, "? help") {
-		t.Errorf("normal footer %q", out)
-	}
-	m, _ = press(m, typed("i"))
-	if out := m.footer(300); strings.Contains(out, "? help") {
-		t.Errorf("filter footer %q", out)
+	for _, want := range []string{"? help", ", settings"} {
+		if out := m.footer(300); !strings.Contains(out, want) {
+			t.Errorf("normal footer %q", out)
+		}
+		if out, _ := press(m, typed("i")); strings.Contains(out.footer(300), want) {
+			t.Errorf("filter footer %q", out.footer(300))
+		}
 	}
 }

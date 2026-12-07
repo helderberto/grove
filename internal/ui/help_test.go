@@ -53,7 +53,7 @@ func TestHelpViewListsEveryBinding(t *testing.T) {
 	m, _ := press(newModel(Options{}), questionMark)
 	out := m.View()
 	k := m.keys
-	for _, b := range []key.Binding{k.Resume, k.Up, k.Down, k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Quit, k.Help} {
+	for _, b := range []key.Binding{k.Resume, k.Up, k.Down, k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Quit, k.Help, k.Settings} {
 		h := b.Help()
 		for _, want := range []string{h.Key, h.Desc} {
 			if !strings.Contains(out, want) {
