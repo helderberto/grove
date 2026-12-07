@@ -9,6 +9,7 @@ import (
 	"github.com/helderberto/grove/internal/agent"
 	"github.com/helderberto/grove/internal/agent/claude"
 	"github.com/helderberto/grove/internal/agent/copilot"
+	"github.com/helderberto/grove/internal/agent/gemini"
 	"github.com/helderberto/grove/internal/agent/grok"
 	"github.com/helderberto/grove/internal/cli"
 	"github.com/helderberto/grove/internal/config"
@@ -53,11 +54,15 @@ func defaultAgents() ([]agent.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
+	geminiRoot, err := gemini.DefaultRoot()
+	if err != nil {
+		return nil, err
+	}
 	grokRoot, err := grok.DefaultRoot()
 	if err != nil {
 		return nil, err
 	}
-	return []agent.Agent{claude.New(claudeRoot), grok.New(grokRoot), copilot.New(copilotRoot)}, nil
+	return []agent.Agent{claude.New(claudeRoot), grok.New(grokRoot), copilot.New(copilotRoot), gemini.New(geminiRoot)}, nil
 }
 
 func versionFrom(v string, info *debug.BuildInfo) string {

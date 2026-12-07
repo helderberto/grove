@@ -104,7 +104,7 @@ CLI flags win over the file, and the file wins over defaults. An unknown key or 
 
 ## How it works
 
-1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
+1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
 2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`.
 3. **Resume.** grove changes to the session's directory and replaces itself with `claude --resume <id>` through `exec`. No wrapper process stays behind.
 
@@ -118,7 +118,7 @@ CLI flags win over the file, and the file wins over defaults. An unknown key or 
 | Codex CLI | 🗺️ Planned ([#20](https://github.com/helderberto/grove/issues/20)) |
 | Grok Build | ✅ Supported |
 | GitHub Copilot CLI | ✅ Supported |
-| Gemini CLI | 🗺️ Planned ([#23](https://github.com/helderberto/grove/issues/23)) |
+| Gemini CLI | ✅ Supported |
 | VS Code chat | ❌ Can't be resumed from a terminal |
 
 Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `ResumeCmd()`) in `internal/agent/<name>/`. See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-agent).
@@ -127,7 +127,7 @@ Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `Resume
 
 ## Roadmap
 
-- [ ] More agents: Codex, Copilot CLI, Gemini CLI
+- [ ] More agents: Codex
 - [ ] Settings file, vim keymap, and themes such as Catppuccin, Nord and Dracula
 - [ ] Lazygit-style dashboard
 - [ ] Prune gone worktrees
