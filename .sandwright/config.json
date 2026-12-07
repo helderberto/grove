@@ -1,0 +1,4 @@
+{
+  "checks": ["make lint", "make test"],
+  "defaults": { "parallel": 2 }
+}
