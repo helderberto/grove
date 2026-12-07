@@ -5,7 +5,7 @@ Go TUI (Bubble Tea + Lip Gloss). Read `CONTRIBUTING.md` before changing code.
 ## Commands
 
 - `make test`: `go test -race ./...`
-- `make lint`: `gofmt -l` and `go vet ./...`
+- `make lint`: `gofmt -l`, `go vet ./...` and `golangci-lint run`
 - `make build`: builds `./grove`
 
 Both `make lint` and `make test` must pass before you commit.
