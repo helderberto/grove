@@ -2,9 +2,10 @@
 
 ## Done
 - config parses `[themes.<name>]` into `Config.Themes` (raw strings).
+- ui: `CustomTheme` (base + overrides, hex/role validation, key-path errors), `WithCustom` (custom replaces clashing built-in), `Lookup`.
 
 ## Next
-- ui: build custom theme from base + role overrides, validate hex/role.
+
 - cli: wire into picker and `grove themes`, clash warning.
 - README example.
 

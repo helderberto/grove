@@ -1,11 +1,6 @@
 package ui
 
-import (
-	"fmt"
-	"strings"
-
-	"github.com/charmbracelet/lipgloss"
-)
+import "github.com/charmbracelet/lipgloss"
 
 type Theme struct {
 	Name                                                          string
@@ -41,10 +36,5 @@ func ThemeNames() []string {
 }
 
 func ThemeByName(name string) (Theme, error) {
-	for _, t := range Themes() {
-		if t.Name == name {
-			return t, nil
-		}
-	}
-	return Theme{}, fmt.Errorf("unknown theme %q, available: %s", name, strings.Join(ThemeNames(), ", "))
+	return Lookup(Themes(), name)
 }
