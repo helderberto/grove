@@ -3,7 +3,9 @@ package ui
 import (
 	"time"
 
+	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/textinput"
+	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/helderberto/grove/internal/session"
 )
@@ -20,6 +22,8 @@ type Model struct {
 	visible  []session.Session
 	items    []Item
 	input    textinput.Model
+	preview  viewport.Model
+	keys     keyMap
 	showGone bool
 	cursor   int
 	offset   int
@@ -42,7 +46,7 @@ func New(list []session.Session, opts Options) Model {
 	if now == nil {
 		now = time.Now
 	}
-	m := Model{sessions: list, input: in, showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height}
+	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height}
 	m.refilter()
 	return m
 }
@@ -59,6 +63,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.height = min(msg.Height, m.inlineH)
 		}
 		m.scroll()
+		m.syncPreview()
 		return m, nil
 	case tea.KeyMsg:
 		if next, cmd, handled := m.handleKey(msg); handled {
@@ -75,11 +80,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
-	switch msg.String() {
-	case "ctrl+c", "esc":
+	switch {
+	case key.Matches(msg, m.keys.Quit):
 		m.quitting = true
 		return m, tea.Quit, true
-	case "enter":
+	case key.Matches(msg, m.keys.Resume):
 		if len(m.items) == 0 {
 			return m, nil, true
 		}
@@ -87,15 +92,21 @@ func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 		m.chosen = &c
 		m.quitting = true
 		return m, tea.Quit, true
-	case "up", "ctrl+p":
+	case key.Matches(msg, m.keys.Up):
 		m.move(-1)
 		return m, nil, true
-	case "down", "ctrl+n":
+	case key.Matches(msg, m.keys.Down):
 		m.move(1)
 		return m, nil, true
-	case "ctrl+a":
+	case key.Matches(msg, m.keys.ToggleGone):
 		m.showGone = !m.showGone
 		m.refilter()
+		return m, nil, true
+	case key.Matches(msg, m.keys.ScrollDown):
+		m.preview.HalfPageDown()
+		return m, nil, true
+	case key.Matches(msg, m.keys.ScrollUp):
+		m.preview.HalfPageUp()
 		return m, nil, true
 	}
 	return m, nil, false
@@ -110,9 +121,11 @@ func (m *Model) refilter() {
 	}
 	m.items = Filter(m.visible, m.input.Value())
 	m.cursor, m.offset = 0, 0
+	m.resetPreview()
 }
 
 func (m *Model) move(delta int) {
+	before := m.cursor
 	m.cursor += delta
 	if m.cursor < 0 {
 		m.cursor = 0
@@ -121,10 +134,13 @@ func (m *Model) move(delta int) {
 		m.cursor = max(len(m.items)-1, 0)
 	}
 	m.scroll()
+	if m.cursor != before {
+		m.resetPreview()
+	}
 }
 
 func (m *Model) scroll() {
-	h := m.layout().bodyH
+	h := m.layout().listH
 	if h < 1 {
 		return
 	}

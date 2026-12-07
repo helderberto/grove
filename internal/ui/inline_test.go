@@ -33,6 +33,26 @@ func TestProgramOptions(t *testing.T) {
 	}
 }
 
+func TestInlineLayoutSizes(t *testing.T) {
+	tests := []struct {
+		name          string
+		width, height int
+		want          layout
+	}{
+		{"list only", 80, 15, layout{mode: listOnly, contentW: 76, listW: 76, listH: 9}},
+		{"vertical", 80, 20, layout{mode: vertical, contentW: 76, listW: 76, listH: 7, previewW: 76, previewH: 6}},
+		{"wide stays vertical", 200, 30, layout{mode: vertical, contentW: 196, listW: 196, listH: 12, previewW: 196, previewH: 11}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := Model{width: tt.width, height: tt.height, inline: true}
+			if got := m.layout(); got != tt.want {
+				t.Errorf("got %+v, want %+v", got, tt.want)
+			}
+		})
+	}
+}
+
 func inlineView(height int) string {
 	m := New(sample(), Options{Inline: true, Height: height})
 	next, _ := m.Update(tea.WindowSizeMsg{Width: 100, Height: 40})
@@ -44,7 +64,7 @@ func TestInlineLayout(t *testing.T) {
 		height  int
 		preview bool
 	}{
-		{5, false},
+		{7, false},
 		{15, false},
 		{19, false},
 		{20, true},
@@ -56,10 +76,10 @@ func TestInlineLayout(t *testing.T) {
 		if len(lines) != c.height {
 			t.Errorf("height %d: got %d lines\n%s", c.height, len(lines), out)
 		}
-		if !strings.Contains(out, "grove") || !strings.Contains(out, "╭") {
+		if !strings.Contains(out, "╭") {
 			t.Errorf("height %d: list missing\n%s", c.height, out)
 		}
-		if got := strings.Contains(out, "Last active"); got != c.preview {
+		if got := strings.Contains(out, "Worktree"); got != c.preview {
 			t.Errorf("height %d: preview %v\n%s", c.height, got, out)
 		}
 		for _, l := range lines {

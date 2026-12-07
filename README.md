@@ -70,6 +70,7 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 | `↑` / `↓`, `Ctrl-p` / `Ctrl-n` | Move selection |
 | `Enter`              | Resume the session      |
 | `Ctrl-a`             | Toggle gone sessions    |
+| `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
 | `Esc`, `Ctrl-c`      | Quit                    |
 
 **Tip:** bind grove to a Ghostty keybind, or add `alias gv=grove` to your shell config.
@@ -94,9 +95,37 @@ bindkey '^g' grove-widget
 
 ---
 
+## Configuration
+
+grove reads `$XDG_CONFIG_HOME/grove/config.toml`, or `~/.config/grove/config.toml` when `XDG_CONFIG_HOME` is unset. Without a file, grove uses the defaults.
+
+```bash
+grove config path   # print the settings file path
+grove config init   # write a default file, never overwrites
+```
+
+Full example, with the defaults:
+
+```toml
+# grove settings. Delete a line to use its default.
+
+# Color theme. Allowed: "branch".
+theme = "branch"
+
+# Picker key bindings. Allowed: "default", "vim".
+keymap = "default"
+
+# Show sessions whose directory is gone. The --all flag overrides it.
+show_gone = false
+```
+
+CLI flags win over the file, and the file wins over defaults. An unknown key or invalid value exits with code 2 and names the key and its allowed values.
+
+---
+
 ## How it works
 
-1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
+1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
 2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`.
 3. **Resume.** grove changes to the session's directory and replaces itself with `claude --resume <id>` through `exec`. No wrapper process stays behind.
 
@@ -108,9 +137,9 @@ bindkey '^g' grove-widget
 | --- | --- |
 | Claude Code | ✅ Supported |
 | Codex CLI | 🗺️ Planned ([#20](https://github.com/helderberto/grove/issues/20)) |
-| Grok Build | 🗺️ Planned ([#21](https://github.com/helderberto/grove/issues/21)) |
-| GitHub Copilot CLI | 🗺️ Planned ([#22](https://github.com/helderberto/grove/issues/22)) |
-| Gemini CLI | 🗺️ Planned ([#23](https://github.com/helderberto/grove/issues/23)) |
+| Grok Build | ✅ Supported |
+| GitHub Copilot CLI | ✅ Supported |
+| Gemini CLI | ✅ Supported |
 | VS Code chat | ❌ Can't be resumed from a terminal |
 
 Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `ResumeCmd()`) in `internal/agent/<name>/`. See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-agent).
@@ -119,7 +148,7 @@ Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `Resume
 
 ## Roadmap
 
-- [ ] More agents: Codex, Grok Build, Copilot CLI, Gemini CLI
+- [ ] More agents: Codex
 - [ ] Settings file, vim keymap, and themes such as Catppuccin, Nord and Dracula
 - [ ] Lazygit-style dashboard
 - [ ] Prune gone worktrees

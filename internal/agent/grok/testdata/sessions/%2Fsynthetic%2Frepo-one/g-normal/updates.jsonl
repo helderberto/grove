@@ -1,0 +1,4 @@
+{"timestamp":1,"method":"session/update","params":{"sessionId":"g-normal","update":{"sessionUpdate":"available_commands_update","availableCommands":[]}}}
+not json at all
+{"timestamp":2,"method":"session/update","params":{"sessionId":"g-normal","update":{"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"  add a   grok\nadapter "}}}}
+{"timestamp":3,"method":"session/update","params":{"sessionId":"g-normal","update":{"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"second prompt"}}}}

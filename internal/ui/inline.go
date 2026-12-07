@@ -1,30 +1,16 @@
 package ui
 
-import (
-	"strings"
-
-	"github.com/charmbracelet/lipgloss"
-)
-
-const (
-	verticalMinHeight = 20
-	previewLines      = 9
-)
+const inlineChrome = 6
 
 func (m Model) inlineLayout() layout {
-	contentW := max(min(m.width, maxBoxWidth)-4, 0)
-	bodyH := max(m.height-4, 0)
-	if m.height < verticalMinHeight {
-		return layout{contentW: contentW, listW: contentW, bodyH: bodyH}
+	contentW := max(m.width-4, 0)
+	bodyH := max(m.height-inlineChrome, 0)
+	l := layout{mode: listOnly, contentW: contentW, listW: contentW, listH: bodyH}
+	if m.height >= minVerticalHeight {
+		l.mode = vertical
+		l.previewW = contentW
+		l.previewH = max(bodyH-1, 0) / 2
+		l.listH = max(bodyH-1-l.previewH, 0)
 	}
-	return layout{contentW: contentW, listW: contentW, previewW: contentW, bodyH: bodyH - previewLines - 1, previewH: previewLines}
-}
-
-func (m Model) inlineBody(l layout) string {
-	list := lipgloss.NewStyle().Width(l.listW).Height(l.bodyH).Render(m.renderList(l))
-	if l.previewH == 0 {
-		return list
-	}
-	preview := lipgloss.NewStyle().Width(l.previewW).Height(l.previewH).MaxHeight(l.previewH).Render(m.renderPreview(l.previewW))
-	return strings.Join([]string{list, rule(l.contentW), preview}, "\n")
+	return l
 }

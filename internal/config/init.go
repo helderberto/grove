@@ -1,0 +1,39 @@
+package config
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+)
+
+const Template = `# grove settings. Delete a line to use its default.
+
+# Color theme. Allowed: "branch".
+theme = "branch"
+
+# Picker key bindings. Allowed: "default", "vim".
+keymap = "default"
+
+# Show sessions whose directory is gone. The --all flag overrides it.
+show_gone = false
+`
+
+func Init(path string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if errors.Is(err, fs.ErrExist) {
+		return fmt.Errorf("%s already exists", path)
+	}
+	if err != nil {
+		return err
+	}
+	if _, err := f.WriteString(Template); err != nil {
+		_ = f.Close()
+		return err
+	}
+	return f.Close()
+}

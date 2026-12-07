@@ -26,8 +26,8 @@ func TestSessions(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := byID(t, list)
-	if len(got) != 3 {
-		t.Fatalf("want 3 sessions (no-prompt skipped), got %d", len(got))
+	if len(got) != 4 {
+		t.Fatalf("want 4 sessions (no-prompt skipped), got %d", len(got))
 	}
 
 	a := got["aaaa1111"]
@@ -57,6 +57,27 @@ func TestSessions(t *testing.T) {
 
 	if n := len([]rune(got["dddd4444"].FirstPrompt)); n != 200 {
 		t.Errorf("truncate: %d", n)
+	}
+}
+
+func TestFirstAndLastPrompt(t *testing.T) {
+	list, err := New("testdata").Sessions()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := byID(t, list)
+	cases := []struct {
+		id, first, last string
+	}{
+		{"eeee5555", "first ask", "third ask"},
+		{"aaaa1111", "fix the parser please second block", "fix the parser please second block"},
+		{"bbbb2222", "hello world", "hello world"},
+	}
+	for _, c := range cases {
+		s := got[c.id]
+		if s.FirstPrompt != c.first || s.LastPrompt != c.last {
+			t.Errorf("%s: first %q last %q", c.id, s.FirstPrompt, s.LastPrompt)
+		}
 	}
 }
 
