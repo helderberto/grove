@@ -76,12 +76,14 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 
 ## Supported agents
 
-| Agent       | Status     |
-| ----------- | ---------- |
+| Agent | Status |
+| --- | --- |
 | Claude Code | ✅ Supported |
-| Codex       | 🗺️ Planned  |
-| Gemini CLI  | 🗺️ Planned  |
-| Grok CLI    | 🗺️ Planned  |
+| Codex CLI | 🗺️ Planned ([#20](https://github.com/helderberto/grove/issues/20)) |
+| Grok Build | 🗺️ Planned ([#21](https://github.com/helderberto/grove/issues/21)) |
+| GitHub Copilot CLI | 🗺️ Planned ([#22](https://github.com/helderberto/grove/issues/22)) |
+| Gemini CLI | 🗺️ Planned ([#23](https://github.com/helderberto/grove/issues/23)) |
+| VS Code chat | ❌ Can't be resumed from a terminal |
 
 Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `ResumeCmd()`) in `internal/agent/<name>/`. See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-agent).
 
@@ -89,7 +91,8 @@ Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `Resume
 
 ## Roadmap
 
-- [ ] More agents: Codex, Gemini CLI, Grok CLI, and others
+- [ ] More agents: Codex, Grok Build, Copilot CLI, Gemini CLI
+- [ ] Settings file, vim keymap, and themes such as Catppuccin, Nord and Dracula
 - [ ] Lazygit-style dashboard
 - [ ] Prune gone worktrees
 - [ ] Homebrew formula
