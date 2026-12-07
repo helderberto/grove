@@ -14,20 +14,25 @@ type Env struct {
 	Stdout, Stderr io.Writer
 	Agents         []agent.Agent
 	Version        string
-	Pick           func(list []session.Session, showGone bool) (*session.Session, error)
+	Getenv         func(key string) string
+	Pick           func(list []session.Session, opts PickOptions) (*session.Session, error)
 	Resume         func(cmd []string, cwd string) error
 }
 
+type PickOptions struct {
+	ShowGone, Icons bool
+}
+
 const usage = `Usage:
-  grove [--all]       open the session picker
-  grove ls [--all]    print sessions as tab-separated rows
+  grove [--all] [--icons]  open the session picker
+  grove ls [--all]         print sessions as tab-separated rows
   grove --version
 
 Flags:
 `
 
 func Run(args []string, env Env) int {
-	var all, version bool
+	var all, icons, version bool
 	fs := flag.NewFlagSet("grove", flag.ContinueOnError)
 	fs.SetOutput(env.Stderr)
 	fs.Usage = func() {
@@ -35,6 +40,7 @@ func Run(args []string, env Env) int {
 		fs.PrintDefaults()
 	}
 	fs.BoolVar(&all, "all", false, "include sessions whose directory is gone")
+	fs.BoolVar(&icons, "icons", false, "show Nerd Font icons (also GROVE_ICONS=1)")
 	fs.BoolVar(&version, "version", false, "print version")
 
 	cmd, err := parse(fs, args)
@@ -62,7 +68,7 @@ func Run(args []string, env Env) int {
 		writeLs(env.Stdout, filterGone(list, all))
 		return 0
 	}
-	return pick(list, all, env)
+	return pick(list, PickOptions{ShowGone: all, Icons: icons || env.Getenv("GROVE_ICONS") == "1"}, env)
 }
 
 func parse(fs *flag.FlagSet, args []string) (string, error) {
@@ -102,8 +108,8 @@ func filterGone(list []session.Session, all bool) []session.Session {
 	return out
 }
 
-func pick(list []session.Session, all bool, env Env) int {
-	chosen, err := env.Pick(list, all)
+func pick(list []session.Session, opts PickOptions, env Env) int {
+	chosen, err := env.Pick(list, opts)
 	if err != nil {
 		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 1

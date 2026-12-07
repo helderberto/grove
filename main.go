@@ -27,8 +27,9 @@ func main() {
 		Stderr:  os.Stderr,
 		Agents:  []agent.Agent{claude.New(root)},
 		Version: versionFrom(version, info),
-		Pick: func(list []session.Session, showGone bool) (*session.Session, error) {
-			return ui.Pick(ui.New(list, ui.Options{ShowGone: showGone}), tea.WithAltScreen())
+		Getenv:  os.Getenv,
+		Pick: func(list []session.Session, opts cli.PickOptions) (*session.Session, error) {
+			return ui.Pick(ui.New(list, ui.Options{ShowGone: opts.ShowGone, Icons: opts.Icons}), tea.WithAltScreen())
 		},
 		Resume: cli.DefaultLauncher().Resume,
 	}
