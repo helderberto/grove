@@ -21,11 +21,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, "grove:", err)
 		os.Exit(1)
 	}
+	claudeAgent := claude.New(root)
+	if cachePath, err := claude.DefaultCachePath(); err == nil {
+		claudeAgent.WithCache(cachePath)
+	}
 	info, _ := debug.ReadBuildInfo()
 	env := cli.Env{
 		Stdout:  os.Stdout,
 		Stderr:  os.Stderr,
-		Agents:  []agent.Agent{claude.New(root)},
+		Agents:  []agent.Agent{claudeAgent},
 		Version: versionFrom(version, info),
 		Pick: func(list []session.Session, showGone bool) (*session.Session, error) {
 			return ui.Pick(ui.New(list, ui.Options{ShowGone: showGone}), tea.WithAltScreen())
