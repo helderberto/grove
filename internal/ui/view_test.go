@@ -11,7 +11,7 @@ import (
 func TestViewRenders(t *testing.T) {
 	m := newModel(Options{Now: func() time.Time { return time.Date(2026, 1, 3, 3, 0, 0, 0, time.UTC) }})
 	out := m.View()
-	for _, want := range []string{"╭", "╯", "> ", "2/2", "grove", "dotfiles", "3h", "●", "Repo", "Branch", "Path", "Agent", "Session", "Last active", "Prompt", "fix parser", "id-1"} {
+	for _, want := range []string{"╭", "╯", "> ", "2/2", "grove", "dotfiles", "3h", "●", "Repo", "Branch", "Path", "Agent", "Session", "Last active", "First prompt", "Last prompt", "fix parser", "id-1", "ctrl-d", "ctrl-u"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("view missing %q\n%s", want, out)
 		}

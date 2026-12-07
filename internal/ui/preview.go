@@ -15,6 +15,7 @@ func (m Model) renderPreview(width int) string {
 	it := m.items[m.cursor]
 	s := it.Session
 	text := lipgloss.NewStyle().Foreground(Text)
+	wrap := lipgloss.NewStyle().Width(width)
 	field := func(label, value string, idx []int) string {
 		l := lipgloss.NewStyle().Foreground(Muted).Width(labelWidth).Render(label)
 		v := lipgloss.NewStyle().Width(width - labelWidth).Render(highlight(value, idx, &text))
@@ -35,8 +36,26 @@ func (m Model) renderPreview(width int) string {
 		field("Session", s.ID, nil),
 		field("Last active", active, nil),
 		"",
-		field("Prompt", s.FirstPrompt, it.Prompt),
+		section("First prompt", wrap.Render(highlight(s.FirstPrompt, it.Prompt, &text))),
+		"",
+		section("Last prompt", wrap.Render(text.Render(s.LastPrompt))),
 	}, "\n")
+}
+
+func section(label, body string) string {
+	l := lipgloss.NewStyle().Foreground(Muted).Render(label)
+	return l + "\n" + body
+}
+
+func (m *Model) syncPreview() {
+	l := m.layout()
+	m.preview.Width, m.preview.Height = l.previewW, l.bodyH
+	m.preview.SetContent(m.renderPreview(l.previewW))
+}
+
+func (m *Model) resetPreview() {
+	m.syncPreview()
+	m.preview.GotoTop()
 }
 
 func agentColor(name string) lipgloss.Color {
