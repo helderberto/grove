@@ -23,8 +23,10 @@ func (m Model) footerKeys() []key.Binding {
 	k.Resume.SetEnabled(hasItems)
 	k.Up.SetEnabled(hasItems)
 	k.Down.SetEnabled(hasItems)
+	k.ScrollDown.SetEnabled(hasItems)
+	k.ScrollUp.SetEnabled(hasItems)
 	if m.showGone {
 		k.ToggleGone.SetHelp("ctrl+a", "hide gone")
 	}
-	return []key.Binding{k.Resume, k.Up, k.Down, k.ToggleGone, k.Quit}
+	return []key.Binding{k.Resume, k.Up, k.Down, k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Quit}
 }
