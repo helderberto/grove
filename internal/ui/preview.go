@@ -2,6 +2,7 @@ package ui
 
 import (
 	"strings"
+	"time"
 
 	"github.com/charmbracelet/lipgloss"
 )
@@ -9,10 +10,23 @@ import (
 const labelWidth = 13
 
 func (m Model) renderPreview(width int) string {
-	if len(m.items) == 0 || width <= labelWidth {
+	if len(m.items) == 0 {
 		return ""
 	}
-	it := m.items[m.cursor]
+	return sessionPreview(m.items[m.cursor], previewOptions{Width: width, Icons: m.icons, Now: m.now()})
+}
+
+type previewOptions struct {
+	Width int
+	Icons Icons
+	Now   time.Time
+}
+
+func sessionPreview(it Item, o previewOptions) string {
+	width := o.Width
+	if width <= labelWidth {
+		return ""
+	}
 	s := it.Session
 	text := lipgloss.NewStyle().Foreground(Text)
 	wrap := lipgloss.NewStyle().Width(width)
@@ -25,12 +39,12 @@ func (m Model) renderPreview(width int) string {
 	if worktree == "" {
 		worktree = "-"
 	}
-	agent := lipgloss.NewStyle().Foreground(agentColor(s.Agent)).Render(prefix(m.icons.Agent, s.Agent))
-	active := s.LastActive.Local().Format("2006-01-02 15:04") + " (" + relativeTime(m.now(), s.LastActive) + ")"
+	agent := lipgloss.NewStyle().Foreground(agentColor(s.Agent)).Render(prefix(o.Icons.Agent, s.Agent))
+	active := s.LastActive.Local().Format("2006-01-02 15:04") + " (" + relativeTime(o.Now, s.LastActive) + ")"
 	return strings.Join([]string{
 		field("Repo", s.Repo, it.Repo),
-		field("Worktree", prefix(m.icons.Worktree, worktree), shift(it.Worktree, m.icons.Worktree)),
-		field("Branch", prefix(m.icons.Branch, s.Branch), shift(it.Branch, m.icons.Branch)),
+		field("Worktree", prefix(o.Icons.Worktree, worktree), shift(it.Worktree, o.Icons.Worktree)),
+		field("Branch", prefix(o.Icons.Branch, s.Branch), shift(it.Branch, o.Icons.Branch)),
 		field("Path", s.Cwd, nil),
 		field("Agent", agent, nil),
 		field("Session", s.ID, nil),

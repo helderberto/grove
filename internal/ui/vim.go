@@ -6,11 +6,17 @@ import (
 )
 
 func (m Model) handleVimKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
+	if m.helpOpen {
+		return m.handleHelpKey(msg)
+	}
 	if m.filtering {
 		if key.Matches(msg, m.vimKeys.Normal) {
 			m.filtering = false
 			m.input.Blur()
 			return m, nil, true
+		}
+		if key.Matches(msg, m.keys.Help) {
+			return m, nil, false
 		}
 		return m.handleKey(msg)
 	}
@@ -18,6 +24,8 @@ func (m Model) handleVimKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 	m.pendingG = false
 	k := m.vimKeys
 	switch {
+	case key.Matches(msg, m.keys.Help):
+		m.helpOpen = true
 	case key.Matches(msg, k.Quit):
 		m.quitting = true
 		return m, tea.Quit, true

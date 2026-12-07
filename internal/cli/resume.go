@@ -6,6 +6,8 @@ import (
 	"os"
 	"os/exec"
 	"syscall"
+
+	"github.com/helderberto/grove/internal/session"
 )
 
 type Launcher struct {
@@ -36,4 +38,19 @@ func (l Launcher) Resume(cmd []string, cwd string) error {
 		return err
 	}
 	return l.Exec(path, cmd)
+}
+
+func resume(chosen session.Session, env Env) int {
+	for _, a := range env.Agents {
+		if a.Name() != chosen.Agent {
+			continue
+		}
+		if err := env.Resume(a.ResumeCmd(chosen), chosen.Cwd); err != nil {
+			fmt.Fprintln(env.Stderr, "grove:", err)
+			return 1
+		}
+		return 0
+	}
+	fmt.Fprintf(env.Stderr, "grove: no agent %q\n", chosen.Agent)
+	return 1
 }

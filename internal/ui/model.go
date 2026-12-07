@@ -41,6 +41,7 @@ type Model struct {
 	inline    bool
 	inlineH   int
 	quitting  bool
+	helpOpen  bool
 }
 
 func New(list []session.Session, opts Options) Model {
@@ -95,7 +96,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
+	if m.helpOpen {
+		return m.handleHelpKey(msg)
+	}
 	switch {
+	case key.Matches(msg, m.keys.Help) && m.input.Value() == "":
+		m.helpOpen = true
+		return m, nil, true
 	case key.Matches(msg, m.keys.Quit):
 		m.quitting = true
 		return m, tea.Quit, true
