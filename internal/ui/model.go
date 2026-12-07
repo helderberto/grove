@@ -14,28 +14,33 @@ type Options struct {
 	ShowGone bool
 	Icons    bool
 	Inline   bool
+	Keymap   string
 	Height   int
 	Now      func() time.Time
 }
 
 type Model struct {
-	sessions []session.Session
-	visible  []session.Session
-	items    []Item
-	input    textinput.Model
-	preview  viewport.Model
-	keys     keyMap
-	showGone bool
-	cursor   int
-	offset   int
-	width    int
-	height   int
-	chosen   *session.Session
-	now      func() time.Time
-	icons    Icons
-	inline   bool
-	inlineH  int
-	quitting bool
+	sessions  []session.Session
+	visible   []session.Session
+	items     []Item
+	input     textinput.Model
+	preview   viewport.Model
+	keys      keyMap
+	vimKeys   vimKeyMap
+	vim       bool
+	filtering bool
+	pendingG  bool
+	showGone  bool
+	cursor    int
+	offset    int
+	width     int
+	height    int
+	chosen    *session.Session
+	now       func() time.Time
+	icons     Icons
+	inline    bool
+	inlineH   int
+	quitting  bool
 }
 
 func New(list []session.Session, opts Options) Model {
@@ -49,6 +54,10 @@ func New(list []session.Session, opts Options) Model {
 		now = time.Now
 	}
 	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons)}
+	if opts.Keymap == "vim" {
+		m.vim, m.vimKeys = true, newVimKeyMap()
+		m.input.Blur()
+	}
 	m.refilter()
 	return m
 }
@@ -68,7 +77,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.syncPreview()
 		return m, nil
 	case tea.KeyMsg:
-		if next, cmd, handled := m.handleKey(msg); handled {
+		handle := m.handleKey
+		if m.vim {
+			handle = m.handleVimKey
+		}
+		if next, cmd, handled := handle(msg); handled {
 			return next, cmd
 		}
 	}
