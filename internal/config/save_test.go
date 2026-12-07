@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -32,6 +33,12 @@ func TestSave(t *testing.T) {
 			want: "# only comments\ntheme = \"dracula\"\n",
 		},
 		{
+			name: "adds a top-level key above theme tables",
+			body: "keymap = \"vim\"\n\n[themes.mine]\naccent = \"#FF0000\"\n",
+			cfg:  Config{Theme: "mine", Keymap: "vim", Themes: map[string]map[string]string{"mine": {"accent": "#FF0000"}}},
+			want: "keymap = \"vim\"\ntheme = \"mine\"\n\n[themes.mine]\naccent = \"#FF0000\"\n",
+		},
+		{
 			name: "no change keeps the file",
 			body: "# hi\nkeymap = \"vim\"\n",
 			cfg:  Config{Theme: "branch", Keymap: "vim"},
@@ -51,7 +58,7 @@ func TestSave(t *testing.T) {
 			if string(got) != c.want {
 				t.Errorf("got\n%q\nwant\n%q", got, c.want)
 			}
-			if loaded, err := Load(path); err != nil || loaded != c.cfg {
+			if loaded, err := Load(path); err != nil || !reflect.DeepEqual(loaded, c.cfg) {
 				t.Errorf("loaded %+v %v", loaded, err)
 			}
 		})
@@ -65,7 +72,7 @@ func TestSaveCreatesMissingFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := Load(path)
-	if err != nil || got != want {
+	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v %v", got, err)
 	}
 	body, _ := os.ReadFile(path)

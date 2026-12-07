@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -35,6 +36,8 @@ func Save(path string, c Config) error {
 	return os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0o644)
 }
 
+var tableHeader = regexp.MustCompile(`^\s*\[`)
+
 type field struct{ key, value string }
 
 func changedFields(old, c Config) []field {
@@ -54,11 +57,22 @@ func changedFields(old, c Config) []field {
 func setKey(lines []string, f field) []string {
 	line := f.key + " = " + f.value
 	re := regexp.MustCompile(`^\s*` + f.key + `\s*=`)
-	for i, l := range lines {
+	top := slices.IndexFunc(lines, tableHeader.MatchString)
+	if top < 0 {
+		top = len(lines)
+	}
+	for i, l := range lines[:top] {
 		if re.MatchString(l) {
 			lines[i] = line
 			return lines
 		}
+	}
+	if top < len(lines) {
+		end := top
+		for end > 0 && strings.TrimSpace(lines[end-1]) == "" {
+			end--
+		}
+		return slices.Insert(lines, end, line)
 	}
 	last := len(lines) - 1
 	if lines[last] == "" {
