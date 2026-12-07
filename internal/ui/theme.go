@@ -1,22 +1,50 @@
 package ui
 
-import "github.com/charmbracelet/lipgloss"
+import (
+	"fmt"
+	"strings"
 
-const (
-	Bg             = lipgloss.Color("#111111")
-	Panel          = lipgloss.Color("#1A1A1A")
-	BorderInactive = lipgloss.Color("#2E2E2E")
-	Accent         = lipgloss.Color("#FF6A3D")
-	SelectionBg    = lipgloss.Color("#2A1A14")
-	FuzzyMatch     = lipgloss.Color("#FFD166")
-	Text           = lipgloss.Color("#EDEDED")
-	Muted          = lipgloss.Color("#8A8A8A")
-	Live           = lipgloss.Color("#4CC38A")
-	Stale          = lipgloss.Color("#F2A93B")
-	Gone           = lipgloss.Color("#8A8A8A")
-	AgentClaude    = lipgloss.Color("#D99A6C")
-	AgentCodex     = lipgloss.Color("#7FA8D9")
-	AgentCopilot   = lipgloss.Color("#6CC4C0")
-	AgentGemini    = lipgloss.Color("#D98BB8")
-	AgentGrok      = lipgloss.Color("#A99BD9")
+	"github.com/charmbracelet/lipgloss"
 )
+
+type Theme struct {
+	Name                                                          string
+	Bg, Panel, Border, Selection                                  lipgloss.Color
+	Text, Muted, Accent, Match                                    lipgloss.Color
+	Live, Stale, Gone                                             lipgloss.Color
+	AgentClaude, AgentCodex, AgentCopilot, AgentGemini, AgentGrok lipgloss.Color
+}
+
+var Branch = Theme{
+	Name: "branch", Bg: "#111111", Panel: "#1A1A1A", Border: "#2E2E2E", Selection: "#2A1A14",
+	Text: "#EDEDED", Muted: "#8A8A8A", Accent: "#FF6A3D", Match: "#FFD166",
+	Live: "#4CC38A", Stale: "#F2A93B", Gone: "#8A8A8A",
+	AgentClaude: "#D99A6C", AgentCodex: "#7FA8D9", AgentCopilot: "#6CC4C0", AgentGemini: "#D98BB8", AgentGrok: "#A99BD9",
+}
+
+func Themes() []Theme {
+	return []Theme{
+		Branch,
+		catppuccinMocha, catppuccinMacchiato, catppuccinFrappe, catppuccinLatte,
+		nord, dracula, gruvboxDark, gruvboxLight, tokyoNight,
+		rosePine, rosePineDawn, solarizedDark, solarizedLight,
+		everforestDark, kanagawa, oneDark,
+	}
+}
+
+func ThemeNames() []string {
+	var names []string
+	for _, t := range Themes() {
+		names = append(names, t.Name)
+	}
+	return names
+}
+
+func ThemeByName(name string) (Theme, error) {
+	for _, t := range Themes() {
+		if t.Name == name {
+			return t, nil
+		}
+	}
+	return Theme{}, fmt.Errorf("unknown theme %q, available: %s", name, strings.Join(ThemeNames(), ", "))
+}

@@ -32,7 +32,7 @@ func TestRowTruncatesToWidth(t *testing.T) {
 }
 
 func TestStatusColor(t *testing.T) {
-	if statusColor(session.StatusGone) != Gone || statusColor(session.StatusLive) != Live {
+	if Branch.statusColor(session.StatusGone) != Branch.Gone || Branch.statusColor(session.StatusLive) != Branch.Live {
 		t.Error("status colors")
 	}
 }

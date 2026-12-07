@@ -72,8 +72,8 @@ func TestPreviewEmptyWithoutItems(t *testing.T) {
 }
 
 func TestAgentColor(t *testing.T) {
-	if agentColor("codex") != AgentCodex || agentColor("grok") != AgentGrok || agentColor("claude") != AgentClaude || agentColor("copilot") != AgentCopilot ||
-		agentColor("gemini") != AgentGemini {
+	if Branch.agentColor("codex") != Branch.AgentCodex || Branch.agentColor("grok") != Branch.AgentGrok || Branch.agentColor("claude") != Branch.AgentClaude || Branch.agentColor("copilot") != Branch.AgentCopilot ||
+		Branch.agentColor("gemini") != Branch.AgentGemini {
 		t.Error("agent colors")
 	}
 }

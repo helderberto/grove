@@ -14,18 +14,18 @@ func (m Model) renderPreview(width int) string {
 	}
 	it := m.items[m.cursor]
 	s := it.Session
-	text := lipgloss.NewStyle().Foreground(Text)
+	text := lipgloss.NewStyle().Foreground(m.theme.Text)
 	wrap := lipgloss.NewStyle().Width(width)
 	field := func(label, value string, idx []int) string {
-		l := lipgloss.NewStyle().Foreground(Muted).Width(labelWidth).Render(label)
-		v := lipgloss.NewStyle().Width(width - labelWidth).Render(highlight(value, idx, &text))
+		l := lipgloss.NewStyle().Foreground(m.theme.Muted).Width(labelWidth).Render(label)
+		v := lipgloss.NewStyle().Width(width - labelWidth).Render(m.theme.highlight(value, idx, &text))
 		return lipgloss.JoinHorizontal(lipgloss.Top, l, v)
 	}
 	worktree := s.Worktree
 	if worktree == "" {
 		worktree = "-"
 	}
-	agent := lipgloss.NewStyle().Foreground(agentColor(s.Agent)).Render(prefix(m.icons.Agent, s.Agent))
+	agent := lipgloss.NewStyle().Foreground(m.theme.agentColor(s.Agent)).Render(prefix(m.icons.Agent, s.Agent))
 	active := s.LastActive.Local().Format("2006-01-02 15:04") + " (" + relativeTime(m.now(), s.LastActive) + ")"
 	return strings.Join([]string{
 		field("Repo", s.Repo, it.Repo),
@@ -36,14 +36,14 @@ func (m Model) renderPreview(width int) string {
 		field("Session", s.ID, nil),
 		field("Last active", active, nil),
 		"",
-		section("First prompt", wrap.Render(highlight(s.FirstPrompt, it.Prompt, &text))),
+		m.theme.section("First prompt", wrap.Render(m.theme.highlight(s.FirstPrompt, it.Prompt, &text))),
 		"",
-		section("Last prompt", wrap.Render(text.Render(s.LastPrompt))),
+		m.theme.section("Last prompt", wrap.Render(text.Render(s.LastPrompt))),
 	}, "\n")
 }
 
-func section(label, body string) string {
-	l := lipgloss.NewStyle().Foreground(Muted).Render(label)
+func (t Theme) section(label, body string) string {
+	l := lipgloss.NewStyle().Foreground(t.Muted).Render(label)
 	return l + "\n" + body
 }
 
@@ -58,16 +58,16 @@ func (m *Model) resetPreview() {
 	m.preview.GotoTop()
 }
 
-func agentColor(name string) lipgloss.Color {
+func (t Theme) agentColor(name string) lipgloss.Color {
 	switch name {
 	case "codex":
-		return AgentCodex
+		return t.AgentCodex
 	case "copilot":
-		return AgentCopilot
+		return t.AgentCopilot
 	case "gemini":
-		return AgentGemini
+		return t.AgentGemini
 	case "grok":
-		return AgentGrok
+		return t.AgentGrok
 	}
-	return AgentClaude
+	return t.AgentClaude
 }

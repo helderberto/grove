@@ -7,6 +7,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/muesli/termenv"
 )
 
 func TestViewRenders(t *testing.T) {
@@ -19,6 +20,30 @@ func TestViewRenders(t *testing.T) {
 	}
 	if strings.Contains(out, "ancient") {
 		t.Error("gone session must be hidden")
+	}
+}
+
+func TestViewUsesTheme(t *testing.T) {
+	prev := lipgloss.ColorProfile()
+	lipgloss.SetColorProfile(termenv.TrueColor)
+	t.Cleanup(func() { lipgloss.SetColorProfile(prev) })
+	cases := []struct {
+		name  string
+		theme Theme
+		want  Theme
+	}{
+		{"default", Theme{}, Branch},
+		{"branch", Branch, Branch},
+		{"nord", nord, nord},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			want := termenv.TrueColor.Color(string(c.want.Accent)).Sequence(false)
+			out := newModel(Options{Theme: c.theme}).View()
+			if !strings.Contains(out, want) {
+				t.Errorf("accent %s missing\n%q", want, out)
+			}
+		})
 	}
 }
 
