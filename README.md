@@ -1,2 +1,124 @@
-# grove
-Pick up where your coding agents left off
+# helderberto/grove
+
+[![CI](https://github.com/helderberto/grove/actions/workflows/ci.yml/badge.svg)](https://github.com/helderberto/grove/actions/workflows/ci.yml)
+
+**Pick up where your coding agents left off.**
+
+Find and resume your AI coding agent sessions across git worktrees, from the terminal. A grove is a small group of trees growing together. Your git worktrees are the trees, and grove lets you see them all and step back into any of them.
+
+Resuming the right session in the right worktree is painful. `claude --resume` only lists sessions scoped to the current project, so you `cd` around and guess. grove lists every session in one fuzzy picker and resumes the one you choose, in the right directory.
+
+```
+╭──────────────────────────────────────────────────────────────╮
+│ > auth                                                  3/48 │
+│                                                              │
+│ ▌● app/fix-auth-redirect   2h  │ Repo      app               │
+│  ● app/add-oauth-scopes    1d  │ Worktree  fix-auth-redirect │
+│  ● api                     3d  │ Branch    fix/auth-redirect │
+│                                │ Agent     claude            │
+│                                │ Prompt    fix the login…    │
+╰──────────────────────────────────────────────────────────────╯
+```
+
+---
+
+## Install
+
+```bash
+go install github.com/helderberto/grove@latest
+```
+
+From source:
+
+```bash
+git clone https://github.com/helderberto/grove.git
+cd grove
+make install
+```
+
+Homebrew: coming soon.
+
+---
+
+## Usage
+
+```bash
+grove          # open the picker
+grove ls       # tab-separated list, for scripts
+grove --all    # include gone sessions (also: grove ls --all)
+grove --version
+grove --help
+```
+
+Enter does `cd` to the session's directory, then replaces grove with `claude --resume <id>`.
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| type                 | Filter sessions         |
+| `↑` / `↓`, `Ctrl-p` / `Ctrl-n` | Move selection |
+| `Enter`              | Resume the session      |
+| `Ctrl-a`             | Toggle gone sessions    |
+| `Esc`, `Ctrl-c`      | Quit                    |
+
+**Tip:** bind grove to a Ghostty keybind, or add `alias gv=grove` to your shell config.
+
+---
+
+## How it works
+
+1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
+2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`.
+3. **Resume.** grove changes to the session's directory and replaces itself with `claude --resume <id>` through `exec`. No wrapper process stays behind.
+
+---
+
+## Supported agents
+
+| Agent       | Status     |
+| ----------- | ---------- |
+| Claude Code | ✅ Supported |
+| Codex       | 🗺️ Planned  |
+| Gemini CLI  | 🗺️ Planned  |
+| Grok CLI    | 🗺️ Planned  |
+
+Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `ResumeCmd()`) in `internal/agent/<name>/`. See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-agent).
+
+---
+
+## Roadmap
+
+- [ ] More agents: Codex, Gemini CLI, Grok CLI, and others
+- [ ] Lazygit-style dashboard
+- [ ] Prune gone worktrees
+- [ ] Homebrew formula
+- [ ] Open a session in a new Ghostty tab or split
+
+---
+
+## Working with coding agents
+
+Open issues labelled `agent-ready` are scoped for an agent to finish alone. The repo ships config for sandwright and Sandcastle, which work through them in a sandbox:
+
+```bash
+# sandwright: parallel runs, checks, pull requests
+sandwright run --issues --budget 2h
+
+# Sandcastle: one loop, one issue per iteration
+cp .sandcastle/.env.example .sandcastle/.env   # add your tokens
+npm --prefix .sandcastle install
+npm --prefix .sandcastle run sandcastle
+```
+
+Run one at a time, so two agents never take the same issue. Setup, tokens and how each one works: [docs/agent-workflows.md](docs/agent-workflows.md).
+
+---
+
+## Contributing
+
+PRs welcome. Adding an agent is the best way in. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## License
+
+[MIT](LICENSE) © Helder Burato Berto
