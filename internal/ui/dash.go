@@ -17,9 +17,10 @@ const (
 )
 
 type DashOptions struct {
-	Icons bool
-	Now   func() time.Time
-	Theme Theme
+	Icons  bool
+	Now    func() time.Time
+	Theme  Theme
+	Status func(dir string) (git.Status, error)
 }
 
 type Dash struct {
@@ -33,6 +34,11 @@ type Dash struct {
 	search        bool
 	quitting      bool
 	theme         Theme
+	confirm       *confirmRemove
+	remove        func(git.Tree) error
+	dirty         func(path string) bool
+	readStatus    func(dir string) (git.Status, error)
+	git           statusMsg
 }
 
 func NewDash(trees []git.Tree, opts DashOptions) Dash {
@@ -44,21 +50,28 @@ func NewDash(trees []git.Tree, opts DashOptions) Dash {
 	if theme.Name == "" {
 		theme = Branch
 	}
-	return Dash{trees: trees, icons: IconSet(opts.Icons), now: now, theme: theme}
+	return Dash{trees: trees, icons: IconSet(opts.Icons), now: now, theme: theme, remove: git.Remove, dirty: git.Dirty, readStatus: opts.Status}
 }
 
 func (d Dash) Chosen() *session.Session { return d.chosen }
 
 func (d Dash) Search() bool { return d.search }
 
-func (d Dash) Init() tea.Cmd { return nil }
+func (d Dash) Init() tea.Cmd { return d.loadStatus() }
 
 func (d Dash) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		d.width, d.height = msg.Width, msg.Height
+	case removedMsg:
+		return d.removed(msg), nil
 	case tea.KeyMsg:
+		if d.confirm != nil {
+			return d.handleConfirmKey(msg.String())
+		}
 		return d.handleKey(msg.String())
+	case statusMsg:
+		d.receiveStatus(msg)
 	}
 	return d, nil
 }
@@ -80,11 +93,13 @@ func (d Dash) handleKey(k string) (Dash, tea.Cmd) {
 	case "shift+tab":
 		d.focus = (d.focus + panelCount - 1) % panelCount
 	case "j", "down":
-		d.move(1)
+		return d, d.move(1)
 	case "k", "up":
-		d.move(-1)
+		return d, d.move(-1)
 	case "enter":
 		return d.enter()
+	case "d":
+		return d.openRemove(), nil
 	}
 	return d, nil
 }
@@ -102,16 +117,18 @@ func (d Dash) enter() (Dash, tea.Cmd) {
 	return d, tea.Quit
 }
 
-func (d *Dash) move(delta int) {
+func (d *Dash) move(delta int) tea.Cmd {
 	if d.focus == treesPanel {
 		before := d.tree
 		d.tree = clamp(d.tree+delta, len(d.trees))
 		if d.tree != before {
 			d.sess = 0
+			return d.loadStatus()
 		}
-		return
+		return nil
 	}
 	d.sess = clamp(d.sess+delta, len(d.sessions()))
+	return nil
 }
 
 func clamp(i, n int) int {

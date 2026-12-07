@@ -18,6 +18,9 @@ func (d Dash) View() string {
 	if d.quitting || d.width < minDashWidth || d.height < minDashHeight {
 		return ""
 	}
+	if d.confirm != nil {
+		return d.confirmView()
+	}
 	bodyH := d.height - 1
 	leftW := max(d.width/3, minLeftWidth)
 	treesH := bodyH / 2
@@ -66,18 +69,23 @@ func (d Dash) sessionRows(width, height int) []string {
 }
 
 func (d Dash) previewRows(width int) []string {
-	s, ok := d.selected()
-	if !ok {
+	var parts []string
+	if status := d.gitPreview(width - 2); status != "" {
+		parts = append(parts, status, "")
+	}
+	if s, ok := d.selected(); ok {
+		parts = append(parts, sessionPreview(Item{Session: s}, previewOptions{Width: width - 2, Icons: d.icons, Now: d.now(), Theme: d.theme}))
+	}
+	if len(parts) == 0 {
 		return nil
 	}
-	text := sessionPreview(Item{Session: s}, previewOptions{Width: width - 2, Icons: d.icons, Now: d.now(), Theme: d.theme})
-	return strings.Split(lipgloss.NewStyle().PaddingLeft(1).Render(text), "\n")
+	return strings.Split(lipgloss.NewStyle().PaddingLeft(1).Render(strings.Join(parts, "\n")), "\n")
 }
 
 func (d Dash) dashFooter() string {
 	key := lipgloss.NewStyle().Foreground(d.theme.Accent)
 	muted := lipgloss.NewStyle().Foreground(d.theme.Muted)
-	parts := [][2]string{{"1/2", "panel"}, {"tab", "cycle"}, {"j/k", "move"}, {"⏎", "resume"}, {"/", "search"}, {"q", "quit"}}
+	parts := [][2]string{{"1/2", "panel"}, {"tab", "cycle"}, {"j/k", "move"}, {"⏎", "resume"}, {"d", "remove"}, {"/", "search"}, {"q", "quit"}}
 	out := make([]string, len(parts))
 	for i, p := range parts {
 		out[i] = key.Render(p[0]) + " " + muted.Render(p[1])

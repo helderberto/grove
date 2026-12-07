@@ -86,8 +86,7 @@ func Run(args []string, env Env) int {
 		return runConfig(fs.Arg(0), env)
 	}
 	if cmd == "themes" {
-		writeThemes(env.Stdout)
-		return 0
+		return runThemes(env)
 	}
 	if cmd != "" && cmd != "ls" && cmd != "dash" {
 		fmt.Fprintf(env.Stderr, "unknown command %q\n", cmd)

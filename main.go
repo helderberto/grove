@@ -44,7 +44,7 @@ func main() {
 		Resume:    cli.DefaultLauncher().Resume,
 		Worktrees: git.List,
 		Dash: func(trees []git.Tree, o cli.PickOptions) (cli.DashResult, error) {
-			d, err := ui.RunDash(ui.NewDash(trees, ui.DashOptions{Icons: o.Icons, Theme: o.Theme}), ui.ProgramOptions(false)...)
+			d, err := ui.RunDash(ui.NewDash(trees, ui.DashOptions{Icons: o.Icons, Theme: o.Theme, Status: git.ReadStatus}), ui.ProgramOptions(false)...)
 			return cli.DashResult{Session: d.Chosen(), Search: d.Search()}, err
 		},
 		ConfigPath: cfgPath,
