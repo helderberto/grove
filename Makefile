@@ -15,6 +15,7 @@ fmt:
 lint:
 	@test -z "$$(gofmt -l .)" || { gofmt -l .; exit 1; }
 	go vet ./...
+	golangci-lint run ./...
 
 install:
 	go install .
