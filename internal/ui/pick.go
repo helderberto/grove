@@ -1,0 +1,14 @@
+package ui
+
+import (
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/helderberto/grove/internal/session"
+)
+
+func Pick(m Model, opts ...tea.ProgramOption) (*session.Session, error) {
+	final, err := tea.NewProgram(m, opts...).Run()
+	if err != nil {
+		return nil, err
+	}
+	return final.(Model).Chosen(), nil
+}
