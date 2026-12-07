@@ -1,0 +1,127 @@
+package ui
+
+import (
+	"time"
+
+	"github.com/charmbracelet/bubbles/textinput"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/helderberto/grove/internal/session"
+)
+
+type Options struct {
+	ShowGone bool
+	Now      func() time.Time
+}
+
+type Model struct {
+	sessions []session.Session
+	visible  []session.Session
+	items    []Item
+	input    textinput.Model
+	showGone bool
+	cursor   int
+	offset   int
+	width    int
+	height   int
+	chosen   *session.Session
+	now      func() time.Time
+}
+
+func New(list []session.Session, opts Options) Model {
+	in := textinput.New()
+	in.Prompt = "> "
+	in.PromptStyle = in.PromptStyle.Foreground(Accent)
+	in.TextStyle = in.TextStyle.Foreground(Text)
+	in.Focus()
+	now := opts.Now
+	if now == nil {
+		now = time.Now
+	}
+	m := Model{sessions: list, input: in, showGone: opts.ShowGone, now: now}
+	m.refilter()
+	return m
+}
+
+func (m Model) Chosen() *session.Session { return m.chosen }
+
+func (m Model) Init() tea.Cmd { return textinput.Blink }
+
+func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.width, m.height = msg.Width, msg.Height
+		m.scroll()
+		return m, nil
+	case tea.KeyMsg:
+		if next, cmd, handled := m.handleKey(msg); handled {
+			return next, cmd
+		}
+	}
+	before := m.input.Value()
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
+	if m.input.Value() != before {
+		m.refilter()
+	}
+	return m, cmd
+}
+
+func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
+	switch msg.String() {
+	case "ctrl+c", "esc":
+		return m, tea.Quit, true
+	case "enter":
+		if len(m.items) == 0 {
+			return m, nil, true
+		}
+		c := m.items[m.cursor].Session
+		m.chosen = &c
+		return m, tea.Quit, true
+	case "up", "ctrl+p":
+		m.move(-1)
+		return m, nil, true
+	case "down", "ctrl+n":
+		m.move(1)
+		return m, nil, true
+	case "ctrl+a":
+		m.showGone = !m.showGone
+		m.refilter()
+		return m, nil, true
+	}
+	return m, nil, false
+}
+
+func (m *Model) refilter() {
+	m.visible = m.visible[:0:0]
+	for _, s := range m.sessions {
+		if m.showGone || s.Status != session.StatusGone {
+			m.visible = append(m.visible, s)
+		}
+	}
+	m.items = Filter(m.visible, m.input.Value())
+	m.cursor, m.offset = 0, 0
+}
+
+func (m *Model) move(delta int) {
+	m.cursor += delta
+	if m.cursor < 0 {
+		m.cursor = 0
+	}
+	if m.cursor > len(m.items)-1 {
+		m.cursor = max(len(m.items)-1, 0)
+	}
+	m.scroll()
+}
+
+func (m *Model) scroll() {
+	h := m.layout().bodyH
+	if h < 1 {
+		return
+	}
+	if m.cursor < m.offset {
+		m.offset = m.cursor
+	}
+	if m.cursor >= m.offset+h {
+		m.offset = m.cursor - h + 1
+	}
+}
