@@ -1,0 +1,2 @@
+{"type":"user","cwd":"/synthetic/repo-two","gitBranch":"main","sessionId":"bbbb2222","timestamp":"2026-02-01T08:00:00Z","isSidechain":false,"message":{"role":"user","content":"hello world"}}
+{"type":"attachment","cwd":"/synthetic/repo-two","gitBranch":"main","sessionId":"bbbb2222","timestamp":"2026-02-01T09:00:00Z","isSidechain":false}
