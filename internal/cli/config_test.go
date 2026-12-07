@@ -3,11 +3,13 @@ package cli
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/helderberto/grove/internal/config"
 	"github.com/helderberto/grove/internal/session"
+	"github.com/helderberto/grove/internal/ui"
 )
 
 func withConfig(t *testing.T, h *harness, body string) {
@@ -123,5 +125,17 @@ func TestPickerKeymapFromConfig(t *testing.T) {
 		if h.picked.opts.Keymap != c.want {
 			t.Errorf("%q: keymap %q", c.body, h.picked.opts.Keymap)
 		}
+	}
+}
+
+func TestSaveSettingsWritesConfig(t *testing.T) {
+	h := newHarness()
+	withConfig(t, h, "# mine\nkeymap = \"default\"\n")
+	if err := SaveSettings(h.env.ConfigPath)(ui.Settings{Theme: "nord", Keymap: "vim", ShowGone: true}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := config.Load(h.env.ConfigPath)
+	if err != nil || !reflect.DeepEqual(got, config.Config{Theme: "nord", Keymap: "vim", ShowGone: true}) {
+		t.Errorf("got %+v %v", got, err)
 	}
 }

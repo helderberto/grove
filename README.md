@@ -76,6 +76,7 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 | `Ctrl-a`             | Toggle gone sessions    |
 | `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
 | `?`                  | Toggle help (typed into the filter when it has text) |
+| `,`                  | Open settings (typed into the filter when it has text) |
 | `Esc`, `Ctrl-c`      | Quit                    |
 
 #### Vim keymap
@@ -94,6 +95,7 @@ Normal mode:
 | `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
 | `q`, `Esc`, `Ctrl-c` | Quit                    |
 | `?`                  | Toggle help             |
+| `,`                  | Open settings           |
 
 Filter mode:
 
@@ -104,6 +106,18 @@ Filter mode:
 | `Enter`              | Resume the session      |
 | `Esc`                | Back to normal mode, keeping the query |
 | `Ctrl-c`             | Quit                    |
+
+#### Settings
+
+`,` opens a settings popup: theme, keymap and gone sessions. Moving through themes previews each one live.
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| `Tab` / `Shift-Tab`  | Next / previous field   |
+| `↑` / `↓`, `j` / `k` | Pick a theme, or toggle the field |
+| `Space`, `←` / `→`   | Toggle keymap or gone sessions |
+| `Enter`              | Apply and save to the [config](#configuration) |
+| `Esc`                | Cancel and restore the previous theme |
 
 **Tip:** bind grove to a Ghostty keybind, or add `alias gv=grove` to your shell config.
 
@@ -165,7 +179,7 @@ keymap = "default"
 show_gone = false
 ```
 
-CLI flags win over the file, and the file wins over defaults. An unknown key or invalid value exits with code 2 and names the key and its allowed values.
+CLI flags win over the file, and the file wins over defaults. Saving from the settings popup rewrites only the changed lines, keeping comments, and creates the file if missing. An unknown key or invalid value exits with code 2 and names the key and its allowed values.
 
 ### Themes
 

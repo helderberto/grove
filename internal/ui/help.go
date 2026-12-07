@@ -35,13 +35,13 @@ func (m Model) helpGroups() []helpGroup {
 		return []helpGroup{
 			{"Navigation", []key.Binding{v.Down, v.Up, v.Top, v.Bottom}},
 			{"Actions", []key.Binding{k.Resume, v.Filter, v.Normal, v.Quit}},
-			{"View", []key.Binding{k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Help}},
+			{"View", []key.Binding{k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Help, k.Settings}},
 		}
 	}
 	return []helpGroup{
 		{"Navigation", []key.Binding{k.Up, k.Down}},
 		{"Actions", []key.Binding{k.Resume, k.Quit}},
-		{"View", []key.Binding{k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Help}},
+		{"View", []key.Binding{k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Help, k.Settings}},
 	}
 }
 

@@ -11,6 +11,7 @@ type keyMap struct {
 	ScrollUp   key.Binding
 	Quit       key.Binding
 	Help       key.Binding
+	Settings   key.Binding
 }
 
 func newKeyMap() keyMap {
@@ -23,6 +24,7 @@ func newKeyMap() keyMap {
 		ScrollUp:   key.NewBinding(key.WithKeys("ctrl+u"), key.WithHelp("ctrl+u", "preview up")),
 		Quit:       key.NewBinding(key.WithKeys("ctrl+c", "esc"), key.WithHelp("esc", "quit")),
 		Help:       key.NewBinding(key.WithKeys("?"), key.WithHelp("?", "help")),
+		Settings:   key.NewBinding(key.WithKeys(","), key.WithHelp(",", "settings")),
 	}
 }
 

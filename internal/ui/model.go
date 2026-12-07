@@ -18,6 +18,7 @@ type Options struct {
 	Height   int
 	Theme    Theme
 	Now      func() time.Time
+	Save     func(Settings) error
 }
 
 type Model struct {
@@ -44,6 +45,9 @@ type Model struct {
 	quitting  bool
 	helpOpen  bool
 	theme     Theme
+	settings  settingsState
+	save      func(Settings) error
+	notice    string
 }
 
 func New(list []session.Session, opts Options) Model {
@@ -60,7 +64,7 @@ func New(list []session.Session, opts Options) Model {
 	if now == nil {
 		now = time.Now
 	}
-	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons), theme: theme}
+	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons), theme: theme, save: opts.Save}
 	if opts.Keymap == "vim" {
 		m.vim, m.vimKeys = true, newVimKeyMap()
 		m.input.Blur()
@@ -83,10 +87,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.scroll()
 		m.syncPreview()
 		return m, nil
+	case settingsSavedMsg:
+		if msg.err != nil {
+			m.notice = "settings not saved: " + msg.err.Error()
+		}
+		return m, nil
 	case tea.KeyMsg:
+		m.notice = ""
 		handle := m.handleKey
 		if m.vim {
 			handle = m.handleVimKey
+		}
+		if m.settings.open {
+			handle = m.handleSettingsKey
 		}
 		if next, cmd, handled := handle(msg); handled {
 			return next, cmd
@@ -108,6 +121,9 @@ func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 	switch {
 	case key.Matches(msg, m.keys.Help) && m.input.Value() == "":
 		m.helpOpen = true
+		return m, nil, true
+	case key.Matches(msg, m.keys.Settings) && m.input.Value() == "":
+		m.openSettings()
 		return m, nil, true
 	case key.Matches(msg, m.keys.Quit):
 		m.quitting = true

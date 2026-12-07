@@ -15,7 +15,7 @@ func (m Model) handleVimKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 			m.input.Blur()
 			return m, nil, true
 		}
-		if key.Matches(msg, m.keys.Help) {
+		if key.Matches(msg, m.keys.Help) || key.Matches(msg, m.keys.Settings) {
 			return m, nil, false
 		}
 		return m.handleKey(msg)
@@ -26,6 +26,8 @@ func (m Model) handleVimKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 	switch {
 	case key.Matches(msg, m.keys.Help):
 		m.helpOpen = true
+	case key.Matches(msg, m.keys.Settings):
+		m.openSettings()
 	case key.Matches(msg, k.Quit):
 		m.quitting = true
 		return m, tea.Quit, true

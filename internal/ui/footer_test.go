@@ -15,8 +15,8 @@ func TestFooterReflectsState(t *testing.T) {
 		want    []string
 		notWant []string
 	}{
-		{"with results", nil, []string{"⏎ resume", "↑ up", "↓ down", "ctrl+a show gone", "ctrl+d preview down", "ctrl+u preview up", "esc quit", "? help"}, nil},
-		{"zero results", []tea.Msg{typed("zzzzz")}, []string{"esc quit"}, []string{"resume", "↑ up", "↓ down", "ctrl+d", "ctrl+u", "? help"}},
+		{"with results", nil, []string{"⏎ resume", "↑ up", "↓ down", "ctrl+a show gone", "ctrl+d preview down", "ctrl+u preview up", "esc quit", "? help", ", settings"}, nil},
+		{"zero results", []tea.Msg{typed("zzzzz")}, []string{"esc quit"}, []string{"resume", "↑ up", "↓ down", "ctrl+d", "ctrl+u", "? help", ", settings"}},
 		{"gone shown", []tea.Msg{tea.KeyMsg{Type: tea.KeyCtrlA}}, []string{"ctrl+a hide gone"}, []string{"show gone"}},
 	}
 	for _, c := range cases {
