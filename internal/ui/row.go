@@ -9,9 +9,9 @@ import (
 
 func (m Model) renderList(l layout) string {
 	if len(m.items) == 0 {
-		return lipgloss.NewStyle().Foreground(Muted).Render("no matches")
+		return lipgloss.NewStyle().Foreground(m.theme.Muted).Render("no matches")
 	}
-	end := min(m.offset+l.bodyH, len(m.items))
+	end := min(m.offset+l.listH, len(m.items))
 	rows := make([]string, 0, end-m.offset)
 	for i := m.offset; i < end; i++ {
 		rows = append(rows, m.renderRow(m.items[i], i == m.cursor, l.listW))
@@ -20,20 +20,20 @@ func (m Model) renderList(l layout) string {
 }
 
 func (m Model) renderRow(it Item, selected bool, width int) string {
-	base := lipgloss.NewStyle().Foreground(Text)
-	muted := lipgloss.NewStyle().Foreground(Muted)
+	base := lipgloss.NewStyle().Foreground(m.theme.Text)
+	muted := lipgloss.NewStyle().Foreground(m.theme.Muted)
 	marker := " "
 	if selected {
-		base, muted = base.Background(SelectionBg), muted.Background(SelectionBg)
-		marker = lipgloss.NewStyle().Background(SelectionBg).Foreground(Accent).Render("▌")
+		base, muted = base.Background(m.theme.Selection), muted.Background(m.theme.Selection)
+		marker = lipgloss.NewStyle().Background(m.theme.Selection).Foreground(m.theme.Accent).Render("▌")
 	}
-	dot := base.Foreground(statusColor(it.Session.Status)).Render("●")
+	dot := base.Foreground(m.theme.statusColor(it.Session.Status)).Render(m.icons.Status(it.Session.Status))
 	age := muted.Render(relativeTime(m.now(), it.Session.LastActive))
 	label, idx := rowLabel(it)
 	room := max(width-lipgloss.Width(age)-5, 1)
 	label = truncate(label, room)
 	pad := base.Render(strings.Repeat(" ", max(room-len([]rune(label)), 0)))
-	return marker + base.Render(" ") + dot + base.Render(" ") + highlight(label, idx, &base) + pad + base.Render(" ") + age
+	return marker + base.Render(" ") + dot + base.Render(" ") + m.theme.highlight(label, idx, &base) + pad + base.Render(" ") + age
 }
 
 func rowLabel(it Item) (string, []int) {
@@ -49,9 +49,9 @@ func rowLabel(it Item) (string, []int) {
 	return s.Repo + "/" + s.Worktree, idx
 }
 
-func statusColor(s session.Status) lipgloss.Color {
+func (t Theme) statusColor(s session.Status) lipgloss.Color {
 	if s == session.StatusGone {
-		return Gone
+		return t.Gone
 	}
-	return Live
+	return t.Live
 }

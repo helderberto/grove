@@ -7,52 +7,57 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-const (
-	maxBoxWidth  = 120
-	maxBoxHeight = 32
-	minListWidth = 20
-	separator    = " │ "
-)
-
-type layout struct {
-	contentW, listW, previewW, bodyH int
-}
-
-func (m Model) layout() layout {
-	boxW := min(m.width-2, maxBoxWidth)
-	boxH := min(m.height-1, maxBoxHeight)
-	contentW := max(boxW-4, 0)
-	listW := max(contentW*2/5, minListWidth)
-	listW = min(listW, contentW)
-	previewW := max(contentW-listW-lipgloss.Width(separator), 0)
-	return layout{contentW: contentW, listW: listW, previewW: previewW, bodyH: max(boxH-4, 0)}
-}
-
 func (m Model) View() string {
 	l := m.layout()
-	if l.contentW < 10 || l.bodyH < 1 {
+	if m.quitting || l.contentW < 10 || l.listH < 1 {
 		return ""
 	}
-	sepRow := lipgloss.NewStyle().Foreground(BorderInactive).Render(separator)
-	sepCol := strings.TrimSuffix(strings.Repeat(sepRow+"\n", l.bodyH), "\n")
-	body := lipgloss.JoinHorizontal(lipgloss.Top,
-		lipgloss.NewStyle().Width(l.listW).Height(l.bodyH).Render(m.renderList(l)),
-		sepCol,
-		lipgloss.NewStyle().Width(l.previewW).Height(l.bodyH).MaxHeight(l.bodyH).Render(m.renderPreview(l.previewW)),
-	)
-	rule := lipgloss.NewStyle().Foreground(BorderInactive).Render(strings.Repeat("─", l.contentW))
+	rule := m.rule(l.contentW)
 	box := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
-		BorderForeground(Accent).
+		BorderForeground(m.theme.Accent).
 		Padding(0, 1).
-		Render(strings.Join([]string{m.promptLine(l.contentW), rule, body}, "\n"))
-	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, box)
+		Render(strings.Join([]string{lipgloss.NewStyle().MaxWidth(l.contentW).Render(m.header()), m.promptLine(l.contentW), rule, m.body(l)}, "\n"))
+	footer := lipgloss.NewStyle().PaddingLeft(2).Render(m.footer(l.contentW))
+	picker := lipgloss.JoinVertical(lipgloss.Left, box, footer)
+	if m.settings.open {
+		picker = overlay(picker, m.settingsOverlay())
+	}
+	if m.helpOpen {
+		picker = m.helpOverlay()
+	}
+	if m.inline {
+		return picker
+	}
+	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, picker)
+}
+
+func (m Model) body(l layout) string {
+	list := lipgloss.NewStyle().Width(l.listW).Height(l.listH).Render(m.renderList(l))
+	if l.mode == listOnly {
+		return list
+	}
+	preview := lipgloss.NewStyle().Width(l.previewW).Height(l.previewH).MaxHeight(l.previewH).Render(m.preview.View())
+	if l.mode == vertical {
+		return strings.Join([]string{list, m.rule(l.contentW), preview}, "\n")
+	}
+	sepRow := lipgloss.NewStyle().Foreground(m.theme.Border).Render(separator)
+	sepCol := strings.TrimSuffix(strings.Repeat(sepRow+"\n", l.listH), "\n")
+	return lipgloss.JoinHorizontal(lipgloss.Top, list, sepCol, preview)
+}
+
+func (m Model) rule(width int) string {
+	return lipgloss.NewStyle().Foreground(m.theme.Border).Render(strings.Repeat("─", width))
 }
 
 func (m Model) promptLine(width int) string {
-	count := lipgloss.NewStyle().Foreground(Muted).Render(fmt.Sprintf("%d/%d", len(m.items), len(m.visible)))
+	count := lipgloss.NewStyle().Foreground(m.theme.Muted).Render(fmt.Sprintf("%d/%d", len(m.items), len(m.visible)))
+	label := ""
+	if mode := m.modeLabel(); mode != "" {
+		label = lipgloss.NewStyle().Foreground(m.theme.Accent).Bold(true).Render(mode) + " "
+	}
 	in := m.input
-	in.Width = max(width-lipgloss.Width(count)-4, 1)
-	gap := max(width-lipgloss.Width(in.View())-lipgloss.Width(count), 1)
-	return in.View() + strings.Repeat(" ", gap) + count
+	in.Width = max(width-lipgloss.Width(label)-lipgloss.Width(count)-4, 1)
+	gap := max(width-lipgloss.Width(label)-lipgloss.Width(in.View())-lipgloss.Width(count), 1)
+	return label + in.View() + strings.Repeat(" ", gap) + count
 }

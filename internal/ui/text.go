@@ -41,7 +41,7 @@ func truncate(s string, width int) string {
 	return string(r[:width-1]) + "…"
 }
 
-func highlight(s string, idx []int, base *lipgloss.Style) string {
+func (t Theme) highlight(s string, idx []int, base *lipgloss.Style) string {
 	if len(idx) == 0 {
 		return styled(base, s)
 	}
@@ -49,9 +49,9 @@ func highlight(s string, idx []int, base *lipgloss.Style) string {
 	for _, i := range idx {
 		marked[i] = true
 	}
-	hl := lipgloss.NewStyle().Foreground(FuzzyMatch).Bold(true)
+	hl := lipgloss.NewStyle().Foreground(t.Match).Bold(true)
 	if base != nil {
-		hl = base.Foreground(FuzzyMatch).Bold(true)
+		hl = base.Foreground(t.Match).Bold(true)
 	}
 	var b, run strings.Builder
 	flush := func(on bool) {

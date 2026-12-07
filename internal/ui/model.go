@@ -3,41 +3,72 @@ package ui
 import (
 	"time"
 
+	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/textinput"
+	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/helderberto/grove/internal/session"
 )
 
 type Options struct {
 	ShowGone bool
+	Icons    bool
+	Inline   bool
+	Keymap   string
+	Height   int
+	Theme    Theme
 	Now      func() time.Time
+	Save     func(Settings) error
 }
 
 type Model struct {
-	sessions []session.Session
-	visible  []session.Session
-	items    []Item
-	input    textinput.Model
-	showGone bool
-	cursor   int
-	offset   int
-	width    int
-	height   int
-	chosen   *session.Session
-	now      func() time.Time
+	sessions  []session.Session
+	visible   []session.Session
+	items     []Item
+	input     textinput.Model
+	preview   viewport.Model
+	keys      keyMap
+	vimKeys   vimKeyMap
+	vim       bool
+	filtering bool
+	pendingG  bool
+	showGone  bool
+	cursor    int
+	offset    int
+	width     int
+	height    int
+	chosen    *session.Session
+	now       func() time.Time
+	icons     Icons
+	inline    bool
+	inlineH   int
+	quitting  bool
+	helpOpen  bool
+	theme     Theme
+	settings  settingsState
+	save      func(Settings) error
+	notice    string
 }
 
 func New(list []session.Session, opts Options) Model {
+	theme := opts.Theme
+	if theme.Name == "" {
+		theme = Branch
+	}
 	in := textinput.New()
 	in.Prompt = "> "
-	in.PromptStyle = in.PromptStyle.Foreground(Accent)
-	in.TextStyle = in.TextStyle.Foreground(Text)
+	in.PromptStyle = in.PromptStyle.Foreground(theme.Accent)
+	in.TextStyle = in.TextStyle.Foreground(theme.Text)
 	in.Focus()
 	now := opts.Now
 	if now == nil {
 		now = time.Now
 	}
-	m := Model{sessions: list, input: in, showGone: opts.ShowGone, now: now}
+	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons), theme: theme, save: opts.Save}
+	if opts.Keymap == "vim" {
+		m.vim, m.vimKeys = true, newVimKeyMap()
+		m.input.Blur()
+	}
 	m.refilter()
 	return m
 }
@@ -50,10 +81,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+		if m.inline {
+			m.height = min(msg.Height, m.inlineH)
+		}
 		m.scroll()
+		m.syncPreview()
+		return m, nil
+	case settingsSavedMsg:
+		if msg.err != nil {
+			m.notice = "settings not saved: " + msg.err.Error()
+		}
 		return m, nil
 	case tea.KeyMsg:
-		if next, cmd, handled := m.handleKey(msg); handled {
+		m.notice = ""
+		handle := m.handleKey
+		if m.vim {
+			handle = m.handleVimKey
+		}
+		if m.settings.open {
+			handle = m.handleSettingsKey
+		}
+		if next, cmd, handled := handle(msg); handled {
 			return next, cmd
 		}
 	}
@@ -67,25 +115,42 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
-	switch msg.String() {
-	case "ctrl+c", "esc":
+	if m.helpOpen {
+		return m.handleHelpKey(msg)
+	}
+	switch {
+	case key.Matches(msg, m.keys.Help) && m.input.Value() == "":
+		m.helpOpen = true
+		return m, nil, true
+	case key.Matches(msg, m.keys.Settings) && m.input.Value() == "":
+		m.openSettings()
+		return m, nil, true
+	case key.Matches(msg, m.keys.Quit):
+		m.quitting = true
 		return m, tea.Quit, true
-	case "enter":
+	case key.Matches(msg, m.keys.Resume):
 		if len(m.items) == 0 {
 			return m, nil, true
 		}
 		c := m.items[m.cursor].Session
 		m.chosen = &c
+		m.quitting = true
 		return m, tea.Quit, true
-	case "up", "ctrl+p":
+	case key.Matches(msg, m.keys.Up):
 		m.move(-1)
 		return m, nil, true
-	case "down", "ctrl+n":
+	case key.Matches(msg, m.keys.Down):
 		m.move(1)
 		return m, nil, true
-	case "ctrl+a":
+	case key.Matches(msg, m.keys.ToggleGone):
 		m.showGone = !m.showGone
 		m.refilter()
+		return m, nil, true
+	case key.Matches(msg, m.keys.ScrollDown):
+		m.preview.HalfPageDown()
+		return m, nil, true
+	case key.Matches(msg, m.keys.ScrollUp):
+		m.preview.HalfPageUp()
 		return m, nil, true
 	}
 	return m, nil, false
@@ -100,9 +165,11 @@ func (m *Model) refilter() {
 	}
 	m.items = Filter(m.visible, m.input.Value())
 	m.cursor, m.offset = 0, 0
+	m.resetPreview()
 }
 
 func (m *Model) move(delta int) {
+	before := m.cursor
 	m.cursor += delta
 	if m.cursor < 0 {
 		m.cursor = 0
@@ -111,10 +178,13 @@ func (m *Model) move(delta int) {
 		m.cursor = max(len(m.items)-1, 0)
 	}
 	m.scroll()
+	if m.cursor != before {
+		m.resetPreview()
+	}
 }
 
 func (m *Model) scroll() {
-	h := m.layout().bodyH
+	h := m.layout().listH
 	if h < 1 {
 		return
 	}

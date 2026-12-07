@@ -1,0 +1,4 @@
+worktree /synthetic/detached
+HEAD 3333333333333333333333333333333333333333
+detached
+

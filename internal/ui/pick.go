@@ -12,3 +12,18 @@ func Pick(m Model, opts ...tea.ProgramOption) (*session.Session, error) {
 	}
 	return final.(Model).Chosen(), nil
 }
+
+func RunDash(d Dash, opts ...tea.ProgramOption) (Dash, error) {
+	final, err := tea.NewProgram(d, opts...).Run()
+	if err != nil {
+		return d, err
+	}
+	return final.(Dash), nil
+}
+
+func ProgramOptions(inline bool) []tea.ProgramOption {
+	if inline {
+		return nil
+	}
+	return []tea.ProgramOption{tea.WithAltScreen()}
+}

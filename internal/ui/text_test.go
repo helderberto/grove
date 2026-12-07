@@ -39,7 +39,7 @@ func TestTruncate(t *testing.T) {
 }
 
 func TestHighlightKeepsText(t *testing.T) {
-	got := highlight("hello", []int{0, 4}, nil)
+	got := Branch.highlight("hello", []int{0, 4}, nil)
 	if got != "hello" {
 		t.Errorf("got %q", got)
 	}

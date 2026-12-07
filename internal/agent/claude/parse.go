@@ -57,7 +57,7 @@ func parseFile(path string) (session.Session, bool) {
 		s.ID = strings.TrimSuffix(filepath.Base(path), ".jsonl")
 	}
 	s.Agent = name
-	return session.New(s), true
+	return s, true
 }
 
 func apply(s *session.Session, l line) {
@@ -73,9 +73,17 @@ func apply(s *session.Session, l line) {
 	if t, err := time.Parse(time.RFC3339, l.Timestamp); err == nil && t.After(s.LastActive) {
 		s.LastActive = t
 	}
-	if s.FirstPrompt == "" && l.Type == "user" && !l.Sidechain && !l.Meta {
-		s.FirstPrompt = session.CollapseText(contentText(l.Message.Content), promptLength)
+	if l.Type != "user" || l.Sidechain || l.Meta {
+		return
 	}
+	prompt := session.CollapseText(contentText(l.Message.Content), promptLength)
+	if prompt == "" {
+		return
+	}
+	if s.FirstPrompt == "" {
+		s.FirstPrompt = prompt
+	}
+	s.LastPrompt = prompt
 }
 
 func contentText(raw json.RawMessage) string {

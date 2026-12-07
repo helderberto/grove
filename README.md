@@ -54,8 +54,14 @@ Homebrew: coming soon.
 
 ```bash
 grove          # open the picker
+grove dash     # lazygit-style dashboard: trees, sessions, preview
 grove ls       # tab-separated list, for scripts
 grove --all    # include gone sessions (also: grove ls --all)
+grove --icons  # Nerd Font icons (also: GROVE_ICONS=1)
+grove --inline # draw under the prompt, 15 lines tall (no full screen)
+grove --theme nord  # pick a color theme for this run
+grove themes   # list themes, each with a color sample
+grove --height 25  # inline, 25 lines tall
 grove --version
 grove --help
 ```
@@ -68,15 +74,155 @@ Enter does `cd` to the session's directory, then replaces grove with the agent's
 | `↑` / `↓`, `Ctrl-p` / `Ctrl-n` | Move selection |
 | `Enter`              | Resume the session      |
 | `Ctrl-a`             | Toggle gone sessions    |
+| `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
+| `?`                  | Toggle help (typed into the filter when it has text) |
+| `,`                  | Open settings (typed into the filter when it has text) |
 | `Esc`, `Ctrl-c`      | Quit                    |
 
+#### Vim keymap
+
+Set `keymap = "vim"` in the [config](#configuration) for modal keys. The prompt line shows the mode, `NORMAL` or `FILTER`. grove starts in normal mode.
+
+Normal mode:
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| `j` / `k`, `↓` / `↑` | Move selection          |
+| `gg` / `G`           | Jump to top / bottom    |
+| `Enter`              | Resume the session      |
+| `/`, `i`             | Enter filter mode       |
+| `Ctrl-a`             | Toggle gone sessions    |
+| `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
+| `q`, `Esc`, `Ctrl-c` | Quit                    |
+| `?`                  | Toggle help             |
+| `,`                  | Open settings           |
+
+Filter mode:
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| type                 | Filter sessions         |
+| `↑` / `↓`, `Ctrl-p` / `Ctrl-n` | Move selection |
+| `Enter`              | Resume the session      |
+| `Esc`                | Back to normal mode, keeping the query |
+| `Ctrl-c`             | Quit                    |
+
+#### Settings
+
+`,` opens a settings popup: theme, keymap and gone sessions. Moving through themes previews each one live.
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| `Tab` / `Shift-Tab`  | Next / previous field   |
+| `↑` / `↓`, `j` / `k` | Pick a theme, or toggle the field |
+| `Space`, `←` / `→`   | Toggle keymap or gone sessions |
+| `Enter`              | Apply and save to the [config](#configuration) |
+| `Esc`                | Cancel and restore the previous theme |
+
 **Tip:** bind grove to a Ghostty keybind, or add `alias gv=grove` to your shell config.
+
+### Dashboard
+
+`grove dash` opens a lazygit-style view. Left: `1 Trees` (repos and their worktrees, found from the directories of your sessions) and `2 Sessions` (sessions of the selected tree). Right: preview of the selected session. It takes `--all` and `--icons` too.
+
+| Key                  | Action                         |
+| -------------------- | ------------------------------ |
+| `1` / `2`            | Jump to Trees / Sessions       |
+| `Tab` / `Shift-Tab`  | Cycle panel focus              |
+| `j` / `k`, `↑` / `↓` | Move within the panel          |
+| `Enter`              | On a tree: focus Sessions. On a session: resume it |
+| `d`                  | On a `.claude/worktrees/` tree: remove it (`git worktree remove`, after `y/N` confirm) |
+| `/`                  | Open the fuzzy picker          |
+| `q`, `Esc`, `Ctrl-c` | Quit                           |
+
+### Inline mode
+
+`grove --inline` draws the picker under your shell prompt, like fzf or atuin, and clears it on exit. Below 20 lines it shows only the list; from 20 lines up it adds the preview under the list.
+
+Ghostty keybind, in `~/.config/ghostty/config`:
+
+```
+keybind = ctrl+g=text:grove --inline\r
+```
+
+zsh widget, in `~/.zshrc`:
+
+```zsh
+grove-widget() { BUFFER='grove --inline'; zle accept-line }
+zle -N grove-widget
+bindkey '^g' grove-widget
+```
+
+---
+
+## Configuration
+
+grove reads `$XDG_CONFIG_HOME/grove/config.toml`, or `~/.config/grove/config.toml` when `XDG_CONFIG_HOME` is unset. Without a file, grove uses the defaults.
+
+```bash
+grove config path   # print the settings file path
+grove config init   # write a default file, never overwrites
+```
+
+Full example, with the defaults:
+
+```toml
+# grove settings. Delete a line to use its default.
+
+# Color theme. "grove themes" lists them. The --theme flag overrides it.
+theme = "branch"
+
+# Picker key bindings. Allowed: "default", "vim".
+keymap = "default"
+
+# Show sessions whose directory is gone. The --all flag overrides it.
+show_gone = false
+```
+
+CLI flags win over the file, and the file wins over defaults. Saving from the settings popup rewrites only the changed lines, keeping comments, and creates the file if missing. An unknown key or invalid value exits with code 2 and names the key and its allowed values.
+
+### Themes
+
+Set `theme` in the file or pass `--theme <name>`. An unknown name exits with code 2 and lists the available ones.
+
+| Theme | Family |
+| --- | --- |
+| `branch` | grove default |
+| `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte` | [Catppuccin](https://catppuccin.com/palette) |
+| `nord` | [Nord](https://www.nordtheme.com) |
+| `dracula` | [Dracula](https://draculatheme.com) |
+| `gruvbox-dark`, `gruvbox-light` | [Gruvbox](https://github.com/morhetz/gruvbox) |
+| `tokyo-night` | [Tokyo Night](https://github.com/folke/tokyonight.nvim) |
+| `rose-pine`, `rose-pine-dawn` | [Rosé Pine](https://rosepinetheme.com) |
+| `solarized-dark`, `solarized-light` | [Solarized](https://ethanschoonover.com/solarized) |
+| `everforest-dark` | [Everforest](https://github.com/sainnhe/everforest) |
+| `kanagawa` | [Kanagawa](https://github.com/rebelot/kanagawa.nvim) |
+| `one-dark` | [One Dark](https://github.com/atom/atom/tree/master/packages/one-dark-syntax) |
+
+Every theme keeps text, muted, accent and match at 4.5:1 contrast or more on its background. Where an upstream palette falls short, only the muted color is adjusted.
+
+#### Custom themes
+
+Define a theme in a `[themes.<name>]` table, then select it like a built-in one:
+
+```toml
+theme = "midnight"
+
+[themes.midnight]
+base = "nord"        # built-in to inherit unset roles from, default "branch"
+accent = "#FF8800"
+selection = "#2B3A55"
+```
+
+Roles: `bg`, `panel`, `border`, `selection`, `text`, `muted`, `accent`, `match`, `live`, `stale`, `gone`, `agent_claude`, `agent_codex`, `agent_copilot`, `agent_gemini`, `agent_grok`. Colors are `#RRGGBB` hex. An invalid hex or unknown role exits with code 2 and names the key, such as `themes.midnight.accent`.
+
+Custom themes show in `grove themes` after the built-ins. A custom theme named like a built-in replaces it and prints a warning on stderr. Contrast is up to you.
 
 ---
 
 ## How it works
 
-1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`), and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
+1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl`, `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`) and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
 2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`.
 3. **Resume.** grove changes to the session's directory and replaces itself with the agent's resume command through `exec`. No wrapper process stays behind.
 
@@ -88,9 +234,9 @@ Enter does `cd` to the session's directory, then replaces grove with the agent's
 | --- | --- |
 | Claude Code | ✅ Supported |
 | Codex CLI | ✅ Supported |
-| Grok Build | 🗺️ Planned ([#21](https://github.com/helderberto/grove/issues/21)) |
-| GitHub Copilot CLI | 🗺️ Planned ([#22](https://github.com/helderberto/grove/issues/22)) |
-| Gemini CLI | 🗺️ Planned ([#23](https://github.com/helderberto/grove/issues/23)) |
+| Grok Build | ✅ Supported |
+| GitHub Copilot CLI | ✅ Supported |
+| Gemini CLI | ✅ Supported |
 | VS Code chat | ❌ Can't be resumed from a terminal |
 
 Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `ResumeCmd()`) in `internal/agent/<name>/`. See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-agent).
@@ -99,9 +245,8 @@ Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `Resume
 
 ## Roadmap
 
-- [ ] More agents: Grok Build, Copilot CLI, Gemini CLI
 - [ ] Settings file, vim keymap, and themes such as Catppuccin, Nord and Dracula
-- [ ] Lazygit-style dashboard
+- [x] Lazygit-style dashboard
 - [ ] Prune gone worktrees
 - [ ] Homebrew formula
 - [ ] Open a session in a new Ghostty tab or split

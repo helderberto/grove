@@ -7,27 +7,53 @@ import (
 	"io"
 
 	"github.com/helderberto/grove/internal/agent"
+	"github.com/helderberto/grove/internal/git"
 	"github.com/helderberto/grove/internal/session"
+	"github.com/helderberto/grove/internal/ui"
+)
+
+type PickOptions struct {
+	ShowGone, Inline, Icons bool
+	Height                  int
+	Keymap                  string
+	Theme                   ui.Theme
+}
+
+const (
+	defaultHeight = 15
+	minHeight     = 7
 )
 
 type Env struct {
 	Stdout, Stderr io.Writer
 	Agents         []agent.Agent
 	Version        string
-	Pick           func(list []session.Session, showGone bool) (*session.Session, error)
+	Getenv         func(key string) string
+	Pick           func(list []session.Session, opts PickOptions) (*session.Session, error)
 	Resume         func(cmd []string, cwd string) error
+	Worktrees      git.Lister
+	Dash           func(trees []git.Tree, opts PickOptions) (DashResult, error)
+	ConfigPath     string
 }
 
 const usage = `Usage:
-  grove [--all]       open the session picker
-  grove ls [--all]    print sessions as tab-separated rows
+  grove [--all] [--icons] [--theme NAME]
+                           open the session picker
+  grove --inline [--height N]
+                           open the picker under the prompt, N lines tall
+  grove dash [--all]       open the lazygit-style dashboard
+  grove ls [--all]         print sessions as tab-separated rows
+  grove config path        print the settings file path
+  grove config init        write a default settings file
+  grove themes             list color themes with a sample
   grove --version
 
 Flags:
 `
 
 func Run(args []string, env Env) int {
-	var all, version bool
+	var all, icons, version, inline bool
+	var height int
 	fs := flag.NewFlagSet("grove", flag.ContinueOnError)
 	fs.SetOutput(env.Stderr)
 	fs.Usage = func() {
@@ -35,7 +61,11 @@ func Run(args []string, env Env) int {
 		fs.PrintDefaults()
 	}
 	fs.BoolVar(&all, "all", false, "include sessions whose directory is gone")
+	fs.BoolVar(&icons, "icons", false, "show Nerd Font icons (also GROVE_ICONS=1)")
 	fs.BoolVar(&version, "version", false, "print version")
+	fs.BoolVar(&inline, "inline", false, "draw the picker under the prompt instead of full screen")
+	fs.IntVar(&height, "height", defaultHeight, "inline picker height in lines, implies --inline")
+	fs.String("theme", "", "color theme, see grove themes")
 
 	cmd, err := parse(fs, args)
 	if errors.Is(err, flag.ErrHelp) {
@@ -44,13 +74,28 @@ func Run(args []string, env Env) int {
 	if err != nil {
 		return 2
 	}
+	if height < minHeight {
+		fmt.Fprintf(env.Stderr, "grove: --height must be at least %d\n", minHeight)
+		return 2
+	}
 	if version {
 		fmt.Fprintf(env.Stdout, "grove %s\n", env.Version)
 		return 0
 	}
-	if cmd != "" && cmd != "ls" {
+	if cmd == "config" {
+		return runConfig(fs.Arg(0), env)
+	}
+	if cmd == "themes" {
+		return runThemes(env)
+	}
+	if cmd != "" && cmd != "ls" && cmd != "dash" {
 		fmt.Fprintf(env.Stderr, "unknown command %q\n", cmd)
 		fs.Usage()
+		return 2
+	}
+	s, err := loadSettings(fs, env)
+	if err != nil {
+		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 2
 	}
 	list, err := collect(env.Agents)
@@ -59,10 +104,14 @@ func Run(args []string, env Env) int {
 		return 1
 	}
 	if cmd == "ls" {
-		writeLs(env.Stdout, filterGone(list, all))
+		writeLs(env.Stdout, filterGone(list, s.showGone))
 		return 0
 	}
-	return pick(list, all, env)
+	opts := PickOptions{ShowGone: s.showGone, Keymap: s.keymap, Theme: s.theme, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
+	if cmd == "dash" {
+		return dash(list, opts, env)
+	}
+	return pick(list, opts, env)
 }
 
 func parse(fs *flag.FlagSet, args []string) (string, error) {
@@ -102,8 +151,18 @@ func filterGone(list []session.Session, all bool) []session.Session {
 	return out
 }
 
-func pick(list []session.Session, all bool, env Env) int {
-	chosen, err := env.Pick(list, all)
+func isSet(fs *flag.FlagSet, name string) bool {
+	set := false
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == name {
+			set = true
+		}
+	})
+	return set
+}
+
+func pick(list []session.Session, opts PickOptions, env Env) int {
+	chosen, err := env.Pick(list, opts)
 	if err != nil {
 		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 1
@@ -111,16 +170,5 @@ func pick(list []session.Session, all bool, env Env) int {
 	if chosen == nil {
 		return 0
 	}
-	for _, a := range env.Agents {
-		if a.Name() != chosen.Agent {
-			continue
-		}
-		if err := env.Resume(a.ResumeCmd(*chosen), chosen.Cwd); err != nil {
-			fmt.Fprintln(env.Stderr, "grove:", err)
-			return 1
-		}
-		return 0
-	}
-	fmt.Fprintf(env.Stderr, "grove: no agent %q\n", chosen.Agent)
-	return 1
+	return resume(*chosen, env)
 }
