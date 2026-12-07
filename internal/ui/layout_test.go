@@ -29,9 +29,9 @@ func TestLayoutSizes(t *testing.T) {
 		width, height int
 		want          layout
 	}{
-		{"horizontal", 120, 40, layout{mode: horizontal, contentW: 104, listW: 41, listH: 32, previewW: 60, previewH: 32}},
-		{"vertical", 80, 40, layout{mode: vertical, contentW: 68, listW: 68, listH: 16, previewW: 68, previewH: 15}},
-		{"list only", 80, 15, layout{mode: listOnly, contentW: 68, listW: 68, listH: 9}},
+		{"horizontal", 120, 40, layout{mode: horizontal, contentW: 104, listW: 41, listH: 30, previewW: 60, previewH: 30}},
+		{"vertical", 80, 40, layout{mode: vertical, contentW: 68, listW: 68, listH: 15, previewW: 68, previewH: 14}},
+		{"list only", 80, 15, layout{mode: listOnly, contentW: 68, listW: 68, listH: 7}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

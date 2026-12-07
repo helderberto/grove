@@ -94,3 +94,17 @@ func TestViewLinesWithinWidth(t *testing.T) {
 		}
 	}
 }
+
+func TestViewFitsNinetyPercentHeight(t *testing.T) {
+	for _, h := range []int{15, 30, 40} {
+		rows := 0
+		for _, l := range strings.Split(sized(120, h).View(), "\n") {
+			if strings.TrimSpace(l) != "" {
+				rows++
+			}
+		}
+		if rows > h*9/10 {
+			t.Errorf("height %d: %d rows", h, rows)
+		}
+	}
+}
