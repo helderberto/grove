@@ -1,0 +1,5 @@
+worktree /synthetic/gone
+HEAD 4444444444444444444444444444444444444444
+branch refs/heads/old
+prunable gitdir file points to non-existent location
+
