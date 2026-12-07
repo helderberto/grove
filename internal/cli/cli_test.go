@@ -30,8 +30,9 @@ type harness struct {
 	out, errOut bytes.Buffer
 	env         Env
 	picked      struct {
-		list     []session.Session
-		showGone bool
+		list []session.Session
+		opts PickOptions
+		ran  bool
 	}
 	pick    *session.Session
 	resumed []string
@@ -43,8 +44,8 @@ func newHarness(agents ...fakeAgent) *harness {
 		h.env.Agents = append(h.env.Agents, a)
 	}
 	h.env.Stdout, h.env.Stderr, h.env.Version = &h.out, &h.errOut, "v1.2.3"
-	h.env.Pick = func(list []session.Session, showGone bool) (*session.Session, error) {
-		h.picked.list, h.picked.showGone = list, showGone
+	h.env.Pick = func(list []session.Session, opts PickOptions) (*session.Session, error) {
+		h.picked.list, h.picked.opts, h.picked.ran = list, opts, true
 		return h.pick, nil
 	}
 	h.env.Resume = func(cmd []string, cwd string) error {
@@ -109,8 +110,8 @@ func TestPickerResumesChosen(t *testing.T) {
 	if code := Run(nil, h.env); code != 0 {
 		t.Fatalf("code %d: %s", code, h.errOut.String())
 	}
-	if len(h.picked.list) != 2 || h.picked.showGone {
-		t.Errorf("picker got %d sessions showGone=%v", len(h.picked.list), h.picked.showGone)
+	if len(h.picked.list) != 2 || h.picked.opts.ShowGone {
+		t.Errorf("picker got %d sessions showGone=%v", len(h.picked.list), h.picked.opts.ShowGone)
 	}
 	if want := "/w/grove claude --resume id-live"; strings.Join(h.resumed, " ") != want {
 		t.Errorf("resumed %v", h.resumed)
@@ -120,7 +121,7 @@ func TestPickerResumesChosen(t *testing.T) {
 func TestPickerAllFlagShowsGone(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	Run([]string{"--all"}, h.env)
-	if !h.picked.showGone {
+	if !h.picked.opts.ShowGone {
 		t.Error("showGone should be true")
 	}
 }

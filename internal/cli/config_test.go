@@ -106,7 +106,7 @@ func TestPickerShowGoneFromConfig(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	withConfig(t, h, "show_gone = true\n")
 	Run(nil, h.env)
-	if !h.picked.showGone {
+	if !h.picked.opts.ShowGone {
 		t.Error("showGone should be true")
 	}
 }

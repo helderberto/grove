@@ -5,7 +5,6 @@ import (
 	"os"
 	"runtime/debug"
 
-	tea "github.com/charmbracelet/bubbletea"
 	"github.com/helderberto/grove/internal/agent"
 	"github.com/helderberto/grove/internal/agent/claude"
 	"github.com/helderberto/grove/internal/agent/copilot"
@@ -36,8 +35,9 @@ func main() {
 		Stderr:  os.Stderr,
 		Agents:  agents,
 		Version: versionFrom(version, info),
-		Pick: func(list []session.Session, showGone bool) (*session.Session, error) {
-			return ui.Pick(ui.New(list, ui.Options{ShowGone: showGone}), tea.WithAltScreen())
+		Pick: func(list []session.Session, o cli.PickOptions) (*session.Session, error) {
+			m := ui.New(list, ui.Options{ShowGone: o.ShowGone, Inline: o.Inline, Height: o.Height})
+			return ui.Pick(m, ui.ProgramOptions(o.Inline)...)
 		},
 		Resume:     cli.DefaultLauncher().Resume,
 		ConfigPath: cfgPath,

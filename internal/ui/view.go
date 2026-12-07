@@ -9,7 +9,7 @@ import (
 
 func (m Model) View() string {
 	l := m.layout()
-	if l.contentW < 10 || l.listH < 1 {
+	if m.quitting || l.contentW < 10 || l.listH < 1 {
 		return ""
 	}
 	rule := m.rule(l.contentW)
@@ -19,7 +19,11 @@ func (m Model) View() string {
 		Padding(0, 1).
 		Render(strings.Join([]string{lipgloss.NewStyle().MaxWidth(l.contentW).Render(m.header()), m.promptLine(l.contentW), rule, m.body(l)}, "\n"))
 	footer := lipgloss.NewStyle().PaddingLeft(2).Render(m.footer(l.contentW))
-	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, lipgloss.JoinVertical(lipgloss.Left, box, footer))
+	picker := lipgloss.JoinVertical(lipgloss.Left, box, footer)
+	if m.inline {
+		return picker
+	}
+	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, picker)
 }
 
 func (m Model) body(l layout) string {

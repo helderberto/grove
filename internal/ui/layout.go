@@ -34,6 +34,9 @@ func layoutFor(width, height int) mode {
 }
 
 func (m Model) layout() layout {
+	if m.inline {
+		return m.inlineLayout()
+	}
 	contentW := max(m.width*9/10-4, 0)
 	bodyH := max(m.height*9/10-6, 0)
 	l := layout{mode: layoutFor(m.width, m.height), contentW: contentW, listW: contentW, listH: bodyH}

@@ -56,6 +56,8 @@ Homebrew: coming soon.
 grove          # open the picker
 grove ls       # tab-separated list, for scripts
 grove --all    # include gone sessions (also: grove ls --all)
+grove --inline # draw under the prompt, 15 lines tall (no full screen)
+grove --height 25  # inline, 25 lines tall
 grove --version
 grove --help
 ```
@@ -72,6 +74,24 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 | `Esc`, `Ctrl-c`      | Quit                    |
 
 **Tip:** bind grove to a Ghostty keybind, or add `alias gv=grove` to your shell config.
+
+### Inline mode
+
+`grove --inline` draws the picker under your shell prompt, like fzf or atuin, and clears it on exit. Below 20 lines it shows only the list; from 20 lines up it adds the preview under the list.
+
+Ghostty keybind, in `~/.config/ghostty/config`:
+
+```
+keybind = ctrl+g=text:grove --inline\r
+```
+
+zsh widget, in `~/.zshrc`:
+
+```zsh
+grove-widget() { BUFFER='grove --inline'; zle accept-line }
+zle -N grove-widget
+bindkey '^g' grove-widget
+```
 
 ---
 
