@@ -18,6 +18,9 @@ func (d Dash) View() string {
 	if d.quitting || d.width < minDashWidth || d.height < minDashHeight {
 		return ""
 	}
+	if d.confirm != nil {
+		return d.confirmView()
+	}
 	bodyH := d.height - 1
 	leftW := max(d.width/3, minLeftWidth)
 	treesH := bodyH / 2
@@ -77,7 +80,7 @@ func (d Dash) previewRows(width int) []string {
 func (d Dash) dashFooter() string {
 	key := lipgloss.NewStyle().Foreground(d.theme.Accent)
 	muted := lipgloss.NewStyle().Foreground(d.theme.Muted)
-	parts := [][2]string{{"1/2", "panel"}, {"tab", "cycle"}, {"j/k", "move"}, {"⏎", "resume"}, {"/", "search"}, {"q", "quit"}}
+	parts := [][2]string{{"1/2", "panel"}, {"tab", "cycle"}, {"j/k", "move"}, {"⏎", "resume"}, {"d", "remove"}, {"/", "search"}, {"q", "quit"}}
 	out := make([]string, len(parts))
 	for i, p := range parts {
 		out[i] = key.Render(p[0]) + " " + muted.Render(p[1])

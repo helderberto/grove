@@ -33,6 +33,9 @@ type Dash struct {
 	search        bool
 	quitting      bool
 	theme         Theme
+	confirm       *confirmRemove
+	remove        func(git.Tree) error
+	dirty         func(path string) bool
 }
 
 func NewDash(trees []git.Tree, opts DashOptions) Dash {
@@ -44,7 +47,7 @@ func NewDash(trees []git.Tree, opts DashOptions) Dash {
 	if theme.Name == "" {
 		theme = Branch
 	}
-	return Dash{trees: trees, icons: IconSet(opts.Icons), now: now, theme: theme}
+	return Dash{trees: trees, icons: IconSet(opts.Icons), now: now, theme: theme, remove: git.Remove, dirty: git.Dirty}
 }
 
 func (d Dash) Chosen() *session.Session { return d.chosen }
@@ -57,7 +60,12 @@ func (d Dash) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		d.width, d.height = msg.Width, msg.Height
+	case removedMsg:
+		return d.removed(msg), nil
 	case tea.KeyMsg:
+		if d.confirm != nil {
+			return d.handleConfirmKey(msg.String())
+		}
 		return d.handleKey(msg.String())
 	}
 	return d, nil
@@ -85,6 +93,8 @@ func (d Dash) handleKey(k string) (Dash, tea.Cmd) {
 		d.move(-1)
 	case "enter":
 		return d.enter()
+	case "d":
+		return d.openRemove(), nil
 	}
 	return d, nil
 }
