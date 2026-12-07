@@ -56,6 +56,7 @@ Homebrew: coming soon.
 grove          # open the picker
 grove ls       # tab-separated list, for scripts
 grove --all    # include gone sessions (also: grove ls --all)
+grove --icons  # Nerd Font icons (also: GROVE_ICONS=1)
 grove --inline # draw under the prompt, 15 lines tall (no full screen)
 grove --height 25  # inline, 25 lines tall
 grove --version

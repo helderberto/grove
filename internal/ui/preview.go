@@ -25,12 +25,12 @@ func (m Model) renderPreview(width int) string {
 	if worktree == "" {
 		worktree = "-"
 	}
-	agent := lipgloss.NewStyle().Foreground(agentColor(s.Agent)).Render(s.Agent)
+	agent := lipgloss.NewStyle().Foreground(agentColor(s.Agent)).Render(prefix(m.icons.Agent, s.Agent))
 	active := s.LastActive.Local().Format("2006-01-02 15:04") + " (" + relativeTime(m.now(), s.LastActive) + ")"
 	return strings.Join([]string{
 		field("Repo", s.Repo, it.Repo),
-		field("Worktree", worktree, it.Worktree),
-		field("Branch", s.Branch, it.Branch),
+		field("Worktree", prefix(m.icons.Worktree, worktree), shift(it.Worktree, m.icons.Worktree)),
+		field("Branch", prefix(m.icons.Branch, s.Branch), shift(it.Branch, m.icons.Branch)),
 		field("Path", s.Cwd, nil),
 		field("Agent", agent, nil),
 		field("Session", s.ID, nil),

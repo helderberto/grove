@@ -11,8 +11,8 @@ import (
 )
 
 type PickOptions struct {
-	ShowGone, Inline bool
-	Height           int
+	ShowGone, Inline, Icons bool
+	Height                  int
 }
 
 const (
@@ -24,25 +24,26 @@ type Env struct {
 	Stdout, Stderr io.Writer
 	Agents         []agent.Agent
 	Version        string
+	Getenv         func(key string) string
 	Pick           func(list []session.Session, opts PickOptions) (*session.Session, error)
 	Resume         func(cmd []string, cwd string) error
 	ConfigPath     string
 }
 
 const usage = `Usage:
-  grove [--all]       open the session picker
+  grove [--all] [--icons]  open the session picker
   grove --inline [--height N]
-                      open the picker under the prompt, N lines tall
-  grove ls [--all]    print sessions as tab-separated rows
-  grove config path   print the settings file path
-  grove config init   write a default settings file
+                           open the picker under the prompt, N lines tall
+  grove ls [--all]         print sessions as tab-separated rows
+  grove config path        print the settings file path
+  grove config init        write a default settings file
   grove --version
 
 Flags:
 `
 
 func Run(args []string, env Env) int {
-	var all, version, inline bool
+	var all, icons, version, inline bool
 	var height int
 	fs := flag.NewFlagSet("grove", flag.ContinueOnError)
 	fs.SetOutput(env.Stderr)
@@ -51,6 +52,7 @@ func Run(args []string, env Env) int {
 		fs.PrintDefaults()
 	}
 	fs.BoolVar(&all, "all", false, "include sessions whose directory is gone")
+	fs.BoolVar(&icons, "icons", false, "show Nerd Font icons (also GROVE_ICONS=1)")
 	fs.BoolVar(&version, "version", false, "print version")
 	fs.BoolVar(&inline, "inline", false, "draw the picker under the prompt instead of full screen")
 	fs.IntVar(&height, "height", defaultHeight, "inline picker height in lines, implies --inline")
@@ -92,7 +94,7 @@ func Run(args []string, env Env) int {
 		writeLs(env.Stdout, filterGone(list, all))
 		return 0
 	}
-	opts := PickOptions{ShowGone: all, Inline: inline || isSet(fs, "height"), Height: height}
+	opts := PickOptions{ShowGone: all, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
 	return pick(list, opts, env)
 }
 

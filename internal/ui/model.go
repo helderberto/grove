@@ -12,6 +12,7 @@ import (
 
 type Options struct {
 	ShowGone bool
+	Icons    bool
 	Inline   bool
 	Height   int
 	Now      func() time.Time
@@ -31,6 +32,7 @@ type Model struct {
 	height   int
 	chosen   *session.Session
 	now      func() time.Time
+	icons    Icons
 	inline   bool
 	inlineH  int
 	quitting bool
@@ -46,7 +48,7 @@ func New(list []session.Session, opts Options) Model {
 	if now == nil {
 		now = time.Now
 	}
-	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height}
+	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons)}
 	m.refilter()
 	return m
 }

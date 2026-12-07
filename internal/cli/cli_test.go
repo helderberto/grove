@@ -34,6 +34,7 @@ type harness struct {
 		opts PickOptions
 		ran  bool
 	}
+	environ map[string]string
 	pick    *session.Session
 	resumed []string
 }
@@ -44,6 +45,7 @@ func newHarness(agents ...fakeAgent) *harness {
 		h.env.Agents = append(h.env.Agents, a)
 	}
 	h.env.Stdout, h.env.Stderr, h.env.Version = &h.out, &h.errOut, "v1.2.3"
+	h.env.Getenv = func(k string) string { return h.environ[k] }
 	h.env.Pick = func(list []session.Session, opts PickOptions) (*session.Session, error) {
 		h.picked.list, h.picked.opts, h.picked.ran = list, opts, true
 		return h.pick, nil
@@ -123,6 +125,30 @@ func TestPickerAllFlagShowsGone(t *testing.T) {
 	Run([]string{"--all"}, h.env)
 	if !h.picked.opts.ShowGone {
 		t.Error("showGone should be true")
+	}
+}
+
+func TestPickerIcons(t *testing.T) {
+	cases := []struct {
+		name    string
+		args    []string
+		environ map[string]string
+		want    bool
+	}{
+		{"default", nil, nil, false},
+		{"flag", []string{"--icons"}, nil, true},
+		{"env", nil, map[string]string{"GROVE_ICONS": "1"}, true},
+		{"env off", nil, map[string]string{"GROVE_ICONS": "0"}, false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
+			h.environ = c.environ
+			Run(c.args, h.env)
+			if h.picked.opts.Icons != c.want {
+				t.Errorf("icons %v", h.picked.opts.Icons)
+			}
+		})
 	}
 }
 
