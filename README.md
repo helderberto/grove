@@ -74,6 +74,34 @@ Enter does `cd` to the session's directory, then replaces grove with `claude --r
 
 ---
 
+## Configuration
+
+grove reads `$XDG_CONFIG_HOME/grove/config.toml`, or `~/.config/grove/config.toml` when `XDG_CONFIG_HOME` is unset. Without a file, grove uses the defaults.
+
+```bash
+grove config path   # print the settings file path
+grove config init   # write a default file, never overwrites
+```
+
+Full example, with the defaults:
+
+```toml
+# grove settings. Delete a line to use its default.
+
+# Color theme. Allowed: "branch".
+theme = "branch"
+
+# Picker key bindings. Allowed: "default", "vim".
+keymap = "default"
+
+# Show sessions whose directory is gone. The --all flag overrides it.
+show_gone = false
+```
+
+CLI flags win over the file, and the file wins over defaults. An unknown key or invalid value exits with code 2 and names the key and its allowed values.
+
+---
+
 ## How it works
 
 1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl` and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.

@@ -10,6 +10,7 @@ import (
 	"github.com/helderberto/grove/internal/agent/claude"
 	"github.com/helderberto/grove/internal/agent/grok"
 	"github.com/helderberto/grove/internal/cli"
+	"github.com/helderberto/grove/internal/config"
 	"github.com/helderberto/grove/internal/session"
 	"github.com/helderberto/grove/internal/ui"
 )
@@ -18,6 +19,11 @@ var version = "dev"
 
 func main() {
 	agents, err := defaultAgents()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "grove:", err)
+		os.Exit(1)
+	}
+	cfgPath, err := config.Path()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "grove:", err)
 		os.Exit(1)
@@ -31,7 +37,8 @@ func main() {
 		Pick: func(list []session.Session, showGone bool) (*session.Session, error) {
 			return ui.Pick(ui.New(list, ui.Options{ShowGone: showGone}), tea.WithAltScreen())
 		},
-		Resume: cli.DefaultLauncher().Resume,
+		Resume:     cli.DefaultLauncher().Resume,
+		ConfigPath: cfgPath,
 	}
 	os.Exit(cli.Run(os.Args[1:], env))
 }
