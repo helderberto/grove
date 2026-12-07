@@ -66,12 +66,17 @@ func (d Dash) sessionRows(width, height int) []string {
 }
 
 func (d Dash) previewRows(width int) []string {
-	s, ok := d.selected()
-	if !ok {
+	var parts []string
+	if status := d.gitPreview(width - 2); status != "" {
+		parts = append(parts, status, "")
+	}
+	if s, ok := d.selected(); ok {
+		parts = append(parts, sessionPreview(Item{Session: s}, previewOptions{Width: width - 2, Icons: d.icons, Now: d.now(), Theme: d.theme}))
+	}
+	if len(parts) == 0 {
 		return nil
 	}
-	text := sessionPreview(Item{Session: s}, previewOptions{Width: width - 2, Icons: d.icons, Now: d.now(), Theme: d.theme})
-	return strings.Split(lipgloss.NewStyle().PaddingLeft(1).Render(text), "\n")
+	return strings.Split(lipgloss.NewStyle().PaddingLeft(1).Render(strings.Join(parts, "\n")), "\n")
 }
 
 func (d Dash) dashFooter() string {
