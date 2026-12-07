@@ -16,4 +16,7 @@ const (
 	Gone           = lipgloss.Color("#8A8A8A")
 	AgentClaude    = lipgloss.Color("#D99A6C")
 	AgentCodex     = lipgloss.Color("#7FA8D9")
+	AgentCopilot   = lipgloss.Color("#6CC4C0")
+	AgentGemini    = lipgloss.Color("#D98BB8")
+	AgentGrok      = lipgloss.Color("#A99BD9")
 )
