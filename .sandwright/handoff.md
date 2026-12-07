@@ -4,10 +4,10 @@
 - config parses `[themes.<name>]` into `Config.Themes` (raw strings).
 - ui: `CustomTheme` (base + overrides, hex/role validation, key-path errors), `WithCustom` (custom replaces clashing built-in), `Lookup`.
 - cli: custom themes in picker, --theme and `grove themes` (sorted after built-ins); clash warns on stderr; invalid -> exit 2 with config path + key path.
+- README: custom theme example and role list.
 
 ## Next
-
-- README example.
+- Nothing; sandwright runs make lint / make test.
 
 ## Decisions
 - config keeps raw map; roles/hex validated in ui, which owns Theme.
@@ -20,4 +20,6 @@
 - none
 
 ## Open questions
-- none yet
+- No contrast check on custom themes; README says contrast is up to the user.
+- `base` must be a built-in, not another custom theme (issue says "a built-in name").
+- `grove config init` template unchanged; custom themes documented only in README.
