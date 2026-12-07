@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/helderberto/grove/internal/config"
+	"github.com/helderberto/grove/internal/ui"
 )
 
 func runConfig(sub string, env Env) int {
@@ -24,15 +25,24 @@ func runConfig(sub string, env Env) int {
 	return 2
 }
 
-func showGone(fs *flag.FlagSet, all bool, env Env) (bool, error) {
+type settings struct {
+	showGone bool
+	theme    ui.Theme
+}
+
+func loadSettings(fs *flag.FlagSet, env Env) (settings, error) {
 	cfg, err := config.Load(env.ConfigPath)
 	if err != nil {
-		return false, err
+		return settings{}, err
 	}
 	fs.Visit(func(f *flag.Flag) {
-		if f.Name == "all" {
-			cfg.ShowGone = all
+		switch f.Name {
+		case "all":
+			cfg.ShowGone = f.Value.String() == "true"
+		case "theme":
+			cfg.Theme = f.Value.String()
 		}
 	})
-	return cfg.ShowGone, nil
+	theme, err := ui.ThemeByName(cfg.Theme)
+	return settings{showGone: cfg.ShowGone, theme: theme}, err
 }

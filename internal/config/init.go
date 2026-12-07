@@ -10,7 +10,7 @@ import (
 
 const Template = `# grove settings. Delete a line to use its default.
 
-# Color theme. Allowed: "branch".
+# Color theme. "grove themes" lists them. The --theme flag overrides it.
 theme = "branch"
 
 # Picker key bindings. Allowed: "default", "vim".

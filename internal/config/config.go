@@ -20,7 +20,6 @@ type Config struct {
 
 var (
 	keys    = []string{"theme", "keymap", "show_gone"}
-	themes  = []string{"branch"}
 	keymaps = []string{"default", "vim"}
 )
 
@@ -50,9 +49,6 @@ func Load(path string) (Config, error) {
 	}
 	if extra := md.Undecoded(); len(extra) > 0 {
 		return c, fmt.Errorf("%s: unknown key %q, allowed: %s", path, extra[0].String(), strings.Join(keys, ", "))
-	}
-	if err := oneOf("theme", c.Theme, themes); err != nil {
-		return c, fmt.Errorf("%s: %w", path, err)
 	}
 	if err := oneOf("keymap", c.Keymap, keymaps); err != nil {
 		return c, fmt.Errorf("%s: %w", path, err)
