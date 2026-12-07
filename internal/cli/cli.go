@@ -16,11 +16,14 @@ type Env struct {
 	Version        string
 	Pick           func(list []session.Session, showGone bool) (*session.Session, error)
 	Resume         func(cmd []string, cwd string) error
+	ConfigPath     string
 }
 
 const usage = `Usage:
   grove [--all]       open the session picker
   grove ls [--all]    print sessions as tab-separated rows
+  grove config path   print the settings file path
+  grove config init   write a default settings file
   grove --version
 
 Flags:
@@ -48,9 +51,17 @@ func Run(args []string, env Env) int {
 		fmt.Fprintf(env.Stdout, "grove %s\n", env.Version)
 		return 0
 	}
+	if cmd == "config" {
+		return runConfig(fs.Arg(0), env)
+	}
 	if cmd != "" && cmd != "ls" {
 		fmt.Fprintf(env.Stderr, "unknown command %q\n", cmd)
 		fs.Usage()
+		return 2
+	}
+	all, err = showGone(fs, all, env)
+	if err != nil {
+		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 2
 	}
 	list, err := collect(env.Agents)

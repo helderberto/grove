@@ -20,7 +20,8 @@ func TestPreviewEmptyWithoutItems(t *testing.T) {
 }
 
 func TestAgentColor(t *testing.T) {
-	if agentColor("codex") != AgentCodex || agentColor("claude") != AgentClaude {
+	if agentColor("codex") != AgentCodex || agentColor("grok") != AgentGrok || agentColor("claude") != AgentClaude || agentColor("copilot") != AgentCopilot ||
+		agentColor("gemini") != AgentGemini {
 		t.Error("agent colors")
 	}
 }
