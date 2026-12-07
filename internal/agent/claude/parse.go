@@ -57,7 +57,7 @@ func parseFile(path string) (session.Session, bool) {
 		s.ID = strings.TrimSuffix(filepath.Base(path), ".jsonl")
 	}
 	s.Agent = name
-	return session.New(s), true
+	return s, true
 }
 
 func apply(s *session.Session, l line) {

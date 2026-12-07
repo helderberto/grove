@@ -12,11 +12,18 @@ import (
 const name = "claude"
 
 type Claude struct {
-	root string
+	root      string
+	cachePath string
+	parse     func(path string) (session.Session, bool)
 }
 
 func New(projectsRoot string) *Claude {
-	return &Claude{root: projectsRoot}
+	return &Claude{root: projectsRoot, parse: parseFile}
+}
+
+func (c *Claude) WithCache(path string) *Claude {
+	c.cachePath = path
+	return c
 }
 
 func DefaultRoot() (string, error) {
@@ -38,9 +45,44 @@ func (c *Claude) Sessions() ([]session.Session, error) {
 	if err != nil {
 		return nil, err
 	}
+	cached := loadCache(c.cachePath)
+	fresh := make(entries, len(files))
+	var stale []string
+	for _, f := range files {
+		info, err := os.Stat(f)
+		if err != nil {
+			continue
+		}
+		e := entryFor(info)
+		if old, ok := cached[f]; ok && old.matches(e) {
+			fresh[f] = old
+			continue
+		}
+		fresh[f] = e
+		stale = append(stale, f)
+	}
+	for path, s := range c.parseAll(stale) {
+		e := fresh[path]
+		e.Session = &s
+		fresh[path] = e
+	}
+	if c.cachePath != "" && (len(stale) > 0 || len(fresh) != len(cached)) {
+		saveCache(c.cachePath, fresh)
+	}
+	var out []session.Session
+	for _, e := range fresh {
+		if e.Session != nil {
+			out = append(out, session.New(*e.Session))
+		}
+	}
+	session.SortByRecent(out)
+	return out, nil
+}
+
+func (c *Claude) parseAll(paths []string) map[string]session.Session {
 	var (
 		mu  sync.Mutex
-		out []session.Session
+		out = map[string]session.Session{}
 		wg  sync.WaitGroup
 	)
 	jobs := make(chan string)
@@ -49,19 +91,18 @@ func (c *Claude) Sessions() ([]session.Session, error) {
 		go func() {
 			defer wg.Done()
 			for path := range jobs {
-				if s, ok := parseFile(path); ok {
+				if s, ok := c.parse(path); ok {
 					mu.Lock()
-					out = append(out, s)
+					out[path] = s
 					mu.Unlock()
 				}
 			}
 		}()
 	}
-	for _, f := range files {
-		jobs <- f
+	for _, p := range paths {
+		jobs <- p
 	}
 	close(jobs)
 	wg.Wait()
-	session.SortByRecent(out)
-	return out, nil
+	return out
 }
