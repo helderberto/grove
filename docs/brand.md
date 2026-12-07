@@ -56,6 +56,7 @@ The default TUI theme, also called Branch. Values live in [`internal/ui/theme.go
 | Gone | `#8A8A8A` | 5.5:1 |
 | Agent: Claude | `#D99A6C` | 7.9:1 |
 | Agent: Codex | `#7FA8D9` | 7.6:1 |
+| Agent: Grok | `#A99BD9` | 7.5:1 |
 
 How it's used:
 
