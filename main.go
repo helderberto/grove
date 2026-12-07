@@ -62,7 +62,11 @@ func defaultAgents() ([]agent.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
-	return []agent.Agent{claude.New(claudeRoot), grok.New(grokRoot), copilot.New(copilotRoot), gemini.New(geminiRoot)}, nil
+	claudeAgent := claude.New(claudeRoot)
+	if cachePath, err := claude.DefaultCachePath(); err == nil {
+		claudeAgent.WithCache(cachePath)
+	}
+	return []agent.Agent{claudeAgent, grok.New(grokRoot), copilot.New(copilotRoot), gemini.New(geminiRoot)}, nil
 }
 
 func versionFrom(v string, info *debug.BuildInfo) string {

@@ -1,0 +1,69 @@
+package claude
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+
+	"github.com/helderberto/grove/internal/session"
+)
+
+type entry struct {
+	Size    int64            `json:"size"`
+	ModTime int64            `json:"mtime"`
+	Session *session.Session `json:"session,omitempty"`
+}
+
+type entries map[string]entry
+
+func DefaultCachePath() (string, error) {
+	dir := os.Getenv("XDG_CACHE_HOME")
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", err
+		}
+		dir = filepath.Join(home, ".cache")
+	}
+	return filepath.Join(dir, "grove", "sessions.json"), nil
+}
+
+func entryFor(info os.FileInfo) entry {
+	return entry{Size: info.Size(), ModTime: info.ModTime().UnixNano()}
+}
+
+func (e entry) matches(other entry) bool {
+	return e.Size == other.Size && e.ModTime == other.ModTime
+}
+
+func loadCache(path string) entries {
+	out := entries{}
+	if path == "" {
+		return out
+	}
+	data, err := os.ReadFile(path)
+	if err != nil || json.Unmarshal(data, &out) != nil || out == nil {
+		return entries{}
+	}
+	return out
+}
+
+func saveCache(path string, e entries) {
+	data, err := json.Marshal(e)
+	if err != nil {
+		return
+	}
+	dir := filepath.Dir(path)
+	if os.MkdirAll(dir, 0o755) != nil {
+		return
+	}
+	tmp, err := os.CreateTemp(dir, "sessions-*.json")
+	if err != nil {
+		return
+	}
+	_, werr := tmp.Write(data)
+	cerr := tmp.Close()
+	if werr != nil || cerr != nil || os.Rename(tmp.Name(), path) != nil {
+		_ = os.Remove(tmp.Name())
+	}
+}
