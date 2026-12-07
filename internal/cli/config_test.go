@@ -3,6 +3,7 @@ package cli
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -134,7 +135,7 @@ func TestSaveSettingsWritesConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := config.Load(h.env.ConfigPath)
-	if err != nil || got != (config.Config{Theme: "nord", Keymap: "vim", ShowGone: true}) {
+	if err != nil || !reflect.DeepEqual(got, config.Config{Theme: "nord", Keymap: "vim", ShowGone: true}) {
 		t.Errorf("got %+v %v", got, err)
 	}
 }
