@@ -11,10 +11,10 @@ func TestPaletteValues(t *testing.T) {
 		got  lipgloss.Color
 		want string
 	}{
-		{Bg, "#141A16"}, {Panel, "#1B231E"}, {BorderInactive, "#2C3A31"},
-		{Accent, "#9CCB6B"}, {SelectionBg, "#24331F"}, {FuzzyMatch, "#E0B062"},
-		{Text, "#E3E8DD"}, {Muted, "#7E8C80"}, {Live, "#7FD1AE"},
-		{Stale, "#E0B062"}, {Gone, "#D9705B"}, {AgentClaude, "#D99A6C"},
+		{Bg, "#111111"}, {Panel, "#1A1A1A"}, {BorderInactive, "#2E2E2E"},
+		{Accent, "#FF6A3D"}, {SelectionBg, "#2A1A14"}, {FuzzyMatch, "#FFD166"},
+		{Text, "#EDEDED"}, {Muted, "#8A8A8A"}, {Live, "#4CC38A"},
+		{Stale, "#F2A93B"}, {Gone, "#8A8A8A"}, {AgentClaude, "#D99A6C"},
 		{AgentCodex, "#7FA8D9"},
 	}
 	for _, c := range cases {
