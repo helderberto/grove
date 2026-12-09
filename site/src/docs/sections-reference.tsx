@@ -51,9 +51,12 @@ export function SectionsReference() {
         <span className={styles.comment}># shop sessions that mention checkout</span>
         {'\nagent:codex branch:189   '}
         <span className={styles.comment}># codex sessions on a branch containing 189</span>
+        {'\nrepo:api age:>30d rotate '}
+        <span className={styles.comment}># api sessions idle over 30 days, matching rotate</span>
       </pre>
       <p>
-        An unknown field, such as <code>foo:bar</code>, is treated as plain text.
+        An unknown field, such as <code>foo:bar</code>, is treated as plain text. So is a malformed
+        age, such as <code>age:abc</code>, <code>age:7d</code> or <code>age:&lt;</code>.
       </p>
 
       <h2 id="favorites">Favorites</h2>

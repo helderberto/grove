@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Age filter `age:<2h` and `age:>4w` (units `m`, `h`, `d`, `w`) to find recent or old sessions. A malformed value is treated as plain text.
 - Website with a working picker demo and full CLI docs, in `site/`, deployed on Vercel.
 - `llms.txt` and `llms-full.txt` for coding agents, generated from the README by `make site-docs`.
 

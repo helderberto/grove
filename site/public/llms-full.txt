@@ -98,7 +98,10 @@ The filter fuzzy-matches repo, worktree, branch, first and last prompt. Narrow i
 ```
 repo:sandwright fix     # sandwright sessions matching "fix"
 agent:codex branch:189  # codex sessions on a branch containing 189
+repo:api age:>30d rotate  # api sessions idle over 30 days matching "rotate"
 ```
+
+`age:<2h` keeps sessions active less than 2 hours ago, `age:>4w` keeps those idle for more than 4 weeks. Units: `m` minutes, `h` hours, `d` days, `w` weeks. A malformed value (`age:abc`, `age:7d`, `age:<`) is treated as plain text, like an unknown field.
 
 Favorites are stored in `~/.config/grove/favorites`, one session ID per line.
 
