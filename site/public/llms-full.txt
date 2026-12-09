@@ -382,6 +382,7 @@ cd grove
 make build     # build the binary
 make test      # run tests
 make lint      # gofmt, go vet, golangci-lint
+make fmt       # gofumpt and goimports, through golangci-lint
 make install   # install grove locally
 ```
 
