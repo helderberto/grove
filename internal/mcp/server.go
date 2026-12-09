@@ -40,7 +40,7 @@ func (s *server) register(srv *sdk.Server) {
 	readOnly := &sdk.ToolAnnotations{ReadOnlyHint: true}
 	sdk.AddTool(srv, &sdk.Tool{
 		Name:        "search_sessions",
-		Description: "Search coding-agent sessions (Claude, Codex, Gemini, Copilot, Grok) on this machine, newest first. The query uses grove's picker syntax: free text matches repo, worktree, branch, prompts and transcript text; repo:, agent:, branch:, file: filter by substring; age:<7d or age:>2w filters by last activity (units m, h, d, w).",
+		Description: "Search coding-agent sessions (Claude, Codex, Gemini, Copilot, Grok) on this machine. Matches on repo, branch or prompts come first, then transcript-only matches, each newest first. The query uses grove's picker syntax: free text matches repo, worktree, branch, prompts and transcript text; repo:, agent:, branch:, file: filter by substring; age:<7d or age:>2w filters by last activity (units m, h, d, w).",
 		Annotations: readOnly,
 	}, s.search)
 	sdk.AddTool(srv, &sdk.Tool{
