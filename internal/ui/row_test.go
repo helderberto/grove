@@ -36,3 +36,27 @@ func TestStatusColor(t *testing.T) {
 		t.Error("status colors")
 	}
 }
+
+func TestRowShowsFirstPromptOnOneLine(t *testing.T) {
+	m := newModel(Options{})
+	it := Item{Session: session.Session{Repo: "sandwright", FirstPrompt: "fix the head\nhere", Status: session.StatusLive}}
+	row := m.renderRow(it, false, 60)
+	if !strings.Contains(row, "sandwright fix the head here") {
+		t.Errorf("row %q", row)
+	}
+	if w := len([]rune(row)); w != 60 {
+		t.Errorf("width %d: %q", w, row)
+	}
+}
+
+func TestRowCutsPromptBeforeLabel(t *testing.T) {
+	m := newModel(Options{})
+	it := Item{Session: session.Session{Repo: "grove", FirstPrompt: strings.Repeat("p", 80), Status: session.StatusLive}}
+	row := m.renderRow(it, false, 30)
+	if !strings.Contains(row, "grove ppp") || !strings.Contains(row, "…") {
+		t.Errorf("row %q", row)
+	}
+	if w := len([]rune(row)); w != 30 {
+		t.Errorf("width %d: %q", w, row)
+	}
+}
