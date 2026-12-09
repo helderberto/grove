@@ -1,5 +1,5 @@
-import { agents } from '../data/agents'
-import styles from './agents-table.module.css'
+import { agents } from '@/data/agents';
+import styles from './agents-table.module.css';
 
 export function AgentsTable() {
   return (
@@ -26,5 +26,5 @@ export function AgentsTable() {
         </tbody>
       </table>
     </div>
-  )
+  );
 }

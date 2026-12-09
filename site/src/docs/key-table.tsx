@@ -1,9 +1,9 @@
-import type { Row } from '../data/reference'
-import styles from './docs.module.css'
+import type { Row } from '@/data/reference';
+import styles from './docs.module.css';
 
 interface Props {
-  head: Row
-  rows: readonly Row[]
+  head: Row;
+  rows: readonly Row[];
 }
 
 export function KeyTable({ head, rows }: Readonly<Props>) {
@@ -26,5 +26,5 @@ export function KeyTable({ head, rows }: Readonly<Props>) {
         </tbody>
       </table>
     </div>
-  )
+  );
 }

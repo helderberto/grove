@@ -1,10 +1,10 @@
-import { links } from '../data/links'
-import layout from '../styles/layout.module.css'
-import { Logo } from './logo'
-import styles from './site-header.module.css'
+import { links } from '@/data/links';
+import layout from '@/styles/layout.module.css';
+import { Logo } from './logo';
+import styles from './site-header.module.css';
 
 interface Props {
-  section?: string
+  section?: string;
 }
 
 export function SiteHeader({ section }: Readonly<Props>) {
@@ -21,9 +21,11 @@ export function SiteHeader({ section }: Readonly<Props>) {
           <a href="/#agents">Agents</a>
           <a href="/docs/">Docs</a>
           <a href={links.changelog}>Changelog</a>
-          <a href={links.repo} className={styles.button}>GitHub</a>
+          <a href={links.repo} className={styles.button}>
+            GitHub
+          </a>
         </div>
       </nav>
     </header>
-  )
+  );
 }

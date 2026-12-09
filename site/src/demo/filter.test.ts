@@ -1,15 +1,27 @@
-import { describe, expect, it } from 'vitest'
-import { filterSessions, type DemoSession } from './filter'
+import { filterSessions, type DemoSession } from './filter';
 
 const s = (over: Partial<DemoSession>): DemoSession => ({
-  repo: 'r', worktree: '', branch: 'main', agent: 'claude', first: '', last: '', age: '1d', ...over,
-})
+  repo: 'r',
+  worktree: '',
+  branch: 'main',
+  agent: 'claude',
+  first: '',
+  last: '',
+  age: '1d',
+  ...over,
+});
 
 const list = [
   s({ repo: 'shop', worktree: 'checkout', first: 'split the checkout form' }),
-  s({ repo: 'api', agent: 'codex', branch: 'oauth-scopes', first: 'add OAuth scopes', last: 'rotate the signing keys' }),
+  s({
+    repo: 'api',
+    agent: 'codex',
+    branch: 'oauth-scopes',
+    first: 'add OAuth scopes',
+    last: 'rotate the signing keys',
+  }),
   s({ repo: 'api', first: 'flaky rate limiter' }),
-]
+];
 
 describe('filterSessions', () => {
   it.each([
@@ -24,16 +36,22 @@ describe('filterSessions', () => {
     ['repo:', [0, 1, 2]],
     ['foo:bar', []],
   ])('%s', (query, want) => {
-    expect(filterSessions(list, query).map((m) => list.indexOf(m.session))).toEqual(want)
-  })
+    expect(filterSessions(list, query).map((m) => list.indexOf(m.session))).toEqual(want);
+  });
 
   it('splits the first prompt around the match', () => {
-    const [m] = filterSessions(list, 'checkout form')
-    expect(m.match).toEqual({ pre: 'split the ', hit: 'checkout form', post: '' })
-  })
+    expect(filterSessions(list, 'checkout form')[0]?.match).toEqual({
+      pre: 'split the ',
+      hit: 'checkout form',
+      post: '',
+    });
+  });
 
   it('leaves the prompt whole when the match is elsewhere', () => {
-    const [m] = filterSessions(list, 'rotate')
-    expect(m.match).toEqual({ pre: 'add OAuth scopes', hit: '', post: '' })
-  })
-})
+    expect(filterSessions(list, 'rotate')[0]?.match).toEqual({
+      pre: 'add OAuth scopes',
+      hit: '',
+      post: '',
+    });
+  });
+});

@@ -1,12 +1,12 @@
-import { SiteFooter } from '../components/site-footer'
-import { SiteHeader } from '../components/site-header'
-import layout from '../styles/layout.module.css'
-import { DocsNav } from './docs-nav'
-import styles from './docs.module.css'
-import { SectionsCustomize } from './sections-customize'
-import { SectionsInternals } from './sections-internals'
-import { SectionsReference } from './sections-reference'
-import { SectionsStart } from './sections-start'
+import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
+import layout from '@/styles/layout.module.css';
+import { DocsNav } from './docs-nav';
+import styles from './docs.module.css';
+import { SectionsCustomize } from './sections-customize';
+import { SectionsInternals } from './sections-internals';
+import { SectionsReference } from './sections-reference';
+import { SectionsStart } from './sections-start';
 
 export function DocsPage() {
   return (
@@ -23,5 +23,5 @@ export function DocsPage() {
       </div>
       <SiteFooter />
     </>
-  )
+  );
 }

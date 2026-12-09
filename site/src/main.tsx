@@ -1,4 +1,4 @@
-import { Landing } from './landing/landing'
-import { mount } from './mount'
+import { Landing } from './landing/landing';
+import { mount } from './mount';
 
-mount(<Landing />)
+mount(<Landing />);

@@ -1,3 +1,11 @@
-.wrap { max-width: var(--page); margin: 0 auto; padding: 0 var(--space-5); }
-.band { border-top: var(--hairline); }
-.raised { background: var(--bg-raised); }
+.wrap {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+}
+.band {
+  border-top: var(--hairline);
+}
+.raised {
+  background: var(--bg-raised);
+}

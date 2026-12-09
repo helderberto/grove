@@ -1,10 +1,10 @@
-import type { Agent } from '../data/agents'
-import type { DemoSession } from './filter'
-import styles from './picker.module.css'
+import type { Agent } from '@/data/agents';
+import type { DemoSession } from './filter';
+import styles from './picker.module.css';
 
 interface Props {
-  session: DemoSession | undefined
-  agent: Agent | undefined
+  session: DemoSession | undefined;
+  agent: Agent | undefined;
 }
 
 export function PickerPreview({ session, agent }: Readonly<Props>) {
@@ -27,5 +27,5 @@ export function PickerPreview({ session, agent }: Readonly<Props>) {
         </dl>
       )}
     </section>
-  )
+  );
 }

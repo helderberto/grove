@@ -1,24 +1,46 @@
 export interface NavGroup {
-  title: string
-  items: readonly (readonly [id: string, title: string])[]
+  title: string;
+  items: readonly (readonly [id: string, title: string])[];
 }
 
 export const nav: readonly NavGroup[] = [
-  { title: 'Start', items: [['install', 'Install'], ['quick-start', 'Quick start']] },
+  {
+    title: 'Start',
+    items: [
+      ['install', 'Install'],
+      ['quick-start', 'Quick start'],
+    ],
+  },
   {
     title: 'Reference',
     items: [
-      ['commands', 'Commands'], ['flags', 'Flags'], ['picker-keys', 'Picker keys'], ['vim', 'Vim keymap'],
-      ['filtering', 'Filtering'], ['favorites', 'Favorites'], ['settings', 'Settings popup'],
-      ['dashboard', 'Dashboard'], ['inline', 'Inline mode'],
+      ['commands', 'Commands'],
+      ['flags', 'Flags'],
+      ['picker-keys', 'Picker keys'],
+      ['vim', 'Vim keymap'],
+      ['filtering', 'Filtering'],
+      ['favorites', 'Favorites'],
+      ['settings', 'Settings popup'],
+      ['dashboard', 'Dashboard'],
+      ['inline', 'Inline mode'],
     ],
   },
-  { title: 'Customize', items: [['config', 'Configuration'], ['themes', 'Themes'], ['custom-themes', 'Custom themes']] },
+  {
+    title: 'Customize',
+    items: [
+      ['config', 'Configuration'],
+      ['themes', 'Themes'],
+      ['custom-themes', 'Custom themes'],
+    ],
+  },
   {
     title: 'Internals',
     items: [
-      ['agents', 'Agents'], ['how-it-works', 'How it works'], ['scripting', 'Scripting with grove ls'],
-      ['exit-codes', 'Exit codes'], ['for-agents', 'For coding agents'],
+      ['agents', 'Agents'],
+      ['how-it-works', 'How it works'],
+      ['scripting', 'Scripting with grove ls'],
+      ['exit-codes', 'Exit codes'],
+      ['for-agents', 'For coding agents'],
     ],
   },
-]
+];

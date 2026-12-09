@@ -1,16 +1,18 @@
-import { resolve } from 'node:path'
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
+import { resolve } from 'node:path';
 
-export default defineConfig({
-  plugins: [react()],
-  build: {
-    rollupOptions: {
-      input: {
-        main: resolve(import.meta.dirname, 'index.html'),
-        docs: resolve(import.meta.dirname, 'docs/index.html'),
+import { reactApp } from '@helderberto/vite-config/react-app';
+import { defineConfig, mergeConfig } from 'vite';
+
+export default mergeConfig(
+  reactApp({ root: import.meta.dirname }),
+  defineConfig({
+    build: {
+      rollupOptions: {
+        input: {
+          main: resolve(import.meta.dirname, 'index.html'),
+          docs: resolve(import.meta.dirname, 'docs/index.html'),
+        },
       },
     },
-  },
-  test: { environment: 'jsdom' },
-})
+  }),
+);

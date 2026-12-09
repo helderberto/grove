@@ -1,49 +1,48 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
-import { Picker } from './picker'
-import { demoSessions } from './sessions'
+import { demoSessions } from './sessions';
+import { Picker } from './picker';
+import { render, screen, within } from '@/lib/testing-library';
 
-afterEach(cleanup)
-
-const rows = () => screen.getAllByRole('option')
-const preview = () => screen.getByRole('region', { name: 'Selected session' })
+const rows = () => within(screen.getByRole('list', { name: 'Sessions' })).queryAllByRole('button');
+const pressed = () => rows().findIndex((r) => r.getAttribute('aria-pressed') === 'true');
+const preview = () => screen.getByRole('region', { name: 'Selected session' });
+const filter = () => screen.getByRole('textbox', { name: 'Filter sessions' });
 
 describe('Picker', () => {
-  it('lists every sample session and previews the first', () => {
-    render(<Picker />)
-    expect(rows()).toHaveLength(demoSessions.length)
-    expect(preview().textContent).toContain(demoSessions[0].last)
-  })
+  describe('rendering', () => {
+    it('lists every sample session and previews the first', () => {
+      render(<Picker />);
+      expect(rows()).toHaveLength(demoSessions.length);
+      expect(preview()).toHaveTextContent(demoSessions[0]?.last ?? '');
+    });
+  });
 
-  it('filters by field term as you type', async () => {
-    render(<Picker />)
-    await userEvent.type(screen.getByRole('combobox'), 'agent:codex')
-    expect(rows()).toHaveLength(1)
-    expect(screen.getByText(`1/${demoSessions.length}`)).toBeTruthy()
-  })
+  describe('user interactions', () => {
+    it('filters by field term as you type', async () => {
+      const { user } = render(<Picker />);
+      await user.type(filter(), 'agent:codex');
+      expect(rows()).toHaveLength(1);
+      expect(screen.getByRole('status')).toHaveTextContent(`1/${demoSessions.length}`);
+      expect(preview()).toHaveTextContent('codex resume <id>');
+    });
 
-  it('shows no matches', async () => {
-    render(<Picker />)
-    await userEvent.type(screen.getByRole('combobox'), 'zzzz')
-    expect(screen.queryAllByRole('option')).toHaveLength(0)
-    expect(screen.getByText('no matches')).toBeTruthy()
-  })
+    it('selects with a click and with arrow keys', async () => {
+      const { user } = render(<Picker />);
+      await user.click(screen.getByRole('button', { name: /rate limiter/ }));
+      expect(pressed()).toBe(2);
+      await user.type(filter(), '{ArrowDown}');
+      expect(pressed()).toBe(3);
+      expect(preview()).toHaveTextContent(demoSessions[3]?.last ?? '');
+      await user.type(filter(), '{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}');
+      expect(pressed()).toBe(0);
+    });
+  });
 
-  it('selects with a click and with arrow keys', async () => {
-    render(<Picker />)
-    await userEvent.click(rows()[2])
-    expect(rows()[2].getAttribute('aria-selected')).toBe('true')
-    await userEvent.type(screen.getByRole('combobox'), '{ArrowDown}')
-    expect(rows()[3].getAttribute('aria-selected')).toBe('true')
-    expect(preview().textContent).toContain(demoSessions[3].last)
-    await userEvent.type(screen.getByRole('combobox'), '{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}')
-    expect(rows()[0].getAttribute('aria-selected')).toBe('true')
-  })
-
-  it('shows the resume command of the selected agent', async () => {
-    render(<Picker />)
-    await userEvent.type(screen.getByRole('combobox'), 'agent:codex')
-    expect(preview().textContent).toContain('codex resume <id>')
-  })
-})
+  describe('edge cases', () => {
+    it('shows no matches', async () => {
+      const { user } = render(<Picker />);
+      await user.type(filter(), 'zzzz');
+      expect(rows()).toHaveLength(0);
+      expect(screen.getByText('no matches')).toBeInTheDocument();
+    });
+  });
+});

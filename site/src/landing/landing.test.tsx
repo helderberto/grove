@@ -1,32 +1,28 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
-import { agents } from '../data/agents'
-import { Landing } from './landing'
-
-afterEach(cleanup)
+import { Landing } from './landing';
+import { agents } from '@/data/agents';
+import { render, screen, within } from '@/lib/testing-library';
 
 describe('Landing', () => {
   it('leads with the offer and the install command', () => {
-    render(<Landing />)
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Pick up where your coding agents left off.')
-    expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
-  })
+    render(<Landing />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Pick up where your coding agents left off.',
+    );
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+  });
 
   it('embeds the working picker demo', () => {
-    render(<Landing />)
-    expect(screen.getByRole('combobox')).toBeTruthy()
-  })
+    render(<Landing />);
+    expect(screen.getByRole('textbox', { name: 'Filter sessions' })).toBeInTheDocument();
+  });
 
-  it('lists every agent with its resume command', () => {
-    render(<Landing />)
-    const table = screen.getByRole('table')
-    for (const a of agents) {
-      expect(within(table).getByText(a.resume)).toBeTruthy()
-    }
-  })
+  it.each(agents.map((a) => [a.name, a.resume]))('shows how %s resumes', (_, resume) => {
+    render(<Landing />);
+    expect(within(screen.getByRole('table')).getByText(resume)).toBeInTheDocument();
+  });
 
   it('links to the docs', () => {
-    render(<Landing />)
-    expect(screen.getAllByRole('link', { name: /docs/i }).some((l) => l.getAttribute('href') === '/docs/')).toBe(true)
-  })
-})
+    render(<Landing />);
+    expect(screen.getByRole('link', { name: 'Read the docs' })).toHaveAttribute('href', '/docs/');
+  });
+});

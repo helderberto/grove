@@ -1,4 +1,4 @@
-const repo = 'https://github.com/helderberto/grove'
+const repo = 'https://github.com/helderberto/grove';
 
 export const links = {
   repo,
@@ -8,4 +8,4 @@ export const links = {
   releases: `${repo}/releases`,
   readme: `${repo}/blob/main/README.md`,
   editReadme: `${repo}/edit/main/README.md`,
-} as const
+} as const;
