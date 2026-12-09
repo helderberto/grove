@@ -1,4 +1,5 @@
 import { links } from '@/data/links';
+import { version } from '@/data/version';
 import styles from './docs.module.css';
 
 export function SectionsStart() {
@@ -8,7 +9,7 @@ export function SectionsStart() {
       <p className={styles.lede}>
         grove finds the sessions of your AI coding agents across every repo and git worktree, and
         resumes the one you pick in its own directory. This page covers every command, flag, key and
-        setting in v0.2.0.
+        setting in v{version}.
       </p>
 
       <h2 id="install">Install</h2>
