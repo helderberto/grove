@@ -13,14 +13,15 @@ import (
 )
 
 type Config struct {
-	Theme    string                       `toml:"theme"`
-	Keymap   string                       `toml:"keymap"`
-	ShowGone bool                         `toml:"show_gone"`
-	Themes   map[string]map[string]string `toml:"themes"`
+	Theme       string                       `toml:"theme"`
+	Keymap      string                       `toml:"keymap"`
+	ShowGone    bool                         `toml:"show_gone"`
+	GroupByRepo bool                         `toml:"group_by_repo"`
+	Themes      map[string]map[string]string `toml:"themes"`
 }
 
 var (
-	keys    = []string{"theme", "keymap", "show_gone", "themes"}
+	keys    = []string{"theme", "keymap", "show_gone", "group_by_repo", "themes"}
 	keymaps = []string{"default", "vim"}
 )
 

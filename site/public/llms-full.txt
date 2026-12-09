@@ -88,6 +88,7 @@ Enter does `cd` to the session's directory, then replaces grove with the agent's
 | `Enter`              | Resume the session      |
 | `Ctrl-f`             | Favorite the session, pinned on top |
 | `Ctrl-a`             | Toggle gone sessions    |
+| `Ctrl-g`             | Group sessions by repo, headers are skipped |
 | `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
 | `?`                  | Toggle help (typed into the filter when it has text) |
 | `,`                  | Open settings (typed into the filter when it has text) |
@@ -119,6 +120,7 @@ Normal mode:
 | `/`, `i`             | Enter filter mode       |
 | `Ctrl-f`             | Favorite the session, pinned on top |
 | `Ctrl-a`             | Toggle gone sessions    |
+| `Ctrl-g`             | Group sessions by repo, headers are skipped |
 | `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
 | `q`, `Esc`, `Ctrl-c` | Quit                    |
 | `?`                  | Toggle help             |
@@ -136,7 +138,7 @@ Filter mode:
 
 #### Settings
 
-`,` opens a settings popup: theme, keymap and gone sessions. Moving through themes previews each one live.
+`,` opens a settings popup: theme, keymap, gone sessions and grouping by repo. Moving through themes previews each one live.
 
 | Key                  | Action                  |
 | -------------------- | ----------------------- |
@@ -204,6 +206,9 @@ keymap = "default"
 
 # Show sessions whose directory is gone. The --all flag overrides it.
 show_gone = false
+
+# Group the picker by project. Toggle with ctrl+g.
+group_by_repo = false
 ```
 
 CLI flags win over the file, and the file wins over defaults. Saving from the settings popup rewrites only the changed lines, keeping comments, and creates the file if missing. An unknown key or invalid value exits with code 2 and names the key and its allowed values.

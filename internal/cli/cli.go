@@ -14,6 +14,7 @@ import (
 
 type PickOptions struct {
 	ShowGone, Inline, Icons bool
+	GroupByRepo             bool
 	Height                  int
 	Keymap                  string
 	Theme                   ui.Theme
@@ -118,7 +119,7 @@ func Run(args []string, env Env) int {
 		writeLs(env.Stdout, filterGone(list, s.showGone))
 		return 0
 	}
-	opts := PickOptions{ShowGone: s.showGone, Keymap: s.keymap, Theme: s.theme, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
+	opts := PickOptions{ShowGone: s.showGone, GroupByRepo: s.groupByRepo, Keymap: s.keymap, Theme: s.theme, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
 	if cmd == "dash" {
 		return dash(list, opts, env)
 	}

@@ -18,6 +18,9 @@ keymap = "default"
 
 # Show sessions whose directory is gone. The --all flag overrides it.
 show_gone = false
+
+# Group the picker by project. Toggle with ctrl+g.
+group_by_repo = false
 `
 
 func Init(path string) error {

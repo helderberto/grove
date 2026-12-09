@@ -11,14 +11,15 @@ import (
 )
 
 type Options struct {
-	ShowGone bool
-	Icons    bool
-	Inline   bool
-	Keymap   string
-	Height   int
-	Theme    Theme
-	Now      func() time.Time
-	Save     func(Settings) error
+	ShowGone    bool
+	GroupByRepo bool
+	Icons       bool
+	Inline      bool
+	Keymap      string
+	Height      int
+	Theme       Theme
+	Now         func() time.Time
+	Save        func(Settings) error
 
 	Favorites     []string
 	SaveFavorites func([]string) error
@@ -36,6 +37,7 @@ type Model struct {
 	filtering bool
 	pendingG  bool
 	showGone  bool
+	group     bool
 	cursor    int
 	offset    int
 	width     int
@@ -70,7 +72,7 @@ func New(list []session.Session, opts Options) Model {
 	if now == nil {
 		now = time.Now
 	}
-	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons), theme: theme, save: opts.Save}
+	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, group: opts.GroupByRepo, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons), theme: theme, save: opts.Save}
 	m.favorites, m.saveFavorites = favoriteSet(opts.Favorites), opts.SaveFavorites
 	if opts.Keymap == "vim" {
 		m.vim, m.vimKeys = true, newVimKeyMap()
@@ -141,7 +143,7 @@ func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 		m.quitting = true
 		return m, tea.Quit, true
 	case key.Matches(msg, m.keys.Resume):
-		if len(m.items) == 0 {
+		if len(m.items) == 0 || m.items[m.cursor].Header {
 			return m, nil, true
 		}
 		c := m.items[m.cursor].Session
@@ -160,6 +162,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 		m.showGone = !m.showGone
 		m.refilter()
 		return m, nil, true
+	case key.Matches(msg, m.keys.ToggleGroup):
+		return m.toggleGroup()
 	case key.Matches(msg, m.keys.ScrollDown):
 		m.preview.HalfPageDown()
 		return m, nil, true
@@ -177,7 +181,7 @@ func (m *Model) refilter() {
 			m.visible = append(m.visible, s)
 		}
 	}
-	m.items = Filter(m.favoritesFirst(m.visible), FilterOptions{Query: m.input.Value(), Now: m.now()})
-	m.cursor, m.offset = 0, 0
+	m.items = m.arrange(Filter(m.favoritesFirst(m.visible), FilterOptions{Query: m.input.Value(), Now: m.now()}))
+	m.cursor, m.offset = m.seek(0, 1), 0
 	m.resetPreview()
 }

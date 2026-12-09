@@ -51,7 +51,7 @@ func (m Model) rule(width int) string {
 }
 
 func (m Model) promptLine(width int) string {
-	count := lipgloss.NewStyle().Foreground(m.theme.Muted).Render(fmt.Sprintf("%d/%d", len(m.items), len(m.visible)))
+	count := lipgloss.NewStyle().Foreground(m.theme.Muted).Render(fmt.Sprintf("%d/%d", m.sessionCount(), len(m.visible)))
 	label := ""
 	if mode := m.modeLabel(); mode != "" {
 		label = lipgloss.NewStyle().Foreground(m.theme.Accent).Bold(true).Render(mode) + " "
