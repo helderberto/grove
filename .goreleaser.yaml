@@ -10,6 +10,21 @@ archives:
   - formats: [tar.gz]
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
 
+homebrew_casks:
+  - name: grove
+    homepage: "https://github.com/helderberto/grove"
+    description: "Find and resume your AI coding agent sessions across git worktrees"
+    repository:
+      owner: helderberto
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/grove"]
+          end
+
 checksum:
   name_template: checksums.txt
 
