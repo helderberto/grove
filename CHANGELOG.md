@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-09
+
 ### Changed
 
 - `grove mcp --help` prints setup steps for Claude Code, Claude Desktop and Cursor. Run from a terminal, `grove mcp` prints them instead of waiting silently.
@@ -92,7 +94,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Built-in themes with live preview, and custom themes.
 - Optional vim keymap, Nerd Font icons and a help overlay.
 
-[Unreleased]: https://github.com/helderberto/grove/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/helderberto/grove/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/helderberto/grove/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/helderberto/grove/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/helderberto/grove/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/helderberto/grove/compare/v0.4.0...v0.5.0
