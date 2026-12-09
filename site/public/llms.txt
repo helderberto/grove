@@ -1,0 +1,15 @@
+# grove
+
+> Find and resume your AI coding agent sessions (Claude Code, Codex, Gemini, Copilot, Grok) across git worktrees, from the terminal.
+
+grove is a Go TUI. Install with `brew install helderberto/tap/grove`. `grove ls` prints sessions as tab-separated rows for scripts.
+
+## Docs
+
+- [Full documentation](/llms-full.txt): README and contributing guide in one file
+- [README](https://raw.githubusercontent.com/helderberto/grove/main/README.md): install, usage, keys, configuration, themes, agents
+- [Changelog](https://raw.githubusercontent.com/helderberto/grove/main/CHANGELOG.md): changes per version, Keep a Changelog format
+
+## Optional
+
+- [Contributing](https://raw.githubusercontent.com/helderberto/grove/main/CONTRIBUTING.md): adding an agent, workflow, conventions

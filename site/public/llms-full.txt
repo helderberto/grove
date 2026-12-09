@@ -1,0 +1,395 @@
+# helderberto/grove
+
+[![CI](https://github.com/helderberto/grove/actions/workflows/ci.yml/badge.svg)](https://github.com/helderberto/grove/actions/workflows/ci.yml)
+
+**Pick up where your coding agents left off.**
+
+Find and resume your AI coding agent sessions across git worktrees, from the terminal. A grove is a small group of trees growing together. Your git worktrees are the trees, and grove lets you see them all and step back into any of them.
+
+Resuming the right session in the right worktree is painful. `claude --resume` only lists sessions scoped to the current project, so you `cd` around and guess. grove lists every session in one fuzzy picker and resumes the one you choose, in the right directory.
+
+```
+╭──────────────────────────────────────────────────────────────╮
+│ > auth                                                  3/48 │
+│                                                              │
+│ ▌● app/fix-auth-redirect   2h  │ Repo      app               │
+│  ● app/add-oauth-scopes    1d  │ Worktree  fix-auth-redirect │
+│  ● api                     3d  │ Branch    fix/auth-redirect │
+│                                │ Agent     claude            │
+│                                │ Prompt    fix the login…    │
+╰──────────────────────────────────────────────────────────────╯
+```
+
+---
+
+## Install
+
+Homebrew (macOS and Linux):
+
+```bash
+brew install helderberto/tap/grove
+```
+
+With Go:
+
+```bash
+go install github.com/helderberto/grove@latest
+```
+
+From source:
+
+```bash
+git clone https://github.com/helderberto/grove.git
+cd grove
+make install
+```
+
+Go and golangci-lint are pinned in `.tool-versions`. With [asdf](https://asdf-vm.com), install it before `make install`:
+
+```bash
+asdf plugin add golang
+asdf plugin add golangci-lint
+asdf install
+```
+
+---
+
+## Usage
+
+```bash
+grove          # open the picker
+grove dash     # lazygit-style dashboard: trees, sessions, preview
+grove ls       # tab-separated list, for scripts
+grove --here   # only this repo's sessions, its worktrees included (also: grove ls --here)
+grove --all    # include gone sessions (also: grove ls --all)
+grove --icons  # Nerd Font icons (also: GROVE_ICONS=1)
+grove --inline # draw under the prompt, 15 lines tall (no full screen)
+grove --theme nord  # pick a color theme for this run
+grove themes   # list themes, each with a color sample
+grove --height 25  # inline, 25 lines tall
+grove --version
+grove --help
+```
+
+Enter does `cd` to the session's directory, then replaces grove with the agent's resume command (`claude --resume <id>` or `codex resume <id>`).
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| type                 | Filter sessions         |
+| `↑` / `↓`, `Ctrl-p` / `Ctrl-n` | Move selection |
+| `Enter`              | Resume the session      |
+| `Ctrl-f`             | Favorite the session, pinned on top |
+| `Ctrl-a`             | Toggle gone sessions    |
+| `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
+| `?`                  | Toggle help (typed into the filter when it has text) |
+| `,`                  | Open settings (typed into the filter when it has text) |
+| `Esc`, `Ctrl-c`      | Quit                    |
+
+The filter fuzzy-matches repo, worktree, branch, first and last prompt. Narrow it with field terms, matched as case-insensitive substrings:
+
+```
+repo:sandwright fix     # sandwright sessions matching "fix"
+agent:codex branch:189  # codex sessions on a branch containing 189
+```
+
+Favorites are stored in `~/.config/grove/favorites`, one session ID per line.
+
+#### Vim keymap
+
+Set `keymap = "vim"` in the [config](#configuration) for modal keys. The prompt line shows the mode, `NORMAL` or `FILTER`. grove starts in normal mode.
+
+Normal mode:
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| `j` / `k`, `↓` / `↑` | Move selection          |
+| `gg` / `G`           | Jump to top / bottom    |
+| `Enter`              | Resume the session      |
+| `/`, `i`             | Enter filter mode       |
+| `Ctrl-f`             | Favorite the session, pinned on top |
+| `Ctrl-a`             | Toggle gone sessions    |
+| `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
+| `q`, `Esc`, `Ctrl-c` | Quit                    |
+| `?`                  | Toggle help             |
+| `,`                  | Open settings           |
+
+Filter mode:
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| type                 | Filter sessions         |
+| `↑` / `↓`, `Ctrl-p` / `Ctrl-n` | Move selection |
+| `Enter`              | Resume the session      |
+| `Esc`                | Back to normal mode, keeping the query |
+| `Ctrl-c`             | Quit                    |
+
+#### Settings
+
+`,` opens a settings popup: theme, keymap and gone sessions. Moving through themes previews each one live.
+
+| Key                  | Action                  |
+| -------------------- | ----------------------- |
+| `Tab` / `Shift-Tab`  | Next / previous field   |
+| `↑` / `↓`, `j` / `k` | Pick a theme, or toggle the field |
+| `Space`, `←` / `→`   | Toggle keymap or gone sessions |
+| `Enter`              | Apply and save to the [config](#configuration) |
+| `Esc`                | Cancel and restore the previous theme |
+
+**Tip:** bind grove to a Ghostty keybind, or add `alias gv=grove` to your shell config.
+
+### Dashboard
+
+`grove dash` opens a lazygit-style view. Left: `1 Trees` (repos and their worktrees, found from the directories of your sessions) and `2 Sessions` (sessions of the selected tree). Right: preview of the selected session. It takes `--all` and `--icons` too.
+
+| Key                  | Action                         |
+| -------------------- | ------------------------------ |
+| `1` / `2`            | Jump to Trees / Sessions       |
+| `Tab` / `Shift-Tab`  | Cycle panel focus              |
+| `j` / `k`, `↑` / `↓` | Move within the panel          |
+| `Enter`              | On a tree: focus Sessions. On a session: resume it |
+| `d`                  | On a `.claude/worktrees/` tree: remove it (`git worktree remove`, after `y/N` confirm) |
+| `/`                  | Open the fuzzy picker          |
+| `q`, `Esc`, `Ctrl-c` | Quit                           |
+
+### Inline mode
+
+`grove --inline` draws the picker under your shell prompt, like fzf or atuin, and clears it on exit. Below 20 lines it shows only the list; from 20 lines up it adds the preview under the list.
+
+Ghostty keybind, in `~/.config/ghostty/config`:
+
+```
+keybind = ctrl+g=text:grove --inline\r
+```
+
+zsh widget, in `~/.zshrc`:
+
+```zsh
+grove-widget() { BUFFER='grove --inline'; zle accept-line }
+zle -N grove-widget
+bindkey '^g' grove-widget
+```
+
+---
+
+## Configuration
+
+grove reads `$XDG_CONFIG_HOME/grove/config.toml`, or `~/.config/grove/config.toml` when `XDG_CONFIG_HOME` is unset. Without a file, grove uses the defaults.
+
+```bash
+grove config path   # print the settings file path
+grove config init   # write a default file, never overwrites
+```
+
+Full example, with the defaults:
+
+```toml
+# grove settings. Delete a line to use its default.
+
+# Color theme. "grove themes" lists them. The --theme flag overrides it.
+theme = "branch"
+
+# Picker key bindings. Allowed: "default", "vim".
+keymap = "default"
+
+# Show sessions whose directory is gone. The --all flag overrides it.
+show_gone = false
+```
+
+CLI flags win over the file, and the file wins over defaults. Saving from the settings popup rewrites only the changed lines, keeping comments, and creates the file if missing. An unknown key or invalid value exits with code 2 and names the key and its allowed values.
+
+### Themes
+
+Set `theme` in the file or pass `--theme <name>`. An unknown name exits with code 2 and lists the available ones.
+
+| Theme | Family |
+| --- | --- |
+| `branch` | grove default |
+| `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte` | [Catppuccin](https://catppuccin.com/palette) |
+| `nord` | [Nord](https://www.nordtheme.com) |
+| `dracula` | [Dracula](https://draculatheme.com) |
+| `gruvbox-dark`, `gruvbox-light` | [Gruvbox](https://github.com/morhetz/gruvbox) |
+| `tokyo-night` | [Tokyo Night](https://github.com/folke/tokyonight.nvim) |
+| `rose-pine`, `rose-pine-dawn` | [Rosé Pine](https://rosepinetheme.com) |
+| `solarized-dark`, `solarized-light` | [Solarized](https://ethanschoonover.com/solarized) |
+| `everforest-dark` | [Everforest](https://github.com/sainnhe/everforest) |
+| `kanagawa` | [Kanagawa](https://github.com/rebelot/kanagawa.nvim) |
+| `one-dark` | [One Dark](https://github.com/atom/atom/tree/master/packages/one-dark-syntax) |
+
+Every theme keeps text, muted, accent and match at 4.5:1 contrast or more on its background. Where an upstream palette falls short, only the muted color is adjusted.
+
+#### Custom themes
+
+Define a theme in a `[themes.<name>]` table, then select it like a built-in one:
+
+```toml
+theme = "midnight"
+
+[themes.midnight]
+base = "nord"        # built-in to inherit unset roles from, default "branch"
+accent = "#FF8800"
+selection = "#2B3A55"
+```
+
+Roles: `bg`, `panel`, `border`, `selection`, `text`, `muted`, `accent`, `match`, `live`, `stale`, `gone`, `agent_claude`, `agent_codex`, `agent_copilot`, `agent_gemini`, `agent_grok`. Colors are `#RRGGBB` hex. An invalid hex or unknown role exits with code 2 and names the key, such as `themes.midnight.accent`.
+
+Custom themes show in `grove themes` after the built-ins. A custom theme named like a built-in replaces it and prints a warning on stderr. Contrast is up to you.
+
+---
+
+## How it works
+
+1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl`, `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`) and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
+2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`.
+3. **Resume.** grove changes to the session's directory and replaces itself with the agent's resume command through `exec`. No wrapper process stays behind.
+
+---
+
+## Supported agents
+
+| Agent | Status |
+| --- | --- |
+| Claude Code | ✅ Supported |
+| Codex CLI | ✅ Supported |
+| Grok Build | ✅ Supported |
+| GitHub Copilot CLI | ✅ Supported |
+| Gemini CLI | ✅ Supported |
+| VS Code chat | ❌ Can't be resumed from a terminal |
+
+Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `ResumeCmd()`) in `internal/agent/<name>/`. See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-agent).
+
+---
+
+## Roadmap
+
+- [ ] Settings file, vim keymap, and themes such as Catppuccin, Nord and Dracula
+- [x] Lazygit-style dashboard
+- [ ] Prune gone worktrees
+- [ ] Homebrew formula
+- [ ] Open a session in a new Ghostty tab or split
+
+---
+
+## Working with coding agents
+
+Open issues labelled `agent-ready` are scoped for an agent to finish alone. The repo ships config for sandwright and Sandcastle, which work through them in a sandbox:
+
+```bash
+# sandwright: parallel runs, checks, pull requests
+sandwright run --issues --budget 2h
+
+# Sandcastle: one loop, one issue per iteration
+cp .sandcastle/.env.example .sandcastle/.env   # add your tokens
+npm --prefix .sandcastle install
+npm --prefix .sandcastle run sandcastle
+```
+
+Run one at a time, so two agents never take the same issue. Setup, tokens and how each one works: [docs/agent-workflows.md](docs/agent-workflows.md).
+
+---
+
+## Contributing
+
+PRs welcome. Adding an agent is the best way in. See [CONTRIBUTING.md](CONTRIBUTING.md). Logo, palette and social images: [docs/brand.md](docs/brand.md).
+
+---
+
+## License
+
+[MIT](LICENSE) © [Helder Berto](https://github.com/helderberto)
+
+---
+
+# Contributing
+
+Thanks for considering a contribution. grove is a small personal tool, but PRs that help a general audience are welcome.
+
+## What kind of contributions fit
+
+- **New agents** (Codex, Gemini CLI, Grok CLI, others). This is the main path, see [Adding a new agent](#adding-a-new-agent)
+- **Fixes** for session discovery, live/gone detection, or resume behavior
+- **Picker improvements** that keep it fast and keyboard-first
+- **Docs fixes** for typos, broken links, or factual errors
+
+## What does NOT fit
+
+- Features that need a daemon, a database, or network access
+- Agent support that depends on private or paid tooling without an open alternative
+- Sweeping refactors the maintainer hasn't asked for
+- Theme or palette overhauls without a prior issue
+
+When in doubt, open an issue first to discuss scope.
+
+## Adding a new agent
+
+1. **Find where the agent stores sessions** and the exact command that resumes one.
+2. **Add synthetic fixtures** under `testdata/`. Never commit real transcripts or personal data.
+3. **Write a failing test first** that parses the fixtures into sessions.
+4. **Implement** `internal/agent/<name>/` with the `Agent` interface: `Name()`, `Sessions()`, `ResumeCmd()`.
+5. **Register** the agent so the picker and `grove ls` include it.
+6. **Give it a palette color** that fits the default Branch theme.
+
+## Workflow
+
+1. **Fork** the repo and create a branch from `main`:
+   ```bash
+   git checkout -b <type>/<short-description>
+   ```
+   Examples: `feat/codex-agent`, `fix/gone-detection`, `docs/install`.
+
+2. **Write a failing test first**, then the code that makes it pass.
+
+3. **Run the checks** before pushing:
+   ```bash
+   make test
+   make lint
+   ```
+
+4. **Commit** with [Conventional Commits](https://www.conventionalcommits.org/):
+   - `feat(<scope>): ...` for new behavior
+   - `fix(<scope>): ...` for a bug fix
+   - `docs: ...` for README or docs
+   - `chore: ...` for tooling and structure
+
+5. **Update `CHANGELOG.md`** under `## [Unreleased]` for any user-facing change ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
+
+6. **Open a PR against `main`** with a one-line title, "What changed" and "Why" in the body, and a test plan.
+
+## Local setup
+
+Requires Go, `make` and [golangci-lint](https://golangci-lint.run): `brew install go golangci-lint`.
+
+With [asdf](https://asdf-vm.com), `.tool-versions` pins Go and golangci-lint: `asdf plugin add golang && asdf plugin add golangci-lint && asdf install`.
+
+```bash
+git clone https://github.com/<you>/grove.git
+cd grove
+make build     # build the binary
+make test      # run tests
+make lint      # gofmt, go vet, golangci-lint
+make install   # install grove locally
+```
+
+The website lives in `site/` (React + Vite, deployed on Vercel):
+
+```bash
+cd site
+npm ci
+npm run dev     # local server
+npm test        # vitest
+npm run lint    # oxlint
+```
+
+After changing `README.md` or `CONTRIBUTING.md`, run `make site-docs` so `llms-full.txt` stays current. `make test` fails until you do.
+
+CI runs lint (gofmt, go vet, golangci-lint) and `go test -race` on Linux and macOS. Pushing a `v*` tag runs GoReleaser, which publishes binaries for macOS and Linux to a GitHub release.
+
+Agents working through `agent-ready` issues: see [docs/agent-workflows.md](docs/agent-workflows.md).
+
+## Conventions
+
+- **English only** for code, comments, commits, PRs, and docs
+- Keep fixtures synthetic and small
+
+## License
+
+By contributing, you agree your work will be licensed under the [MIT License](LICENSE).
