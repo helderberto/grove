@@ -45,3 +45,14 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.text {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: var(--space-3);
+}
+.text code {
+  font: 0.9375rem/1.55 var(--font-sans);
+  white-space: normal;
+}

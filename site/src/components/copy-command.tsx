@@ -4,12 +4,14 @@ import styles from './copy-command.module.css';
 interface Props {
   command: string;
   resetAfterMs?: number;
+  shell?: boolean;
+  name?: string;
 }
 
 const State = { idle: 'Copy', copied: 'Copied', manual: 'Select and copy' } as const;
 type State = (typeof State)[keyof typeof State];
 
-export function CopyCommand({ command, resetAfterMs = 2000 }: Readonly<Props>) {
+export function CopyCommand({ command, resetAfterMs = 2000, shell = true, name }: Readonly<Props>) {
   const [label, setLabel] = useState<State>(State.idle);
 
   useEffect(() => {
@@ -30,12 +32,12 @@ export function CopyCommand({ command, resetAfterMs = 2000 }: Readonly<Props>) {
   };
 
   return (
-    <div className={styles.copy}>
+    <div className={shell ? styles.copy : `${styles.copy} ${styles.text}`}>
       <code>
-        <span className={styles.prompt}>$ </span>
+        {shell && <span className={styles.prompt}>$ </span>}
         {command}
       </code>
-      <button type="button" onClick={copy}>
+      <button type="button" aria-label={name && `Copy ${name}`} onClick={copy}>
         {label}
       </button>
       <span role="status" className={styles.hidden}>
