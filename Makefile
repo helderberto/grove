@@ -1,4 +1,4 @@
-.PHONY: build test vet fmt lint install
+.PHONY: build test vet fmt lint install site-docs
 
 export GOPATH ?= $(HOME)/go
 
@@ -21,3 +21,6 @@ lint:
 
 install:
 	go install .
+
+site-docs:
+	go run ./tools/llms

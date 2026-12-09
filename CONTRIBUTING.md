@@ -68,6 +68,20 @@ make lint      # gofmt, go vet, golangci-lint
 make install   # install grove locally
 ```
 
+The website lives in `site/` (React + Vite, deployed on Vercel):
+
+```bash
+cd site
+npm ci
+npm run dev         # local server
+npm test            # vitest
+npm run typecheck   # tsc
+npm run lint        # eslint, @helderberto/eslint-config
+npm run format      # prettier, @helderberto/prettier-config
+```
+
+After changing `README.md` or `CONTRIBUTING.md`, run `make site-docs` so `llms-full.txt` stays current. `make test` fails until you do.
+
 CI runs lint (gofmt, go vet, golangci-lint) and `go test -race` on Linux and macOS. Pushing a `v*` tag runs GoReleaser, which publishes binaries for macOS and Linux to a GitHub release.
 
 Agents working through `agent-ready` issues: see [docs/agent-workflows.md](docs/agent-workflows.md).

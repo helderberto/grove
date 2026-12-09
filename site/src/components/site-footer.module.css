@@ -1,0 +1,15 @@
+.footer {
+  border-top: var(--hairline);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-block: var(--space-6);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.row a {
+  color: var(--text-soft);
+}

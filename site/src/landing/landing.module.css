@@ -1,0 +1,126 @@
+.hero {
+  padding-block: var(--space-8) var(--space-6);
+}
+.hero h1 {
+  margin: 0;
+  max-width: 55rem;
+  font-size: clamp(2.5rem, 6vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.lede {
+  margin: 1.75rem 0 0;
+  max-width: 38.75rem;
+  font-size: 1.25rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-6);
+}
+.demo {
+  padding-block: var(--space-6) var(--space-8);
+}
+.caption {
+  margin: 0.875rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.section {
+  padding-block: var(--space-8);
+}
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-7) var(--space-7);
+  align-items: flex-start;
+}
+.split > :first-child {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.split > :last-child {
+  flex: 1.4 1 30rem;
+  min-width: 0;
+}
+.section h2 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.section p {
+  margin: 0 0 var(--space-4);
+  color: var(--text-soft);
+  max-width: 38.75rem;
+}
+.section code {
+  font-size: 0.95em;
+  color: var(--text);
+}
+.graph {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 2.5rem;
+  position: relative;
+}
+.graph::before {
+  content: '';
+  position: absolute;
+  left: 0.6875rem;
+  top: 0.625rem;
+  bottom: 0.625rem;
+  width: 0.125rem;
+  background: var(--border);
+}
+.graph li {
+  position: relative;
+  padding-bottom: 1.875rem;
+}
+.graph li::before {
+  content: '';
+  position: absolute;
+  left: -2.25rem;
+  top: 0.375rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--node, var(--muted));
+  box-shadow: 0 0 0 0.25rem var(--bg);
+}
+.trunk {
+  --node: var(--text);
+}
+.here {
+  --node: var(--accent);
+}
+.branch {
+  --node: var(--muted);
+}
+.resume {
+  --node: var(--live);
+}
+.graph .cmd {
+  margin: 0;
+  font: 0.9375rem var(--font-mono);
+  color: var(--node, var(--muted));
+}
+.graph .body {
+  margin: 0.125rem 0 0;
+}
+.install {
+  margin: 0;
+  background: var(--panel);
+  border: var(--hairline);
+  border-radius: var(--radius-m);
+  padding: var(--space-5);
+  font: 0.9375rem/1.9 var(--font-mono);
+  overflow-x: auto;
+}
+.comment {
+  color: var(--muted);
+}
