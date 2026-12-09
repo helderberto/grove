@@ -11,31 +11,36 @@ export const steps: readonly Step[] = [
   {
     cmd: 'grove',
     node: Node.trunk,
-    body: 'Opens the picker over every session of every agent, newest first. Each row shows the repo, worktree and first prompt.',
+    body: 'Every session from every agent, newest first. Each row shows where it ran and how it started.',
   },
   {
     cmd: 'grove --here',
     node: Node.here,
-    body: 'Only the repo you stand in: its main checkout and all its worktrees.',
+    body: 'Just the repo you’re in: its main checkout and every worktree.',
   },
   {
-    cmd: 'repo:api agent:codex rotate',
+    cmd: 'repo:api age:>30d rotate',
     node: Node.branch,
-    body: 'Field terms narrow the list. Free text fuzzy-matches repo, worktree, branch, first and last prompt.',
+    body: 'Narrow by repo, agent, branch or age, then type anything you remember from the first or last prompt.',
+  },
+  {
+    cmd: 'ctrl+g',
+    node: Node.branch,
+    body: 'Groups sessions under their repo, so each project reads as one block.',
   },
   {
     cmd: 'ctrl+f',
     node: Node.branch,
-    body: 'Stars the sessions you return to and pins them on top.',
+    body: 'Stars the sessions you keep coming back to and pins them on top.',
   },
   {
     cmd: 'grove dash',
     node: Node.branch,
-    body: 'A lazygit-style view: trees on the left, their sessions and git status on the right. Prunes gone worktrees.',
+    body: 'A lazygit-style view: your repos and worktrees on the left, their sessions and git status on the right.',
   },
   {
     cmd: 'enter',
     node: Node.resume,
-    body: 'grove changes to the session’s directory and execs the agent’s resume command. No wrapper stays behind.',
+    body: 'grove moves to the session’s folder and hands over to the agent’s own resume command. Nothing keeps running behind it.',
   },
 ];

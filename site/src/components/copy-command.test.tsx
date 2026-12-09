@@ -12,10 +12,6 @@ describe('CopyCommand', () => {
   });
 
   describe('user interactions', () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
     it('copies the command and confirms', async () => {
       const { user } = render(<CopyCommand command={command} />);
       await user.click(screen.getByRole('button', { name: 'Copy' }));
@@ -23,13 +19,10 @@ describe('CopyCommand', () => {
       expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
     });
 
-    it('goes back to Copy after two seconds', async () => {
-      vi.useFakeTimers({ shouldAdvanceTime: true });
-      const { user } = render(<CopyCommand command={command} />, {
-        user: { advanceTimers: vi.advanceTimersByTime },
-      });
+    it('goes back to Copy after the reset delay', async () => {
+      const { user } = render(<CopyCommand command={command} resetAfterMs={200} />);
       await user.click(screen.getByRole('button', { name: 'Copy' }));
-      vi.advanceTimersByTime(2000);
+      expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
       expect(await screen.findByRole('button', { name: 'Copy' })).toBeInTheDocument();
     });
   });

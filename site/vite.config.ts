@@ -6,6 +6,8 @@ import { defineConfig, mergeConfig } from 'vite';
 export default mergeConfig(
   reactApp({ root: import.meta.dirname }),
   defineConfig({
+    resolve: { alias: { '#': resolve(import.meta.dirname, '..') } },
+    server: { fs: { allow: ['..'] } },
     build: {
       rollupOptions: {
         input: {

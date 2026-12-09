@@ -66,10 +66,21 @@ export function SectionsReference() {
         <code>~/.config/grove/favorites</code>, one session ID per line.
       </p>
 
+      <h2 id="grouping">Grouping by repo</h2>
+      <p>
+        <code>Ctrl-g</code> groups the list under one heading per repo, so each project reads as one
+        block. Worktrees sit inside their repo, and the repo with the newest session comes first.
+        The cursor skips the headings, and filtering still works.
+      </p>
+      <p>
+        <code>Ctrl-g</code> lasts for the session. To start grouped every time, set{' '}
+        <code>group_by_repo = true</code> in the config or turn it on in the settings popup.
+      </p>
+
       <h2 id="settings">Settings popup</h2>
       <p>
-        <code>,</code> opens the settings popup: theme, keymap and gone sessions. Moving through
-        themes previews each one live.
+        <code>,</code> opens the settings popup: theme, keymap, gone sessions and grouping by repo.
+        Moving through themes previews each one live.
       </p>
       <KeyTable head={['Key', 'Action']} rows={settingsKeys} />
 

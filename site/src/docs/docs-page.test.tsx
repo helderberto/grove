@@ -20,6 +20,7 @@ const cliSurface = [
   'GROVE_ICONS=1',
   'XDG_CONFIG_HOME',
   'brew update && brew upgrade grove',
+  'group_by_repo = true',
 ];
 
 describe('DocsPage', () => {
