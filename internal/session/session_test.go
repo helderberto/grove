@@ -5,6 +5,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestRepoWorktree(t *testing.T) {
@@ -19,52 +22,36 @@ func TestRepoWorktree(t *testing.T) {
 	}
 	for _, c := range cases {
 		repo, wt := RepoWorktree(c.cwd)
-		if repo != c.repo || wt != c.worktree {
-			t.Errorf("%q: got %q,%q want %q,%q", c.cwd, repo, wt, c.repo, c.worktree)
-		}
+		assert.Equal(t, c.repo, repo, c.cwd)
+		assert.Equal(t, c.worktree, wt, c.cwd)
 	}
 }
 
 func TestStatusFor(t *testing.T) {
-	if got := StatusFor(t.TempDir()); got != StatusLive {
-		t.Errorf("existing dir: got %q", got)
-	}
-	if got := StatusFor("/definitely/not/here"); got != StatusGone {
-		t.Errorf("missing dir: got %q", got)
-	}
+	assert.Equal(t, StatusLive, StatusFor(t.TempDir()), "existing dir")
+	assert.Equal(t, StatusGone, StatusFor("/definitely/not/here"), "missing dir")
 	f := t.TempDir() + "/file"
-	if err := os.WriteFile(f, nil, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if got := StatusFor(f); got != StatusGone {
-		t.Errorf("file: got %q", got)
-	}
+	require.NoError(t, os.WriteFile(f, nil, 0o600))
+	assert.Equal(t, StatusGone, StatusFor(f), "file")
 }
 
 func TestNew(t *testing.T) {
 	dir := t.TempDir()
 	s := New(Session{Cwd: dir, ID: "x"})
-	if s.Status != StatusLive || s.Repo == "" {
-		t.Errorf("unexpected %+v", s)
-	}
+	assert.Equal(t, StatusLive, s.Status)
+	assert.NotEmpty(t, s.Repo)
 }
 
 func TestSortByRecent(t *testing.T) {
 	now := time.Now()
 	list := []Session{{ID: "old", LastActive: now.Add(-time.Hour)}, {ID: "new", LastActive: now}}
 	SortByRecent(list)
-	if list[0].ID != "new" {
-		t.Errorf("got %v", list)
-	}
+	assert.Equal(t, "new", list[0].ID)
 }
 
 func TestCollapse(t *testing.T) {
 	got := CollapseText("  hello \n\t world  ", 200)
-	if got != "hello world" {
-		t.Errorf("got %q", got)
-	}
+	assert.Equal(t, "hello world", got)
 	long := CollapseText(strings.Repeat("é", 300), 200)
-	if r := []rune(long); len(r) != 200 {
-		t.Errorf("len %d", len(r))
-	}
+	assert.Len(t, []rune(long), 200)
 }

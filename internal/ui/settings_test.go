@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var (
@@ -32,15 +34,9 @@ func TestSettingsOpen(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			m, cmd := press(newModel(Options{Keymap: c.keymap}), c.msgs...)
-			if m.settings.open != c.wantOpen {
-				t.Errorf("open %v", m.settings.open)
-			}
-			if q := m.input.Value(); q != c.wantQ {
-				t.Errorf("query %q", q)
-			}
-			if isQuit(cmd) {
-				t.Error("must not quit")
-			}
+			assert.Equal(t, c.wantOpen, m.settings.open)
+			assert.Equal(t, c.wantQ, m.input.Value())
+			assert.False(t, isQuit(cmd), "must not quit")
 		})
 	}
 }
@@ -63,9 +59,7 @@ func TestSettingsPreviewsThemes(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			m, _ := press(newModel(Options{}), c.msgs...)
-			if m.theme.Name != c.want.Name {
-				t.Errorf("theme %q want %q", m.theme.Name, c.want.Name)
-			}
+			assert.Equal(t, c.want.Name, m.theme.Name)
 		})
 	}
 }
@@ -74,20 +68,21 @@ func TestSettingsStartsAtCurrentTheme(t *testing.T) {
 	m, _ := press(newModel(Options{Theme: nord}), comma, down)
 	themes := Themes()
 	for i, th := range themes {
-		if th.Name == "nord" && m.theme.Name != themes[i+1].Name {
-			t.Errorf("theme %q", m.theme.Name)
+		if th.Name == "nord" {
+			assert.Equal(t, themes[i+1].Name, m.theme.Name)
 		}
 	}
 }
 
 func TestSettingsSwallowsKeys(t *testing.T) {
 	m, cmd := press(newModel(Options{}), comma, tea.KeyMsg{Type: tea.KeyCtrlA}, typed("x"), questionMark)
-	if m.showGone || m.helpOpen || m.input.Value() != "" || m.cursor != 0 || isQuit(cmd) {
-		t.Errorf("showGone %v help %v query %q", m.showGone, m.helpOpen, m.input.Value())
-	}
-	if _, cmd := press(m, tea.KeyMsg{Type: tea.KeyCtrlC}); !isQuit(cmd) {
-		t.Error("ctrl+c should quit")
-	}
+	assert.False(t, m.showGone)
+	assert.False(t, m.helpOpen)
+	assert.Empty(t, m.input.Value())
+	assert.Equal(t, 0, m.cursor)
+	assert.False(t, isQuit(cmd))
+	_, cmd = press(m, tea.KeyMsg{Type: tea.KeyCtrlC})
+	assert.True(t, isQuit(cmd), "ctrl+c should quit")
 }
 
 func TestSettingsApplyEmitsSave(t *testing.T) {
@@ -97,37 +92,32 @@ func TestSettingsApplyEmitsSave(t *testing.T) {
 		return nil
 	}
 	m, cmd := press(newModel(Options{Save: save}), comma, down, tab, down, tab, space, enter)
-	if got != nil {
-		t.Fatal("save must run in the command")
-	}
-	if m.settings.open || m.Chosen() != nil || cmd == nil {
-		t.Fatalf("open %v chosen %v", m.settings.open, m.Chosen())
-	}
-	if msg, ok := cmd().(settingsSavedMsg); !ok || msg.err != nil {
-		t.Errorf("msg %+v", msg)
-	}
+	require.Nil(t, got, "save must run in the command")
+	require.False(t, m.settings.open)
+	require.Nil(t, m.Chosen())
+	require.NotNil(t, cmd)
+	msg, ok := cmd().(settingsSavedMsg)
+	assert.True(t, ok)
+	require.NoError(t, msg.err)
 	want := Settings{Theme: Themes()[1].Name, Keymap: "vim", ShowGone: true}
-	if got == nil || *got != want {
-		t.Errorf("saved %+v want %+v", got, want)
-	}
-	if !m.vim || !m.showGone || len(m.items) != 3 || m.theme.Name != want.Theme {
-		t.Errorf("vim %v showGone %v items %d theme %q", m.vim, m.showGone, len(m.items), m.theme.Name)
-	}
-	if m, _ = press(m, typed("j")); m.cursor != 1 {
-		t.Errorf("vim keys not live: cursor %d", m.cursor)
-	}
+	require.NotNil(t, got)
+	assert.Equal(t, want, *got)
+	assert.True(t, m.vim)
+	assert.True(t, m.showGone)
+	assert.Len(t, m.items, 3)
+	assert.Equal(t, want.Theme, m.theme.Name)
+	m, _ = press(m, typed("j"))
+	assert.Equal(t, 1, m.cursor, "vim keys not live")
 }
 
 func TestSettingsApplyBackToDefaultKeymap(t *testing.T) {
 	m, _ := press(newModel(Options{Keymap: "vim"}), comma, tab, typed("l"), enter, typed("j"))
-	if m.vim || m.input.Value() != "j" {
-		t.Errorf("vim %v query %q", m.vim, m.input.Value())
-	}
+	assert.False(t, m.vim)
+	assert.Equal(t, "j", m.input.Value())
 }
 
 func TestSettingsApplyWithoutSaver(t *testing.T) {
 	m, cmd := press(newModel(Options{}), comma, down, enter)
-	if cmd != nil || m.theme.Name != Themes()[1].Name {
-		t.Errorf("cmd %v theme %q", cmd != nil, m.theme.Name)
-	}
+	assert.Nil(t, cmd)
+	assert.Equal(t, Themes()[1].Name, m.theme.Name)
 }

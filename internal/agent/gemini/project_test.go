@@ -1,6 +1,10 @@
 package gemini
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
 
 func TestProjectRoots(t *testing.T) {
 	roots := projectRoots("testdata")
@@ -10,14 +14,10 @@ func TestProjectRoots(t *testing.T) {
 		"repo-two":   "",
 	}
 	for slug, want := range cases {
-		if got := roots.cwd(slug); got != want {
-			t.Errorf("%s: got %q want %q", slug, got, want)
-		}
+		assert.Equal(t, want, roots.cwd(slug), "slug %s", slug)
 	}
 }
 
 func TestProjectRootsMissingDir(t *testing.T) {
-	if got := projectRoots(t.TempDir()).cwd("x"); got != "" {
-		t.Errorf("got %q", got)
-	}
+	assert.Empty(t, projectRoots(t.TempDir()).cwd("x"))
 }

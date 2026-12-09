@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestRowLabelOffsetsWorktreeHighlight(t *testing.T) {
@@ -14,49 +16,38 @@ func TestRowLabelOffsetsWorktreeHighlight(t *testing.T) {
 		Worktree: []int{1},
 	}
 	label, idx := rowLabel(it)
-	if label != "grove/feat" || len(idx) != 2 || idx[1] != 7 {
-		t.Errorf("%q %v", label, idx)
-	}
+	assert.Equal(t, "grove/feat", label)
+	require.Len(t, idx, 2)
+	assert.Equal(t, 7, idx[1])
 }
 
 func TestRowTruncatesToWidth(t *testing.T) {
 	m := newModel(Options{})
 	it := Item{Session: session.Session{Repo: strings.Repeat("r", 80), Status: session.StatusLive}}
 	row := m.renderRow(it, true, 30)
-	if w := len([]rune(row)); w != 30 {
-		t.Errorf("width %d: %q", w, row)
-	}
-	if !strings.Contains(row, "▌") || !strings.Contains(row, "…") {
-		t.Errorf("row %q", row)
-	}
+	assert.Len(t, []rune(row), 30, row)
+	assert.Contains(t, row, "▌")
+	assert.Contains(t, row, "…")
 }
 
 func TestStatusColor(t *testing.T) {
-	if Branch.statusColor(session.StatusGone) != Branch.Gone || Branch.statusColor(session.StatusLive) != Branch.Live {
-		t.Error("status colors")
-	}
+	assert.Equal(t, Branch.Gone, Branch.statusColor(session.StatusGone))
+	assert.Equal(t, Branch.Live, Branch.statusColor(session.StatusLive))
 }
 
 func TestRowShowsFirstPromptOnOneLine(t *testing.T) {
 	m := newModel(Options{})
 	it := Item{Session: session.Session{Repo: "sandwright", FirstPrompt: "fix the head\nhere", Status: session.StatusLive}}
 	row := m.renderRow(it, false, 60)
-	if !strings.Contains(row, "sandwright fix the head here") {
-		t.Errorf("row %q", row)
-	}
-	if w := len([]rune(row)); w != 60 {
-		t.Errorf("width %d: %q", w, row)
-	}
+	assert.Contains(t, row, "sandwright fix the head here")
+	assert.Len(t, []rune(row), 60, row)
 }
 
 func TestRowCutsPromptBeforeLabel(t *testing.T) {
 	m := newModel(Options{})
 	it := Item{Session: session.Session{Repo: "grove", FirstPrompt: strings.Repeat("p", 80), Status: session.StatusLive}}
 	row := m.renderRow(it, false, 30)
-	if !strings.Contains(row, "grove ppp") || !strings.Contains(row, "…") {
-		t.Errorf("row %q", row)
-	}
-	if w := len([]rune(row)); w != 30 {
-		t.Errorf("width %d: %q", w, row)
-	}
+	assert.Contains(t, row, "grove ppp")
+	assert.Contains(t, row, "…")
+	assert.Len(t, []rune(row), 30, row)
 }

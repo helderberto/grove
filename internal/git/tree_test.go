@@ -3,10 +3,10 @@ package git
 import (
 	"context"
 	"errors"
-	"reflect"
 	"testing"
 
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
 )
 
 func fakeLister(calls *[]string) Lister {
@@ -38,19 +38,13 @@ func TestTrees(t *testing.T) {
 		{Repo: "app", Name: "idle", Path: "/synthetic/app-wt/idle", Branch: "idle"},
 		{Repo: "notes", Path: "/synthetic/notes", Branch: "dev", Sessions: []session.Session{plain, plainAgain}},
 	}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("got %+v\nwant %+v", got, want)
-	}
-	if want := []string{"/synthetic/app/.claude/worktrees/feat", "/synthetic/notes"}; !reflect.DeepEqual(calls, want) {
-		t.Errorf("calls %v", calls)
-	}
+	assert.Equal(t, want, got)
+	assert.Equal(t, []string{"/synthetic/app/.claude/worktrees/feat", "/synthetic/notes"}, calls)
 }
 
 func TestTreesEmpty(t *testing.T) {
 	var calls []string
-	if got := Trees(t.Context(), nil, fakeLister(&calls)); len(got) != 0 {
-		t.Errorf("got %+v", got)
-	}
+	assert.Empty(t, Trees(t.Context(), nil, fakeLister(&calls)))
 }
 
 func TestTreeLabel(t *testing.T) {
@@ -62,8 +56,6 @@ func TestTreeLabel(t *testing.T) {
 		{Tree{Repo: "app", Name: "feat"}, "app/feat"},
 	}
 	for _, c := range cases {
-		if got := c.tree.Label(); got != c.want {
-			t.Errorf("got %q want %q", got, c.want)
-		}
+		assert.Equal(t, c.want, c.tree.Label())
 	}
 }

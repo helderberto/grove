@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/stretchr/testify/assert"
 )
 
 func hasAltScreen(opts []tea.ProgramOption) bool {
@@ -27,9 +28,7 @@ func TestProgramOptions(t *testing.T) {
 		{true, false},
 	}
 	for _, c := range cases {
-		if got := hasAltScreen(ProgramOptions(c.inline)); got != c.alt {
-			t.Errorf("inline=%v: alt screen %v", c.inline, got)
-		}
+		assert.Equal(t, c.alt, hasAltScreen(ProgramOptions(c.inline)), "inline=%v", c.inline)
 	}
 }
 
@@ -46,9 +45,7 @@ func TestInlineLayoutSizes(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			m := Model{width: tt.width, height: tt.height, inline: true}
-			if got := m.layout(); got != tt.want {
-				t.Errorf("got %+v, want %+v", got, tt.want)
-			}
+			assert.Equal(t, tt.want, m.layout())
 		})
 	}
 }
@@ -73,19 +70,11 @@ func TestInlineLayout(t *testing.T) {
 	for _, c := range cases {
 		out := inlineView(c.height)
 		lines := strings.Split(out, "\n")
-		if len(lines) != c.height {
-			t.Errorf("height %d: got %d lines\n%s", c.height, len(lines), out)
-		}
-		if !strings.Contains(out, "╭") {
-			t.Errorf("height %d: list missing\n%s", c.height, out)
-		}
-		if got := strings.Contains(out, "Worktree"); got != c.preview {
-			t.Errorf("height %d: preview %v\n%s", c.height, got, out)
-		}
+		assert.Len(t, lines, c.height, out)
+		assert.Contains(t, out, "╭", "height %d: list missing", c.height)
+		assert.Equal(t, c.preview, strings.Contains(out, "Worktree"), "height %d: preview\n%s", c.height, out)
 		for _, l := range lines {
-			if w := len([]rune(l)); w > 100 {
-				t.Errorf("height %d: width %d", c.height, w)
-			}
+			assert.LessOrEqual(t, len([]rune(l)), 100, "height %d", c.height)
 		}
 	}
 }
@@ -93,17 +82,13 @@ func TestInlineLayout(t *testing.T) {
 func TestInlineFitsSmallTerminal(t *testing.T) {
 	m := New(sample(), Options{Inline: true, Height: 30})
 	next, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 12})
-	if n := len(strings.Split(next.(Model).View(), "\n")); n > 12 {
-		t.Errorf("got %d lines", n)
-	}
+	assert.LessOrEqual(t, len(strings.Split(next.(Model).View(), "\n")), 12)
 }
 
 func TestViewClearedOnQuit(t *testing.T) {
 	for _, key := range []tea.KeyType{tea.KeyEnter, tea.KeyEsc, tea.KeyCtrlC} {
 		m := New(sample(), Options{Inline: true, Height: 15})
 		m, _ = press(m, tea.WindowSizeMsg{Width: 100, Height: 40}, tea.KeyMsg{Type: key})
-		if out := m.View(); out != "" {
-			t.Errorf("key %v: view %q", key, out)
-		}
+		assert.Empty(t, m.View(), "key %v", key)
 	}
 }

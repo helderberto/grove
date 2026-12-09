@@ -2,8 +2,10 @@ package ui
 
 import (
 	"slices"
-	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestCustomTheme(t *testing.T) {
@@ -27,18 +29,13 @@ func TestCustomTheme(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			got, err := CustomTheme("mine", c.spec)
 			if c.errHas == nil {
-				if err != nil || got != c.want {
-					t.Errorf("got %+v %v want %+v", got, err, c.want)
-				}
+				require.NoError(t, err)
+				assert.Equal(t, c.want, got)
 				return
 			}
-			if err == nil {
-				t.Fatalf("want error, got %+v", got)
-			}
+			require.Error(t, err)
 			for _, s := range c.errHas {
-				if !strings.Contains(err.Error(), s) {
-					t.Errorf("error %q missing %q", err, s)
-				}
+				assert.ErrorContains(t, err, s)
 			}
 		})
 	}
@@ -50,21 +47,16 @@ func TestWithCustom(t *testing.T) {
 	zed := Branch
 	zed.Name = "zed"
 	themes, clashes := WithCustom([]Theme{zed, mineNord})
-	if !slices.Equal(clashes, []string{"nord"}) {
-		t.Errorf("clashes %v", clashes)
-	}
+	assert.Equal(t, []string{"nord"}, clashes)
 	got, err := Lookup(themes, "nord")
-	if err != nil || got.Accent != "#FF0000" {
-		t.Errorf("nord %+v %v", got, err)
-	}
+	require.NoError(t, err)
+	assert.Equal(t, mineNord.Accent, got.Accent)
 	var names []string
 	for _, th := range themes {
 		names = append(names, th.Name)
 	}
-	if want := append(slices.Clone(wantThemes), "zed"); !slices.Equal(names, want) {
-		t.Errorf("names %v", names)
-	}
-	if _, err := Lookup(themes, "neon"); err == nil || !strings.Contains(err.Error(), "zed") {
-		t.Errorf("lookup neon: %v", err)
-	}
+	assert.Equal(t, append(slices.Clone(wantThemes), "zed"), names)
+	_, err = Lookup(themes, "neon")
+	require.Error(t, err)
+	assert.ErrorContains(t, err, "zed")
 }

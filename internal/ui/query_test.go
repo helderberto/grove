@@ -1,11 +1,11 @@
 package ui
 
 import (
-	"reflect"
 	"testing"
 	"time"
 
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestFilterFieldTerms(t *testing.T) {
@@ -29,9 +29,7 @@ func TestFilterFieldTerms(t *testing.T) {
 		{"foo:bar", nil},
 	}
 	for _, c := range cases {
-		if got := ids(Filter(list, FilterOptions{Query: c.query})); !reflect.DeepEqual(got, c.want) {
-			t.Errorf("%q: got %v want %v", c.query, got, c.want)
-		}
+		assert.Equal(t, c.want, ids(Filter(list, FilterOptions{Query: c.query})), "query %q", c.query)
 	}
 }
 
@@ -64,8 +62,6 @@ func TestFilterAgeTerms(t *testing.T) {
 		{"age:<1y", nil},
 	}
 	for _, c := range cases {
-		if got := ids(Filter(list, FilterOptions{Query: c.query, Now: now})); !reflect.DeepEqual(got, c.want) {
-			t.Errorf("%q: got %v want %v", c.query, got, c.want)
-		}
+		assert.Equal(t, c.want, ids(Filter(list, FilterOptions{Query: c.query, Now: now})), "query %q", c.query)
 	}
 }

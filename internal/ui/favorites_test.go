@@ -2,11 +2,11 @@ package ui
 
 import (
 	"errors"
-	"reflect"
-	"strings"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var ctrlF = tea.KeyMsg{Type: tea.KeyCtrlF}
@@ -15,9 +15,7 @@ func listIDs(m Model) []string { return ids(m.items) }
 
 func TestFavoritesListedFirst(t *testing.T) {
 	m := newModel(Options{ShowGone: true, Favorites: []string{"id-3"}})
-	if got := listIDs(m); !reflect.DeepEqual(got, []string{"id-3", "id-1", "id-2"}) {
-		t.Errorf("got %v", got)
-	}
+	assert.Equal(t, []string{"id-3", "id-1", "id-2"}, listIDs(m))
 }
 
 func TestToggleFavorite(t *testing.T) {
@@ -25,50 +23,32 @@ func TestToggleFavorite(t *testing.T) {
 	save := func(ids []string) error { saved = ids; return nil }
 	m := newModel(Options{SaveFavorites: save})
 	m, cmd := press(m, tea.KeyMsg{Type: tea.KeyDown}, ctrlF)
-	if got := listIDs(m); !reflect.DeepEqual(got, []string{"id-2", "id-1"}) {
-		t.Fatalf("order %v", got)
-	}
-	if m.items[m.cursor].Session.ID != "id-2" {
-		t.Errorf("cursor on %s", m.items[m.cursor].Session.ID)
-	}
-	if cmd == nil {
-		t.Fatal("no save cmd")
-	}
-	if msg := cmd(); msg != (favoritesSavedMsg{}) {
-		t.Errorf("msg %v", msg)
-	}
-	if !reflect.DeepEqual(saved, []string{"id-2"}) {
-		t.Errorf("saved %v", saved)
-	}
+	require.Equal(t, []string{"id-2", "id-1"}, listIDs(m))
+	assert.Equal(t, "id-2", m.items[m.cursor].Session.ID)
+	require.NotNil(t, cmd, "no save cmd")
+	assert.Equal(t, favoritesSavedMsg{}, cmd())
+	assert.Equal(t, []string{"id-2"}, saved)
 	m, cmd = press(m, ctrlF)
 	cmd()
-	if got := listIDs(m); !reflect.DeepEqual(got, []string{"id-1", "id-2"}) || len(saved) != 0 {
-		t.Errorf("order %v saved %v", got, saved)
-	}
+	assert.Equal(t, []string{"id-1", "id-2"}, listIDs(m))
+	assert.Empty(t, saved)
 }
 
 func TestToggleFavoriteSaveError(t *testing.T) {
 	m := newModel(Options{SaveFavorites: func([]string) error { return errors.New("disk full") }})
 	m, cmd := press(m, ctrlF)
 	m, _ = press(m, cmd())
-	if !strings.Contains(m.notice, "disk full") {
-		t.Errorf("notice %q", m.notice)
-	}
+	assert.Contains(t, m.notice, "disk full")
 }
 
 func TestToggleFavoriteWithoutItems(t *testing.T) {
 	m, cmd := press(newModel(Options{}), typed("qqqq"), ctrlF)
-	if cmd != nil || len(m.favorites) != 0 {
-		t.Errorf("cmd %v favorites %v", cmd, m.favorites)
-	}
+	assert.Nil(t, cmd)
+	assert.Empty(t, m.favorites)
 }
 
 func TestRowMarksFavorite(t *testing.T) {
 	m := newModel(Options{Favorites: []string{"id-1"}})
-	if row := m.renderRow(m.items[0], false, 40); !strings.Contains(row, "★ grove") {
-		t.Errorf("row %q", row)
-	}
-	if row := m.renderRow(m.items[1], false, 40); strings.Contains(row, "★") {
-		t.Errorf("row %q", row)
-	}
+	assert.Contains(t, m.renderRow(m.items[0], false, 40), "★ grove")
+	assert.NotContains(t, m.renderRow(m.items[1], false, 40), "★")
 }

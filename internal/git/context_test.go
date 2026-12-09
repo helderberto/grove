@@ -2,8 +2,9 @@ package git
 
 import (
 	"context"
-	"errors"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestCommandsStopWhenContextIsCancelled(t *testing.T) {
@@ -22,12 +23,8 @@ func TestCommandsStopWhenContextIsCancelled(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			if err := c.run(); !errors.Is(err, context.Canceled) {
-				t.Errorf("got %v, want context.Canceled", err)
-			}
+			assert.ErrorIs(t, c.run(), context.Canceled)
 		})
 	}
-	if Dirty(ctx, dir) {
-		t.Error("dirty: want false when cancelled")
-	}
+	assert.False(t, Dirty(ctx, dir), "dirty: want false when cancelled")
 }

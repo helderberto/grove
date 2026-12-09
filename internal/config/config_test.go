@@ -3,21 +3,22 @@ package config
 import (
 	"os"
 	"path/filepath"
-	"reflect"
-	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestPath(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", "/xdg")
-	if got, err := Path(); err != nil || got != "/xdg/grove/config.toml" {
-		t.Errorf("xdg: %q %v", got, err)
-	}
+	got, err := Path()
+	require.NoError(t, err)
+	assert.Equal(t, "/xdg/grove/config.toml", got)
 	t.Setenv("XDG_CONFIG_HOME", "")
 	t.Setenv("HOME", "/home/u")
-	if got, err := Path(); err != nil || got != "/home/u/.config/grove/config.toml" {
-		t.Errorf("home: %q %v", got, err)
-	}
+	got, err = Path()
+	require.NoError(t, err)
+	assert.Equal(t, "/home/u/.config/grove/config.toml", got)
 }
 
 func TestLoad(t *testing.T) {
@@ -40,23 +41,16 @@ func TestLoad(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "config.toml")
-			if err := os.WriteFile(path, []byte(c.body), 0o600); err != nil {
-				t.Fatal(err)
-			}
+			require.NoError(t, os.WriteFile(path, []byte(c.body), 0o600))
 			got, err := Load(path)
 			if c.errHas == nil {
-				if err != nil || !reflect.DeepEqual(got, c.want) {
-					t.Errorf("got %+v %v want %+v", got, err, c.want)
-				}
+				require.NoError(t, err)
+				assert.Equal(t, c.want, got)
 				return
 			}
-			if err == nil {
-				t.Fatalf("want error, got %+v", got)
-			}
+			require.Error(t, err)
 			for _, s := range c.errHas {
-				if !strings.Contains(err.Error(), s) {
-					t.Errorf("error %q missing %q", err, s)
-				}
+				assert.ErrorContains(t, err, s)
 			}
 		})
 	}
@@ -64,10 +58,7 @@ func TestLoad(t *testing.T) {
 
 func TestLoadMissingFileIsDefault(t *testing.T) {
 	got, err := Load(filepath.Join(t.TempDir(), "nope.toml"))
-	if err != nil || !reflect.DeepEqual(got, Default()) {
-		t.Errorf("got %+v %v", got, err)
-	}
-	if !reflect.DeepEqual(Default(), Config{Theme: "branch", Keymap: "default"}) {
-		t.Errorf("default %+v", Default())
-	}
+	require.NoError(t, err)
+	assert.Equal(t, Default(), got)
+	assert.Equal(t, Config{Theme: "branch", Keymap: "default"}, Default())
 }

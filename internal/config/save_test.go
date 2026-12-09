@@ -3,9 +3,11 @@ package config
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestSave(t *testing.T) {
@@ -54,19 +56,13 @@ func TestSave(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "config.toml")
-			if err := os.WriteFile(path, []byte(c.body), 0o600); err != nil {
-				t.Fatal(err)
-			}
-			if err := Save(path, c.cfg); err != nil {
-				t.Fatal(err)
-			}
+			require.NoError(t, os.WriteFile(path, []byte(c.body), 0o600))
+			require.NoError(t, Save(path, c.cfg))
 			got, _ := os.ReadFile(path)
-			if string(got) != c.want {
-				t.Errorf("got\n%q\nwant\n%q", got, c.want)
-			}
-			if loaded, err := Load(path); err != nil || !reflect.DeepEqual(loaded, c.cfg) {
-				t.Errorf("loaded %+v %v", loaded, err)
-			}
+			assert.Equal(t, c.want, string(got))
+			loaded, err := Load(path)
+			require.NoError(t, err)
+			assert.Equal(t, c.cfg, loaded)
 		})
 	}
 }
@@ -74,25 +70,16 @@ func TestSave(t *testing.T) {
 func TestSaveCreatesMissingFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "grove", "config.toml")
 	want := Config{Theme: "nord", Keymap: "vim", ShowGone: true, GroupByRepo: true}
-	if err := Save(path, want); err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, Save(path, want))
 	got, err := Load(path)
-	if err != nil || !reflect.DeepEqual(got, want) {
-		t.Errorf("got %+v %v", got, err)
-	}
+	require.NoError(t, err)
+	assert.Equal(t, want, got)
 	body, _ := os.ReadFile(path)
-	if !strings.HasPrefix(string(body), "# grove settings") {
-		t.Errorf("want template comments: %q", body)
-	}
+	assert.True(t, strings.HasPrefix(string(body), "# grove settings"), "want template comments")
 }
 
 func TestSaveRejectsBrokenFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.toml")
-	if err := os.WriteFile(path, []byte("theme = \n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := Save(path, Default()); err == nil {
-		t.Error("want error")
-	}
+	require.NoError(t, os.WriteFile(path, []byte("theme = \n"), 0o600))
+	assert.Error(t, Save(path, Default()))
 }

@@ -1,9 +1,11 @@
 package main
 
 import (
-	"reflect"
 	"runtime/debug"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestVersionFrom(t *testing.T) {
@@ -20,9 +22,7 @@ func TestVersionFrom(t *testing.T) {
 		{"dev", nil, "dev"},
 	}
 	for _, c := range cases {
-		if got := versionFrom(c.v, c.info); got != c.want {
-			t.Errorf("%v: got %q want %q", c, got, c.want)
-		}
+		assert.Equal(t, c.want, versionFrom(c.v, c.info), "%v", c)
 	}
 }
 
@@ -32,14 +32,10 @@ func TestDefaultAgents(t *testing.T) {
 	t.Setenv("GEMINI_CLI_HOME", "")
 	t.Setenv("CODEX_HOME", "")
 	got, err := defaultAgents()
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 	var names []string
 	for _, a := range got {
 		names = append(names, a.Name())
 	}
-	if want := []string{"claude", "codex", "grok", "copilot", "gemini"}; !reflect.DeepEqual(names, want) {
-		t.Errorf("got %v", names)
-	}
+	assert.Equal(t, []string{"claude", "codex", "grok", "copilot", "gemini"}, names)
 }

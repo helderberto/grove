@@ -3,23 +3,20 @@ package config
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestFavoritesRoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "grove", "favorites")
-	if err := WriteFavorites(path, []string{"b", "a"}); err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, WriteFavorites(path, []string{"b", "a"}))
 	body, _ := os.ReadFile(path)
-	if string(body) != "a\nb\n" {
-		t.Errorf("file %q", body)
-	}
+	assert.Equal(t, "a\nb\n", string(body))
 	got, err := ReadFavorites(path)
-	if err != nil || !reflect.DeepEqual(got, []string{"a", "b"}) {
-		t.Errorf("got %v %v", got, err)
-	}
+	require.NoError(t, err)
+	assert.Equal(t, []string{"a", "b"}, got)
 }
 
 func TestReadFavorites(t *testing.T) {
@@ -33,25 +30,19 @@ func TestReadFavorites(t *testing.T) {
 	}
 	for _, c := range cases {
 		path := filepath.Join(dir, c.name)
-		if err := os.WriteFile(path, []byte(c.body), 0o644); err != nil {
-			t.Fatal(err)
-		}
+		require.NoError(t, os.WriteFile(path, []byte(c.body), 0o644), c.name)
 		got, err := ReadFavorites(path)
-		if err != nil || !reflect.DeepEqual(got, c.want) {
-			t.Errorf("%s: got %v %v", c.name, got, err)
-		}
+		require.NoError(t, err, c.name)
+		assert.Equal(t, c.want, got, c.name)
 	}
 }
 
 func TestReadFavoritesMissingFile(t *testing.T) {
 	got, err := ReadFavorites(filepath.Join(t.TempDir(), "none"))
-	if err != nil || got != nil {
-		t.Errorf("got %v %v", got, err)
-	}
+	require.NoError(t, err)
+	assert.Nil(t, got)
 }
 
 func TestFavoritesPath(t *testing.T) {
-	if got := FavoritesPath("/c/grove/config.toml"); got != "/c/grove/favorites" {
-		t.Errorf("got %q", got)
-	}
+	assert.Equal(t, "/c/grove/favorites", FavoritesPath("/c/grove/config.toml"))
 }

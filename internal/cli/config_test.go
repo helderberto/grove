@@ -3,65 +3,51 @@ package cli
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/helderberto/grove/internal/config"
 	"github.com/helderberto/grove/internal/session"
 	"github.com/helderberto/grove/internal/ui"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func withConfig(t *testing.T, h *harness, body string) {
 	t.Helper()
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	path, err := config.Path()
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 	h.env.ConfigPath = path
 	if body == "" {
 		return
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+	require.NoError(t, os.WriteFile(path, []byte(body), 0o600))
 }
 
 func TestConfigPath(t *testing.T) {
 	h := newHarness()
 	withConfig(t, h, "")
-	if code := Run(t.Context(), []string{"config", "path"}, h.env); code != 0 || strings.TrimSpace(h.out.String()) != h.env.ConfigPath {
-		t.Errorf("code %d out %q want %q", code, h.out.String(), h.env.ConfigPath)
-	}
+	assert.Equal(t, 0, Run(t.Context(), []string{"config", "path"}, h.env))
+	assert.Equal(t, h.env.ConfigPath, strings.TrimSpace(h.out.String()))
 }
 
 func TestConfigInit(t *testing.T) {
 	h := newHarness()
 	withConfig(t, h, "")
-	if code := Run(t.Context(), []string{"config", "init"}, h.env); code != 0 {
-		t.Fatalf("code %d: %s", code, h.errOut.String())
-	}
-	if !strings.Contains(h.out.String(), h.env.ConfigPath) {
-		t.Errorf("out %q", h.out.String())
-	}
-	if _, err := os.Stat(h.env.ConfigPath); err != nil {
-		t.Fatal(err)
-	}
-	if code := Run(t.Context(), []string{"config", "init"}, h.env); code != 1 || !strings.Contains(h.errOut.String(), "exists") {
-		t.Errorf("second init: code %d err %q", code, h.errOut.String())
-	}
+	require.Equal(t, 0, Run(t.Context(), []string{"config", "init"}, h.env), h.errOut.String())
+	assert.Contains(t, h.out.String(), h.env.ConfigPath)
+	_, err := os.Stat(h.env.ConfigPath)
+	require.NoError(t, err)
+	assert.Equal(t, 1, Run(t.Context(), []string{"config", "init"}, h.env), "second init")
+	assert.Contains(t, h.errOut.String(), "exists")
 }
 
 func TestConfigUnknownSubcommand(t *testing.T) {
 	for _, args := range [][]string{{"config"}, {"config", "nope"}} {
 		h := newHarness()
-		if code := Run(t.Context(), args, h.env); code != 2 {
-			t.Errorf("%v: code %d", args, code)
-		}
+		assert.Equal(t, 2, Run(t.Context(), args, h.env), "%v", args)
 	}
 }
 
@@ -73,9 +59,8 @@ func TestInvalidConfigExits2(t *testing.T) {
 	for _, c := range cases {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 		withConfig(t, h, c.body)
-		if code := Run(t.Context(), []string{"ls"}, h.env); code != 2 || !strings.Contains(h.errOut.String(), c.want) {
-			t.Errorf("%q: code %d err %q", c.body, code, h.errOut.String())
-		}
+		assert.Equal(t, 2, Run(t.Context(), []string{"ls"}, h.env), "%q", c.body)
+		assert.Contains(t, h.errOut.String(), c.want, "%q", c.body)
 	}
 }
 
@@ -94,12 +79,8 @@ func TestShowGonePrecedence(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{gone, live}})
 			withConfig(t, h, c.body)
-			if code := Run(t.Context(), c.args, h.env); code != 0 {
-				t.Fatalf("code %d: %s", code, h.errOut.String())
-			}
-			if got := len(strings.Split(strings.TrimSpace(h.out.String()), "\n")); got != c.want {
-				t.Errorf("rows %d want %d", got, c.want)
-			}
+			require.Equal(t, 0, Run(t.Context(), c.args, h.env), h.errOut.String())
+			assert.Len(t, strings.Split(strings.TrimSpace(h.out.String()), "\n"), c.want)
 		})
 	}
 }
@@ -108,9 +89,7 @@ func TestPickerShowGoneFromConfig(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	withConfig(t, h, "show_gone = true\n")
 	Run(t.Context(), nil, h.env)
-	if !h.picked.opts.ShowGone {
-		t.Error("showGone should be true")
-	}
+	assert.True(t, h.picked.opts.ShowGone)
 }
 
 func TestPickerGroupByRepoFromConfig(t *testing.T) {
@@ -122,9 +101,7 @@ func TestPickerGroupByRepoFromConfig(t *testing.T) {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 		withConfig(t, h, c.body)
 		Run(t.Context(), nil, h.env)
-		if h.picked.opts.GroupByRepo != c.want {
-			t.Errorf("%q: got %v", c.body, h.picked.opts.GroupByRepo)
-		}
+		assert.Equal(t, c.want, h.picked.opts.GroupByRepo, "%q", c.body)
 	}
 }
 
@@ -137,20 +114,15 @@ func TestPickerKeymapFromConfig(t *testing.T) {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 		withConfig(t, h, c.body)
 		Run(t.Context(), nil, h.env)
-		if h.picked.opts.Keymap != c.want {
-			t.Errorf("%q: keymap %q", c.body, h.picked.opts.Keymap)
-		}
+		assert.Equal(t, c.want, h.picked.opts.Keymap, "%q", c.body)
 	}
 }
 
 func TestSaveSettingsWritesConfig(t *testing.T) {
 	h := newHarness()
 	withConfig(t, h, "# mine\nkeymap = \"default\"\n")
-	if err := SaveSettings(h.env.ConfigPath)(ui.Settings{Theme: "nord", Keymap: "vim", ShowGone: true, GroupByRepo: true}); err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, SaveSettings(h.env.ConfigPath)(ui.Settings{Theme: "nord", Keymap: "vim", ShowGone: true, GroupByRepo: true}))
 	got, err := config.Load(h.env.ConfigPath)
-	if err != nil || !reflect.DeepEqual(got, config.Config{Theme: "nord", Keymap: "vim", ShowGone: true, GroupByRepo: true}) {
-		t.Errorf("got %+v %v", got, err)
-	}
+	require.NoError(t, err)
+	assert.Equal(t, config.Config{Theme: "nord", Keymap: "vim", ShowGone: true, GroupByRepo: true}, got)
 }

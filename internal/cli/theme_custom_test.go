@@ -7,6 +7,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/helderberto/grove/internal/session"
 	"github.com/helderberto/grove/internal/ui"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestCustomThemePicked(t *testing.T) {
@@ -25,18 +27,16 @@ func TestCustomThemePicked(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 			withConfig(t, h, c.body)
-			if code := Run(t.Context(), c.args, h.env); code != 0 {
-				t.Fatalf("code %d: %s", code, h.errOut.String())
-			}
+			require.Equal(t, 0, Run(t.Context(), c.args, h.env), h.errOut.String())
 			got := h.picked.opts.Theme
-			if got.Name != c.wantName || got.Accent != c.wantAccent || got.Bg != c.wBg {
-				t.Errorf("theme %+v", got)
+			assert.Equal(t, c.wantName, got.Name)
+			assert.Equal(t, c.wantAccent, got.Accent)
+			assert.Equal(t, c.wBg, got.Bg)
+			if c.warnHas != "" {
+				assert.Contains(t, h.errOut.String(), c.warnHas)
 			}
-			if c.warnHas != "" && !strings.Contains(h.errOut.String(), c.warnHas) {
-				t.Errorf("stderr %q missing %q", h.errOut.String(), c.warnHas)
-			}
-			if c.warnNot != "" && strings.Contains(h.errOut.String(), c.warnNot) {
-				t.Errorf("unexpected warning %q", h.errOut.String())
+			if c.warnNot != "" {
+				assert.NotContains(t, h.errOut.String(), c.warnNot)
 			}
 		})
 	}
@@ -56,16 +56,10 @@ func TestInvalidCustomThemeExits2(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 			withConfig(t, h, c.body)
-			if code := Run(t.Context(), c.args, h.env); code != 2 {
-				t.Errorf("code %d", code)
-			}
-			if h.picked.ran {
-				t.Error("picker should not run")
-			}
+			assert.Equal(t, 2, Run(t.Context(), c.args, h.env))
+			assert.False(t, h.picked.ran, "picker should not run")
 			for _, want := range []string{c.errHas, h.env.ConfigPath} {
-				if !strings.Contains(h.errOut.String(), want) {
-					t.Errorf("stderr %q missing %q", h.errOut.String(), want)
-				}
+				assert.Contains(t, h.errOut.String(), want)
 			}
 		})
 	}
@@ -74,20 +68,12 @@ func TestInvalidCustomThemeExits2(t *testing.T) {
 func TestThemesListsCustomThemes(t *testing.T) {
 	h := newHarness()
 	withConfig(t, h, "[themes.zed]\naccent = \"#FF0000\"\n[themes.mine]\nbase = \"nord\"\n[themes.nord]\naccent = \"#FF0000\"\n")
-	if code := Run(t.Context(), []string{"themes"}, h.env); code != 0 {
-		t.Fatalf("code %d: %s", code, h.errOut.String())
-	}
+	require.Equal(t, 0, Run(t.Context(), []string{"themes"}, h.env), h.errOut.String())
 	lines := strings.Split(strings.TrimSuffix(h.out.String(), "\n"), "\n")
 	want := append(ui.ThemeNames(), "mine", "zed")
-	if len(lines) != len(want) {
-		t.Fatalf("got %d lines want %d:\n%s", len(lines), len(want), h.out.String())
-	}
+	require.Len(t, lines, len(want), h.out.String())
 	for i, name := range want {
-		if fields := strings.Fields(lines[i]); fields[0] != name {
-			t.Errorf("line %d: %q", i, lines[i])
-		}
+		assert.Equal(t, name, strings.Fields(lines[i])[0], "line %d: %q", i, lines[i])
 	}
-	if !strings.Contains(h.errOut.String(), "\"nord\" overrides") {
-		t.Errorf("stderr %q", h.errOut.String())
-	}
+	assert.Contains(t, h.errOut.String(), "\"nord\" overrides")
 }

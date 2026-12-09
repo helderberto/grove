@@ -1,10 +1,10 @@
 package ui
 
 import (
-	"strings"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestVimHelp(t *testing.T) {
@@ -28,18 +28,10 @@ func TestVimHelp(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			m, cmd := press(vimModel(), c.msgs...)
-			if m.helpOpen != c.wantOpen {
-				t.Errorf("open %v", m.helpOpen)
-			}
-			if m.cursor != c.cursor {
-				t.Errorf("cursor %d", m.cursor)
-			}
-			if q := m.input.Value(); q != c.query {
-				t.Errorf("query %q", q)
-			}
-			if isQuit(cmd) != c.quit {
-				t.Errorf("quit %v", isQuit(cmd))
-			}
+			assert.Equal(t, c.wantOpen, m.helpOpen)
+			assert.Equal(t, c.cursor, m.cursor)
+			assert.Equal(t, c.query, m.input.Value())
+			assert.Equal(t, c.quit, isQuit(cmd))
 		})
 	}
 }
@@ -48,20 +40,15 @@ func TestVimHelpListsVimKeys(t *testing.T) {
 	m, _ := press(vimModel(), questionMark)
 	out := m.View()
 	for _, want := range []string{"gg", "top", "G", "bottom", "/", "filter", "j", "k", "q", "?"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("missing %q\n%s", want, out)
-		}
+		assert.Contains(t, out, want)
 	}
 }
 
 func TestVimFooterHelp(t *testing.T) {
 	m := vimModel()
 	for _, want := range []string{"? help", ", settings"} {
-		if out := m.footer(300); !strings.Contains(out, want) {
-			t.Errorf("normal footer %q", out)
-		}
-		if out, _ := press(m, typed("i")); strings.Contains(out.footer(300), want) {
-			t.Errorf("filter footer %q", out.footer(300))
-		}
+		assert.Contains(t, m.footer(300), want, "normal footer")
+		filtering, _ := press(m, typed("i"))
+		assert.NotContains(t, filtering.footer(300), want, "filter footer")
 	}
 }

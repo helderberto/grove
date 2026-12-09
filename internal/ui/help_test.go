@@ -1,11 +1,11 @@
 package ui
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/charmbracelet/bubbles/key"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/stretchr/testify/assert"
 )
 
 var questionMark = typed("?")
@@ -29,24 +29,18 @@ func TestHelpToggle(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			m, cmd := press(newModel(Options{}), c.msgs...)
-			if m.helpOpen != c.wantOpen {
-				t.Errorf("open %v", m.helpOpen)
-			}
-			if q := m.input.Value(); q != c.wantQ {
-				t.Errorf("query %q", q)
-			}
-			if isQuit(cmd) != c.wantQuit {
-				t.Errorf("quit %v", isQuit(cmd))
-			}
+			assert.Equal(t, c.wantOpen, m.helpOpen)
+			assert.Equal(t, c.wantQ, m.input.Value())
+			assert.Equal(t, c.wantQuit, isQuit(cmd))
 		})
 	}
 }
 
 func TestHelpSwallowsKeys(t *testing.T) {
 	m, _ := press(newModel(Options{}), questionMark, tea.KeyMsg{Type: tea.KeyDown}, tea.KeyMsg{Type: tea.KeyCtrlA})
-	if m.cursor != 0 || m.showGone || m.Chosen() != nil {
-		t.Errorf("cursor %d showGone %v", m.cursor, m.showGone)
-	}
+	assert.Equal(t, 0, m.cursor)
+	assert.False(t, m.showGone)
+	assert.Nil(t, m.Chosen())
 }
 
 func TestHelpViewListsEveryBinding(t *testing.T) {
@@ -56,14 +50,10 @@ func TestHelpViewListsEveryBinding(t *testing.T) {
 	for _, b := range []key.Binding{k.Resume, k.Up, k.Down, k.ToggleGone, k.ScrollDown, k.ScrollUp, k.Quit, k.Help, k.Settings} {
 		h := b.Help()
 		for _, want := range []string{h.Key, h.Desc} {
-			if !strings.Contains(out, want) {
-				t.Errorf("missing %q\n%s", want, out)
-			}
+			assert.Contains(t, out, want)
 		}
 	}
 	for _, want := range []string{"Navigation", "Actions", "View", "╭"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("missing %q\n%s", want, out)
-		}
+		assert.Contains(t, out, want)
 	}
 }

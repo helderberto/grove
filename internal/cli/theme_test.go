@@ -6,6 +6,8 @@ import (
 
 	"github.com/helderberto/grove/internal/session"
 	"github.com/helderberto/grove/internal/ui"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestThemePrecedence(t *testing.T) {
@@ -24,12 +26,8 @@ func TestThemePrecedence(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 			withConfig(t, h, c.body)
-			if code := Run(t.Context(), c.args, h.env); code != 0 {
-				t.Fatalf("code %d: %s", code, h.errOut.String())
-			}
-			if got := h.picked.opts.Theme.Name; got != c.want {
-				t.Errorf("theme %q want %q", got, c.want)
-			}
+			require.Equal(t, 0, Run(t.Context(), c.args, h.env), h.errOut.String())
+			assert.Equal(t, c.want, h.picked.opts.Theme.Name)
 		})
 	}
 }
@@ -46,16 +44,10 @@ func TestUnknownThemeExits2(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 			withConfig(t, h, c.body)
-			if code := Run(t.Context(), c.args, h.env); code != 2 {
-				t.Errorf("code %d", code)
-			}
-			if h.picked.ran {
-				t.Error("picker should not run")
-			}
+			assert.Equal(t, 2, Run(t.Context(), c.args, h.env))
+			assert.False(t, h.picked.ran, "picker should not run")
 			for _, want := range []string{"neon", "branch", "catppuccin-latte", "one-dark"} {
-				if !strings.Contains(h.errOut.String(), want) {
-					t.Errorf("stderr missing %q: %q", want, h.errOut.String())
-				}
+				assert.Contains(t, h.errOut.String(), want)
 			}
 		})
 	}
@@ -63,17 +55,13 @@ func TestUnknownThemeExits2(t *testing.T) {
 
 func TestThemesListsEveryTheme(t *testing.T) {
 	h := newHarness()
-	if code := Run(t.Context(), []string{"themes"}, h.env); code != 0 {
-		t.Fatalf("code %d: %s", code, h.errOut.String())
-	}
+	require.Equal(t, 0, Run(t.Context(), []string{"themes"}, h.env), h.errOut.String())
 	lines := strings.Split(strings.TrimSuffix(h.out.String(), "\n"), "\n")
 	names := ui.ThemeNames()
-	if len(lines) != len(names) {
-		t.Fatalf("got %d lines want %d:\n%s", len(lines), len(names), h.out.String())
-	}
+	require.Len(t, lines, len(names), h.out.String())
 	for i, name := range names {
-		if fields := strings.Fields(lines[i]); fields[0] != name || len(fields) < 2 {
-			t.Errorf("line %d: %q", i, lines[i])
-		}
+		fields := strings.Fields(lines[i])
+		assert.Equal(t, name, fields[0], "line %d: %q", i, lines[i])
+		assert.GreaterOrEqual(t, len(fields), 2, "line %d: %q", i, lines[i])
 	}
 }

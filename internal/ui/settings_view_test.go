@@ -2,11 +2,11 @@ package ui
 
 import (
 	"errors"
-	"strings"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestOverlay(t *testing.T) {
@@ -20,9 +20,7 @@ func TestOverlay(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			if got := overlay(c.bg, c.fg); got != c.want {
-				t.Errorf("got %q want %q", got, c.want)
-			}
+			assert.Equal(t, c.want, overlay(c.bg, c.fg))
 		})
 	}
 }
@@ -31,13 +29,9 @@ func TestSettingsView(t *testing.T) {
 	m, _ := press(newModel(Options{}), comma, down)
 	out := m.View()
 	for _, want := range []string{"Settings", "Theme", "Keymap", "default", "Show gone", "off", Themes()[1].Name, "⏎ apply", "esc cancel", "╭"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("missing %q\n%s", want, out)
-		}
+		assert.Contains(t, out, want)
 	}
-	if w := lipgloss.Width(out); w > 100 {
-		t.Errorf("width %d", w)
-	}
+	assert.LessOrEqual(t, lipgloss.Width(out), 100)
 }
 
 func TestSettingsViewScrollsThemes(t *testing.T) {
@@ -45,19 +39,15 @@ func TestSettingsViewScrollsThemes(t *testing.T) {
 	m, _ = press(m, tea.WindowSizeMsg{Width: 80, Height: 20}, comma, typed("G"))
 	out := m.settingsOverlay()
 	last := Themes()[len(Themes())-1].Name
-	if !strings.Contains(out, last) || strings.Contains(out, " branch") {
-		t.Errorf("want window at bottom\n%s", out)
-	}
+	assert.Contains(t, out, last, "want window at bottom")
+	assert.NotContains(t, out, " branch", "want window at bottom")
 }
 
 func TestSettingsSaveErrorShowsInFooter(t *testing.T) {
 	save := func(Settings) error { return errors.New("disk full") }
 	m, cmd := press(newModel(Options{Save: save}), comma, enter)
 	m, _ = press(m, cmd())
-	if out := m.footer(200); !strings.Contains(out, "disk full") {
-		t.Errorf("footer %q", out)
-	}
-	if m, _ = press(m, down); strings.Contains(m.footer(200), "disk full") {
-		t.Error("notice should clear on the next key")
-	}
+	assert.Contains(t, m.footer(200), "disk full")
+	m, _ = press(m, down)
+	assert.NotContains(t, m.footer(200), "disk full", "notice should clear on the next key")
 }

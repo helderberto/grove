@@ -5,22 +5,20 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestPanelRender(t *testing.T) {
 	out := panel{Title: "1 Trees", Body: []string{"a", "b", "c", "d"}, Width: 20, Height: 5}.render()
 	lines := strings.Split(out, "\n")
-	if len(lines) != 5 {
-		t.Fatalf("height %d\n%s", len(lines), out)
-	}
+	require.Len(t, lines, 5, out)
 	for _, l := range lines {
-		if w := lipgloss.Width(l); w != 20 {
-			t.Errorf("width %d: %q", w, l)
-		}
+		assert.Equal(t, 20, lipgloss.Width(l), "line %q", l)
 	}
-	if !strings.HasPrefix(lines[0], "╭─1 Trees") || !strings.Contains(out, "c") || strings.Contains(out, "d") {
-		t.Errorf("render:\n%s", out)
-	}
+	assert.True(t, strings.HasPrefix(lines[0], "╭─1 Trees"), out)
+	assert.Contains(t, out, "c")
+	assert.NotContains(t, out, "d")
 }
 
 func TestDashRowFitsWidth(t *testing.T) {
@@ -34,12 +32,10 @@ func TestDashRowFitsWidth(t *testing.T) {
 	for _, c := range cases {
 		for _, sel := range []bool{false, true} {
 			out := c.row.render(rowStyle{Width: 20, Selected: sel})
-			if w := lipgloss.Width(out); w != 20 || !strings.Contains(out, c.want) || !strings.Contains(out, c.row.Right) {
-				t.Errorf("width %d: %q", w, out)
-			}
-			if sel != strings.Contains(out, "▌") {
-				t.Errorf("selected %v: %q", sel, out)
-			}
+			assert.Equal(t, 20, lipgloss.Width(out), "%q", out)
+			assert.Contains(t, out, c.want)
+			assert.Contains(t, out, c.row.Right)
+			assert.Equal(t, sel, strings.Contains(out, "▌"), "selected %v: %q", sel, out)
 		}
 	}
 }
@@ -49,8 +45,6 @@ func TestListWindow(t *testing.T) {
 		{0, 5, 0}, {4, 5, 0}, {5, 5, 1}, {9, 5, 5},
 	}
 	for _, c := range cases {
-		if got := listWindow(c.cursor, c.height); got != c.want {
-			t.Errorf("%+v: got %d", c, got)
-		}
+		assert.Equal(t, c.want, listWindow(c.cursor, c.height), "%+v", c)
 	}
 }

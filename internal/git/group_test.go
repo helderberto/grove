@@ -1,10 +1,10 @@
 package git
 
 import (
-	"reflect"
 	"testing"
 
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestGroupByWorktree(t *testing.T) {
@@ -29,9 +29,7 @@ func TestGroupByWorktree(t *testing.T) {
 			s := session.Session{ID: tt.name, Cwd: tt.cwd}
 			got := GroupByWorktree(worktrees, []session.Session{s})
 			want := map[string][]session.Session{tt.want: {s}}
-			if !reflect.DeepEqual(got, want) {
-				t.Errorf("got %+v, want %+v", got, want)
-			}
+			assert.Equal(t, want, got)
 		})
 	}
 }
@@ -40,7 +38,5 @@ func TestGroupByWorktreeKeepsOrder(t *testing.T) {
 	a := session.Session{ID: "a", Cwd: "/synthetic/repo"}
 	b := session.Session{ID: "b", Cwd: "/synthetic/repo/x"}
 	got := GroupByWorktree([]Worktree{{Path: "/synthetic/repo"}}, []session.Session{a, b})
-	if want := []session.Session{a, b}; !reflect.DeepEqual(got["/synthetic/repo"], want) {
-		t.Errorf("got %+v", got)
-	}
+	assert.Equal(t, []session.Session{a, b}, got["/synthetic/repo"])
 }

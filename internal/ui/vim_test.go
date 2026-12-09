@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func vimModel() Model {
@@ -53,18 +55,10 @@ func TestVimModes(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			m, cmd := press(vimModel(), c.keys...)
-			if m.cursor != c.cursor {
-				t.Errorf("cursor %d want %d", m.cursor, c.cursor)
-			}
-			if m.filtering != c.filtering {
-				t.Errorf("filtering %v", m.filtering)
-			}
-			if m.input.Value() != c.query {
-				t.Errorf("query %q want %q", m.input.Value(), c.query)
-			}
-			if isQuit(cmd) != c.quit {
-				t.Errorf("quit %v", isQuit(cmd))
-			}
+			assert.Equal(t, c.cursor, m.cursor)
+			assert.Equal(t, c.filtering, m.filtering)
+			assert.Equal(t, c.query, m.input.Value())
+			assert.Equal(t, c.quit, isQuit(cmd))
 		})
 	}
 }
@@ -81,22 +75,19 @@ func TestVimEnterResumes(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			m, cmd := press(vimModel(), c.keys...)
-			if ch := m.Chosen(); ch == nil || ch.ID != c.want || !isQuit(cmd) {
-				t.Errorf("chosen %+v quit %v", ch, isQuit(cmd))
-			}
+			ch := m.Chosen()
+			require.NotNil(t, ch)
+			assert.Equal(t, c.want, ch.ID)
+			assert.True(t, isQuit(cmd))
 		})
 	}
 }
 
 func TestVimHalfPage(t *testing.T) {
 	m, _ := press(vimModel(), tea.KeyMsg{Type: tea.KeyCtrlD})
-	if m.preview.YOffset == 0 {
-		t.Error("ctrl-d should scroll down")
-	}
+	assert.NotZero(t, m.preview.YOffset, "ctrl-d should scroll down")
 	m, _ = press(m, tea.KeyMsg{Type: tea.KeyCtrlU})
-	if m.preview.YOffset != 0 {
-		t.Errorf("ctrl-u offset %d", m.preview.YOffset)
-	}
+	assert.Zero(t, m.preview.YOffset, "ctrl-u")
 }
 
 func TestVimModeInPromptLine(t *testing.T) {
@@ -114,18 +105,16 @@ func TestVimModeInPromptLine(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			m, _ := press(vimModel(), c.keys...)
 			line := m.promptLine(80)
-			if !strings.Contains(line, c.want) || strings.Contains(line, c.notWant) {
-				t.Errorf("prompt %q", line)
-			}
+			assert.Contains(t, line, c.want)
+			assert.NotContains(t, line, c.notWant)
 		})
 	}
 }
 
 func TestDefaultPromptHasNoMode(t *testing.T) {
 	line := newModel(Options{}).promptLine(80)
-	if strings.Contains(line, "NORMAL") || strings.Contains(line, "FILTER") {
-		t.Errorf("prompt %q", line)
-	}
+	assert.NotContains(t, line, "NORMAL")
+	assert.NotContains(t, line, "FILTER")
 }
 
 func TestVimFooter(t *testing.T) {
@@ -143,14 +132,10 @@ func TestVimFooter(t *testing.T) {
 			m, _ := press(vimModel(), c.keys...)
 			out := m.footer(300)
 			for _, w := range c.want {
-				if !strings.Contains(out, w) {
-					t.Errorf("missing %q in %q", w, out)
-				}
+				assert.Contains(t, out, w)
 			}
 			for _, w := range c.notWant {
-				if strings.Contains(out, w) {
-					t.Errorf("unexpected %q in %q", w, out)
-				}
+				assert.NotContains(t, out, w)
 			}
 		})
 	}

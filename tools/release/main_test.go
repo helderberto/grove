@@ -7,6 +7,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 const changelogFixture = `# Changelog
@@ -30,35 +33,23 @@ const changelogFixture = `# Changelog
 func setup(t *testing.T) (env, *bytes.Buffer) {
 	t.Helper()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "CHANGELOG.md"), []byte(changelogFixture), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "CHANGELOG.md"), []byte(changelogFixture), 0o644))
 	var out bytes.Buffer
 	return env{Dir: dir, Now: func() time.Time { return time.Date(2026, 12, 10, 0, 0, 0, 0, time.UTC) }, Stdout: &out}, &out
 }
 
 func TestRunCut(t *testing.T) {
 	e, out := setup(t)
-	if err := run([]string{"cut"}, e); err != nil {
-		t.Fatal(err)
-	}
-	if out.String() != "0.2.1\n" {
-		t.Errorf("printed %q", out.String())
-	}
+	require.NoError(t, run([]string{"cut"}, e))
+	assert.Equal(t, "0.2.1\n", out.String())
 	body, _ := os.ReadFile(filepath.Join(e.Dir, "CHANGELOG.md"))
-	if !strings.Contains(string(body), "## [0.2.1] - 2026-12-10\n\n### Fixed") {
-		t.Errorf("changelog not cut:\n%s", body)
-	}
+	assert.Contains(t, string(body), "## [0.2.1] - 2026-12-10\n\n### Fixed")
 }
 
 func TestRunNotes(t *testing.T) {
 	e, out := setup(t)
-	if err := run([]string{"notes", "v0.2.0"}, e); err != nil {
-		t.Fatal(err)
-	}
-	if out.String() != "### Added\n\n- Thing.\n" {
-		t.Errorf("printed %q", out.String())
-	}
+	require.NoError(t, run([]string{"notes", "v0.2.0"}, e))
+	assert.Equal(t, "### Added\n\n- Thing.\n", out.String())
 }
 
 func TestRunErrors(t *testing.T) {
@@ -70,27 +61,19 @@ func TestRunErrors(t *testing.T) {
 	}
 	for name, args := range cases {
 		e, _ := setup(t)
-		if err := run(args, e); err == nil {
-			t.Errorf("%s: want error", name)
-		}
+		assert.Error(t, run(args, e), name)
 	}
 }
 
 func TestRunMissingChangelog(t *testing.T) {
 	e, _ := setup(t)
 	e.Dir = t.TempDir()
-	if err := run([]string{"cut"}, e); err == nil {
-		t.Error("want error")
-	}
+	assert.Error(t, run([]string{"cut"}, e))
 }
 
 func TestRunCutNothingToRelease(t *testing.T) {
 	e, _ := setup(t)
 	empty := strings.Replace(changelogFixture, "### Fixed\n\n- Bug.\n\n", "", 1)
-	if err := os.WriteFile(filepath.Join(e.Dir, "CHANGELOG.md"), []byte(empty), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := run([]string{"cut"}, e); err == nil {
-		t.Error("want error")
-	}
+	require.NoError(t, os.WriteFile(filepath.Join(e.Dir, "CHANGELOG.md"), []byte(empty), 0o644))
+	assert.Error(t, run([]string{"cut"}, e))
 }

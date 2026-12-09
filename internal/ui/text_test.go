@@ -3,6 +3,8 @@ package ui
 import (
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestRelativeTime(t *testing.T) {
@@ -17,30 +19,17 @@ func TestRelativeTime(t *testing.T) {
 		800 * 24 * time.Hour: "2y",
 	}
 	for d, want := range cases {
-		if got := relativeTime(now, now.Add(-d)); got != want {
-			t.Errorf("%v: got %q want %q", d, got, want)
-		}
+		assert.Equal(t, want, relativeTime(now, now.Add(-d)), "duration %v", d)
 	}
-	if got := relativeTime(now, time.Time{}); got != "-" {
-		t.Errorf("zero: %q", got)
-	}
+	assert.Equal(t, "-", relativeTime(now, time.Time{}), "zero")
 }
 
 func TestTruncate(t *testing.T) {
-	if got := truncate("abcdef", 4); got != "abc…" {
-		t.Errorf("got %q", got)
-	}
-	if got := truncate("abc", 4); got != "abc" {
-		t.Errorf("got %q", got)
-	}
-	if got := truncate("abc", 0); got != "" {
-		t.Errorf("got %q", got)
-	}
+	assert.Equal(t, "abc…", truncate("abcdef", 4))
+	assert.Equal(t, "abc", truncate("abc", 4))
+	assert.Empty(t, truncate("abc", 0))
 }
 
 func TestHighlightKeepsText(t *testing.T) {
-	got := Branch.highlight("hello", []int{0, 4}, nil)
-	if got != "hello" {
-		t.Errorf("got %q", got)
-	}
+	assert.Equal(t, "hello", Branch.highlight("hello", []int{0, 4}, nil))
 }

@@ -7,6 +7,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/helderberto/grove/internal/git"
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func sampleTrees() []git.Tree {
@@ -60,9 +62,7 @@ func TestDashFocus(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			d, _ := pressDash(newDash(), c.keys...)
-			if d.focus != c.want {
-				t.Errorf("focus %v want %v", d.focus, c.want)
-			}
+			assert.Equal(t, c.want, d.focus)
 		})
 	}
 }
@@ -88,23 +88,15 @@ func TestDashTreeSelectionFiltersSessions(t *testing.T) {
 			for _, s := range d.sessions() {
 				got = append(got, s.ID)
 			}
-			if len(got) != len(c.want) {
-				t.Fatalf("got %v want %v", got, c.want)
-			}
-			for i := range got {
-				if got[i] != c.want[i] {
-					t.Errorf("got %v want %v", got, c.want)
-				}
-			}
+			assert.Equal(t, c.want, got)
 		})
 	}
 }
 
 func TestDashTreeChangeResetsSessionCursor(t *testing.T) {
 	d, _ := pressDash(newDash(), typed("2"), typed("j"), typed("1"), typed("j"), typed("k"))
-	if d.sess != 0 || d.tree != 0 {
-		t.Errorf("tree %d sess %d", d.tree, d.sess)
-	}
+	assert.Equal(t, 0, d.sess)
+	assert.Equal(t, 0, d.tree)
 }
 
 func TestDashEnterResumesSession(t *testing.T) {
@@ -120,43 +112,39 @@ func TestDashEnterResumesSession(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			d, cmd := pressDash(newDash(), c.keys...)
-			if d.Chosen() == nil || d.Chosen().ID != c.want {
-				t.Fatalf("chosen %+v", d.Chosen())
-			}
-			if !isQuit(cmd) {
-				t.Error("want quit")
-			}
+			require.NotNil(t, d.Chosen())
+			assert.Equal(t, c.want, d.Chosen().ID)
+			assert.True(t, isQuit(cmd), "want quit")
 		})
 	}
 }
 
 func TestDashEnterOnEmptyTreeDoesNothing(t *testing.T) {
 	d, cmd := pressDash(newDash(), typed("j"), typed("j"), typed("2"), keyEnter)
-	if d.Chosen() != nil || cmd != nil {
-		t.Errorf("chosen %+v", d.Chosen())
-	}
+	assert.Nil(t, d.Chosen())
+	assert.Nil(t, cmd)
 }
 
 func TestDashSlashOpensSearch(t *testing.T) {
 	d, cmd := pressDash(newDash(), typed("/"))
-	if !d.Search() || d.Chosen() != nil || !isQuit(cmd) {
-		t.Errorf("search %v chosen %+v", d.Search(), d.Chosen())
-	}
+	assert.True(t, d.Search())
+	assert.Nil(t, d.Chosen())
+	assert.True(t, isQuit(cmd))
 }
 
 func TestDashQuit(t *testing.T) {
 	for _, k := range []tea.Msg{typed("q"), tea.KeyMsg{Type: tea.KeyEsc}, tea.KeyMsg{Type: tea.KeyCtrlC}} {
 		d, cmd := pressDash(newDash(), k)
-		if d.Chosen() != nil || d.Search() || !isQuit(cmd) {
-			t.Errorf("%v: not a plain quit", k)
-		}
+		assert.Nil(t, d.Chosen(), "%v", k)
+		assert.False(t, d.Search(), "%v", k)
+		assert.True(t, isQuit(cmd), "%v", k)
 	}
 }
 
 func TestDashNoTrees(t *testing.T) {
 	d := NewDash(nil, DashOptions{})
 	d, cmd := pressDash(d, tea.WindowSizeMsg{Width: 120, Height: 40}, typed("j"), typed("2"), typed("j"), keyEnter)
-	if d.Chosen() != nil || cmd != nil || d.sessions() != nil {
-		t.Errorf("chosen %+v", d.Chosen())
-	}
+	assert.Nil(t, d.Chosen())
+	assert.Nil(t, cmd)
+	assert.Nil(t, d.sessions())
 }

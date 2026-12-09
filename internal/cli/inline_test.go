@@ -1,11 +1,12 @@
 package cli
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/helderberto/grove/internal/session"
 	"github.com/helderberto/grove/internal/ui"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestInlineFlags(t *testing.T) {
@@ -21,13 +22,9 @@ func TestInlineFlags(t *testing.T) {
 	}
 	for _, c := range cases {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
-		if code := Run(t.Context(), c.args, h.env); code != 0 {
-			t.Fatalf("%v: code %d: %s", c.args, code, h.errOut.String())
-		}
+		require.Equal(t, 0, Run(t.Context(), c.args, h.env), "%v: %s", c.args, h.errOut.String())
 		c.want.Theme = ui.Branch
-		if h.picked.opts != c.want {
-			t.Errorf("%v: got %+v want %+v", c.args, h.picked.opts, c.want)
-		}
+		assert.Equal(t, c.want, h.picked.opts, "%v", c.args)
 	}
 }
 
@@ -39,14 +36,8 @@ func TestInvalidHeight(t *testing.T) {
 		{"--inline", "--height", "abc"},
 	} {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
-		if code := Run(t.Context(), args, h.env); code != 2 {
-			t.Errorf("%v: code %d", args, code)
-		}
-		if h.picked.ran {
-			t.Errorf("%v: picker should not run", args)
-		}
-		if !strings.Contains(h.errOut.String(), "height") {
-			t.Errorf("%v: stderr %q", args, h.errOut.String())
-		}
+		assert.Equal(t, 2, Run(t.Context(), args, h.env), "%v", args)
+		assert.False(t, h.picked.ran, "%v: picker should not run", args)
+		assert.Contains(t, h.errOut.String(), "height", "%v", args)
 	}
 }
