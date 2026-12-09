@@ -38,7 +38,7 @@ func (m Model) settingsOverlay() string {
 }
 
 func (m Model) fieldLabel(f settingsField, name string) string {
-	style := lipgloss.NewStyle().Foreground(m.theme.Muted).Width(15)
+	style := lipgloss.NewStyle().Foreground(m.theme.Muted).Width(17)
 	if m.settings.field == f {
 		return style.Foreground(m.theme.Accent).Bold(true).Render("› " + name)
 	}

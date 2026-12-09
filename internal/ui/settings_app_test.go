@@ -78,3 +78,10 @@ func TestSettingsAppStartsFromCurrent(t *testing.T) {
 	require.True(t, saved)
 	assert.Equal(t, cur, got)
 }
+
+func TestSettingsLabelsKeepAGapBeforeTheirValue(t *testing.T) {
+	t.Parallel()
+	out := newSettingsApp(Settings{Theme: "branch", Keymap: "default"}).View()
+	assert.Regexp(t, `Group by repo\s+off`, out)
+	assert.Regexp(t, `Show gone\s+off`, out)
+}
