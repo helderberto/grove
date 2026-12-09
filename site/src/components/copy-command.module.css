@@ -6,7 +6,7 @@
   background: var(--panel);
   border: var(--hairline);
   border-radius: 0.625rem;
-  padding: 0.375rem 0.375rem 0.375rem 1.125rem;
+  padding: 0.25rem 0.25rem 0.25rem 1.125rem;
 }
 .copy code {
   font-size: 1rem;
@@ -16,26 +16,105 @@
 .prompt {
   color: var(--muted);
 }
-.copy button {
-  min-height: 2.75rem;
-  padding: 0 1.125rem;
+.button {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 0;
-  border-radius: 0.4375rem;
-  background: var(--accent);
-  color: var(--bg);
-  font: 600 0.9375rem var(--font-sans);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
-}
-.copy button:hover {
-  background: color-mix(in srgb, var(--accent) 85%, var(--text));
-}
-.copy button {
   transition:
-    background 120ms ease-out,
-    transform 80ms ease-out;
+    color 160ms var(--ease),
+    background 160ms var(--ease),
+    transform 120ms var(--ease);
 }
-.copy button:active {
-  transform: translateY(0.0625rem) scale(0.98);
+.button:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.button:active {
+  transform: scale(0.9);
+}
+.button[data-state='copied'] {
+  color: var(--accent);
+}
+.icons {
+  display: grid;
+}
+.icons > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 180ms var(--ease),
+    transform 280ms var(--ease);
+}
+.icons > svg:last-child {
+  opacity: 0;
+  transform: scale(0.4) rotate(-30deg);
+}
+.icons > svg:last-child path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 320ms 80ms var(--ease);
+}
+.button[data-state='copied'] .icons > svg:first-child {
+  opacity: 0;
+  transform: scale(0.4) rotate(30deg);
+}
+.button[data-state='copied'] .icons > svg:last-child {
+  opacity: 1;
+  transform: none;
+}
+.button[data-state='copied'] .icons > svg:last-child path {
+  stroke-dashoffset: 0;
+}
+.tip {
+  position: absolute;
+  bottom: calc(100% + 0.25rem);
+  left: 50%;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--text);
+  color: var(--bg);
+  font: 500 0.8125rem/1 var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 0.25rem);
+  transition:
+    opacity 160ms var(--ease),
+    transform 200ms var(--ease);
+}
+.tip:empty {
+  display: none;
+}
+.button:not([data-state='idle']) .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  animation: tip-in 220ms var(--ease);
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.25rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .icons > svg,
+  .icons > svg:last-child path,
+  .tip {
+    transition: opacity 120ms linear;
+    animation: none;
+  }
+  .icons > svg,
+  .button:active {
+    transform: none;
+  }
 }
 .hidden {
   position: absolute;
@@ -47,10 +126,14 @@
 }
 
 .text {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  padding: var(--space-3);
+  position: relative;
+  display: block;
+  padding: var(--space-3) 3.25rem var(--space-3) var(--space-3);
+}
+.text .button {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
 }
 .text code {
   font: 0.9375rem/1.55 var(--font-sans);

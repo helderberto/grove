@@ -1,6 +1,7 @@
 import {
   CheckIcon,
   CloseIcon,
+  CopyIcon,
   GitHubIcon,
   MenuIcon,
   MonitorIcon,
@@ -19,6 +20,7 @@ describe('icons', () => {
     ['menu', MenuIcon],
     ['close', CloseIcon],
     ['check', CheckIcon],
+    ['copy', CopyIcon],
     ['github', GitHubIcon],
   ])('%s is decorative and sized', (_, Icon) => {
     const { baseElement } = render(<Icon size={18} />);

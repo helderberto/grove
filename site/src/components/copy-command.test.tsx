@@ -5,6 +5,18 @@ const command = 'brew install helderberto/tap/grove';
 
 describe('CopyCommand', () => {
   describe('rendering', () => {
+    it('is an icon button with no visible text until copied', () => {
+      render(<CopyCommand command={command} />);
+      const button = screen.getByRole('button', { name: 'Copy' });
+      expect(button).toHaveTextContent('');
+      expect(button).toHaveAttribute('data-state', 'idle');
+    });
+
+    it('names the button after what it copies', () => {
+      render(<CopyCommand command={command} name="the install command" />);
+      expect(screen.getByRole('button', { name: 'Copy the install command' })).toBeInTheDocument();
+    });
+
     it('announces its label changes', () => {
       render(<CopyCommand command={command} />);
       expect(screen.getByRole('status')).toBeInTheDocument();
@@ -16,7 +28,9 @@ describe('CopyCommand', () => {
       const { user } = render(<CopyCommand command={command} />);
       await user.click(screen.getByRole('button', { name: 'Copy' }));
       await expect(navigator.clipboard.readText()).resolves.toBe(command);
-      expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+      const button = screen.getByRole('button', { name: 'Copied' });
+      expect(button).toHaveAttribute('data-state', 'copied');
+      expect(button).toHaveTextContent('Copied');
     });
 
     it('goes back to Copy after the reset delay', async () => {
