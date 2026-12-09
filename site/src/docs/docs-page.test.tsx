@@ -48,6 +48,21 @@ describe('DocsPage', () => {
     expect(anchors).toEqual(expect.arrayContaining(targets));
   });
 
+  it('links every theme to its upstream palette', () => {
+    render(<DocsPage />);
+    expect(screen.getByRole('link', { name: 'dracula' })).toHaveAttribute(
+      'href',
+      'https://spec.draculatheme.com',
+    );
+    expect(screen.getByRole('link', { name: 'branch' })).toBeInTheDocument();
+  });
+
+  it('explains how to add a theme', () => {
+    render(<DocsPage />);
+    expect(screen.getByRole('heading', { name: 'Add a theme' })).toBeInTheDocument();
+    expect(screen.getAllByText('themes/<name>.toml').length).toBeGreaterThan(0);
+  });
+
   it('marks the section in the URL hash as current', () => {
     vi.stubGlobal('location', new URL('http://localhost/docs/#flags'));
     render(<DocsPage />);

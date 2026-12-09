@@ -1,6 +1,10 @@
 package ui
 
-import "github.com/charmbracelet/lipgloss"
+import (
+	"slices"
+
+	"github.com/charmbracelet/lipgloss"
+)
 
 type Theme struct {
 	Name                                                          string
@@ -17,14 +21,13 @@ var Branch = Theme{
 	AgentClaude: "#D99A6C", AgentCodex: "#7FA8D9", AgentCopilot: "#6CC4C0", AgentGemini: "#D98BB8", AgentGrok: "#A99BD9",
 }
 
+// Themes panics only on a broken embedded file, which the theme tests catch before release.
 func Themes() []Theme {
-	return []Theme{
-		Branch,
-		catppuccinMocha, catppuccinMacchiato, catppuccinFrappe, catppuccinLatte,
-		nord, dracula, gruvboxDark, gruvboxLight, tokyoNight,
-		rosePine, rosePineDawn, solarizedDark, solarizedLight,
-		everforestDark, kanagawa, oneDark,
+	ts, err := builtins()
+	if err != nil {
+		panic(err)
 	}
+	return slices.Clone(ts)
 }
 
 func ThemeNames() []string {

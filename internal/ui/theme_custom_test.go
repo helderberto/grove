@@ -9,7 +9,7 @@ import (
 )
 
 func TestCustomTheme(t *testing.T) {
-	withAccentMatch := nord
+	withAccentMatch := nordTheme(t)
 	withAccentMatch.Name, withAccentMatch.Accent, withAccentMatch.AgentGrok = "mine", "#FF0000", "#00ff00"
 	defaultBase := Branch
 	defaultBase.Name = "mine"
@@ -42,7 +42,7 @@ func TestCustomTheme(t *testing.T) {
 }
 
 func TestWithCustom(t *testing.T) {
-	mineNord := nord
+	mineNord := nordTheme(t)
 	mineNord.Accent = "#FF0000"
 	zed := Branch
 	zed.Name = "zed"

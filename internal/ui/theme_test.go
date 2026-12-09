@@ -13,10 +13,9 @@ import (
 
 var wantThemes = []string{
 	"branch",
-	"catppuccin-mocha", "catppuccin-macchiato", "catppuccin-frappe", "catppuccin-latte",
-	"nord", "dracula", "gruvbox-dark", "gruvbox-light", "tokyo-night",
-	"rose-pine", "rose-pine-dawn", "solarized-dark", "solarized-light",
-	"everforest-dark", "kanagawa", "one-dark",
+	"catppuccin-frappe", "catppuccin-latte", "catppuccin-macchiato", "catppuccin-mocha",
+	"dracula", "everforest-dark", "gruvbox-dark", "gruvbox-light", "kanagawa", "nord", "one-dark",
+	"rose-pine", "rose-pine-dawn", "solarized-dark", "solarized-light", "tokyo-night",
 }
 
 func TestBranchKeepsDefaultValues(t *testing.T) {
@@ -62,7 +61,7 @@ func TestThemeByName(t *testing.T) {
 	}{
 		{"branch", "branch", ""},
 		{"nord", "nord", ""},
-		{"", "", "available: branch, catppuccin-mocha"},
+		{"", "", "available: branch, catppuccin-frappe"},
 		{"neon", "", "neon"},
 	}
 	for _, c := range cases {

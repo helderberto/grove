@@ -68,7 +68,7 @@ func TestDashViewUsesTheme(t *testing.T) {
 	prev := lipgloss.ColorProfile()
 	lipgloss.SetColorProfile(termenv.TrueColor)
 	t.Cleanup(func() { lipgloss.SetColorProfile(prev) })
-	for _, th := range []Theme{Branch, nord} {
+	for _, th := range []Theme{Branch, nordTheme(t)} {
 		t.Run(th.Name, func(t *testing.T) {
 			d := NewDash(sampleTrees(), DashOptions{Theme: th})
 			next, _ := d.Update(tea.WindowSizeMsg{Width: 120, Height: 40})

@@ -83,26 +83,6 @@ export const dashKeys: readonly Row[] = [
   ['q, Esc, Ctrl-c', 'Quit'],
 ];
 
-export const themes: readonly string[] = [
-  'branch',
-  'catppuccin-mocha',
-  'catppuccin-macchiato',
-  'catppuccin-frappe',
-  'catppuccin-latte',
-  'nord',
-  'dracula',
-  'gruvbox-dark',
-  'gruvbox-light',
-  'tokyo-night',
-  'rose-pine',
-  'rose-pine-dawn',
-  'solarized-dark',
-  'solarized-light',
-  'everforest-dark',
-  'kanagawa',
-  'one-dark',
-];
-
 export const themeRoles: readonly string[] = [
   'bg',
   'panel',
