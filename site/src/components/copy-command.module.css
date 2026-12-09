@@ -1,0 +1,5 @@
+.copy { display: inline-flex; align-items: center; gap: var(--space-3); max-width: 100%; background: var(--panel); border: var(--hairline); border-radius: 0.625rem; padding: 0.375rem 0.375rem 0.375rem 1.125rem; }
+.copy code { font-size: 1rem; white-space: nowrap; overflow-x: auto; }
+.prompt { color: var(--muted); }
+.copy button { min-height: 2.75rem; padding: 0 1.125rem; border: 0; border-radius: 0.4375rem; background: var(--accent); color: var(--bg); font: 600 0.9375rem var(--font-sans); cursor: pointer; }
+.copy button:hover { background: color-mix(in srgb, var(--accent) 85%, var(--text)); }
