@@ -83,6 +83,7 @@
 }
 .doc p {
   margin: 0 0 var(--space-4);
+  max-width: 70ch;
 }
 .lede {
   font-size: 1.1875rem;
@@ -142,4 +143,39 @@
   margin: 0 0 1.25rem;
   padding: 0;
   list-style: none;
+}
+
+.toc > summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: var(--hairline);
+  border-radius: var(--radius-s);
+  font-weight: 500;
+  cursor: pointer;
+}
+.toc[open] > summary {
+  margin-bottom: var(--space-4);
+}
+
+@media (max-width: 47.99rem) {
+  .nav {
+    flex-basis: 100%;
+    max-width: none;
+    padding-block: var(--space-5) 0;
+  }
+}
+
+@media (min-width: 48rem) {
+  .nav {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+  .toc > summary {
+    display: none;
+  }
 }
