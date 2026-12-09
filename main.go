@@ -8,6 +8,7 @@ import (
 	"runtime/debug"
 	"syscall"
 
+	"github.com/charmbracelet/x/term"
 	"github.com/helderberto/grove/internal/agent"
 	"github.com/helderberto/grove/internal/agent/claude"
 	"github.com/helderberto/grove/internal/agent/codex"
@@ -67,6 +68,13 @@ func main() {
 			return cli.DashResult{Session: d.Chosen(), Search: d.Search()}, err
 		},
 		ConfigPath: cfgPath,
+		IsTerminal: func() bool { return term.IsTerminal(os.Stdout.Fd()) },
+		ChooseTheme: func(o ui.ChooserOptions) (string, bool, error) {
+			return ui.RunChooser(ui.NewChooser(o))
+		},
+		EditSettings: func(cur ui.Settings, o ui.SettingsOptions) (ui.Settings, bool, error) {
+			return ui.RunSettings(ui.NewSettingsApp(cur, o))
+		},
 	}
 	code := cli.Run(ctx, os.Args[1:], env)
 	stop()
