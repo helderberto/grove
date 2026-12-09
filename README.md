@@ -70,6 +70,7 @@ asdf install
 grove          # open the picker
 grove dash     # lazygit-style dashboard: trees, sessions, preview
 grove ls       # tab-separated list, for scripts
+grove mcp      # serve sessions to AI apps over MCP, see "Use grove from your AI app"
 grove --here   # only this repo's sessions, its worktrees included (also: grove ls --here)
 grove --all    # include gone sessions (also: grove ls --all)
 grove --icons  # Nerd Font icons (also: GROVE_ICONS=1)
@@ -297,6 +298,53 @@ selection = "#2B3A55"
 Roles: `bg`, `panel`, `border`, `selection`, `text`, `muted`, `accent`, `match`, `live`, `stale`, `gone`, `agent_claude`, `agent_codex`, `agent_copilot`, `agent_gemini`, `agent_grok`. Colors are `#RRGGBB` hex. `variant` is `dark` or `light` and defaults to the base theme's. An invalid hex, variant or unknown role exits with code 2 and names the key, such as `themes.midnight.accent`.
 
 Custom themes show in `grove themes` after the built-ins. A custom theme named like a built-in replaces it and prints a warning on stderr. Contrast is up to you.
+
+---
+
+## Use grove from your AI app
+
+`grove mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server. It lets an AI app search and read your coding-agent sessions. grove never calls a model itself: the app you connect does the reading and thinking.
+
+Ask the app to mine your history. For example: "Read my last five grove sessions in this repo and add what you learn to AGENTS.md" or "Which files keep coming up in my sessions?". The app writes `AGENTS.md`, notes or fixes itself. grove only opens the door.
+
+Four read-only tools:
+
+| Tool | What it does |
+| --- | --- |
+| `search_sessions` | Search with the picker's query syntax (`repo:`, `agent:`, `branch:`, `file:`, `age:`, free text including transcript text). Takes `query`, `include_gone` and `limit` (default 20, max 100). Returns id, agent, repo, worktree, branch, directory, status, last activity, first and last prompt, files touched and the resume command. |
+| `read_session` | Read one session's user and assistant turns plus the files it touched. Takes `id`, `max_chars` (default 60000) and `offset`; a truncated page returns `next_offset`. Transcripts exist for Claude, Codex and Gemini. Other agents return their metadata and a note. |
+| `sessions_for_file` | Sessions that touched a file, newest first. Takes an absolute `path`, or a relative one with `repo`. |
+| `hotspots` | Files ranked by how many distinct sessions touched them. Takes optional `repo`, `age` (such as `30d`) and `limit`. |
+
+It is read-only and local. It talks over stdio, opens no port and makes no network calls. Nothing leaves your machine except what the connected app reads, and that app may send it on to its own model. Token-like strings in transcripts and prompts (API keys, JWTs, private keys, long hex or base64 blobs) are replaced with `[redacted]` before they reach the app. Redaction is best effort, so skim sessions you would not want an AI app to see.
+
+Apps that need a remote MCP server, such as ChatGPT connectors, are not supported: grove exposes nothing on the network.
+
+Claude Code:
+
+```sh
+claude mcp add grove -- grove mcp
+```
+
+Claude Desktop, in `claude_desktop_config.json`. Use the full path from `which grove` if the app can't find it:
+
+```json
+{
+  "mcpServers": {
+    "grove": { "command": "grove", "args": ["mcp"] }
+  }
+}
+```
+
+Cursor, in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
+
+```json
+{
+  "mcpServers": {
+    "grove": { "command": "grove", "args": ["mcp"] }
+  }
+}
+```
 
 ---
 
