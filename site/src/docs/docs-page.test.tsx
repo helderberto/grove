@@ -23,6 +23,14 @@ const cliSurface = [
 ];
 
 describe('DocsPage', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  });
+
   it.each(cliSurface)('documents %s', (item) => {
     render(<DocsPage />);
     expect(screen.getAllByText(item).length).toBeGreaterThan(0);

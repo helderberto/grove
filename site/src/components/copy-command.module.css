@@ -29,3 +29,19 @@
 .copy button:hover {
   background: color-mix(in srgb, var(--accent) 85%, var(--text));
 }
+.copy button {
+  transition:
+    background 120ms ease-out,
+    transform 80ms ease-out;
+}
+.copy button:active {
+  transform: translateY(0.0625rem) scale(0.98);
+}
+.hidden {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
