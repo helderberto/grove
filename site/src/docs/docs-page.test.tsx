@@ -22,6 +22,10 @@ const cliSurface = [
 ];
 
 describe('DocsPage', () => {
+  afterEach(() => {
+    window.location.hash = '';
+  });
+
   it.each(cliSurface)('documents %s', (item) => {
     render(<DocsPage />);
     expect(screen.getAllByText(item).length).toBeGreaterThan(0);
