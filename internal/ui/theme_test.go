@@ -13,9 +13,16 @@ import (
 
 var wantThemes = []string{
 	"branch",
-	"catppuccin-frappe", "catppuccin-latte", "catppuccin-macchiato", "catppuccin-mocha",
-	"dracula", "everforest-dark", "gruvbox-dark", "gruvbox-light", "kanagawa", "nord", "one-dark",
-	"rose-pine", "rose-pine-dawn", "solarized-dark", "solarized-light", "tokyo-night",
+	"ayu-dark", "ayu-mirage", "carbonfox",
+	"catppuccin-frappe", "catppuccin-latte", "catppuccin-macchiato", "catppuccin-mocha", "cobalt2", "dayfox",
+	"doom-one", "dracula", "everforest-dark", "flexoki-dark", "flexoki-light",
+	"github-dark", "github-dark-dimmed", "github-light",
+	"gruvbox-dark", "gruvbox-light", "gruvbox-material-dark", "horizon", "iceberg-dark", "iceberg-light",
+	"kanagawa", "kanagawa-dragon", "kanagawa-lotus", "light-owl",
+	"material-darker", "material-oceanic", "material-palenight", "monokai", "monokai-pro", "moonfly",
+	"night-owl", "nightfly", "nightfox", "nord", "one-dark", "one-light", "oxocarbon", "poimandres",
+	"rose-pine", "rose-pine-dawn", "solarized-dark", "solarized-light", "sonokai", "synthwave-84",
+	"tokyo-night", "tokyo-night-day", "tokyo-night-storm", "tomorrow-night", "vesper", "zenburn",
 }
 
 func TestBranchKeepsDefaultValues(t *testing.T) {
@@ -61,7 +68,7 @@ func TestThemeByName(t *testing.T) {
 	}{
 		{"branch", "branch", ""},
 		{"nord", "nord", ""},
-		{"", "", "available: branch, catppuccin-frappe"},
+		{"", "", "available: branch, ayu-dark"},
 		{"neon", "", "neon"},
 	}
 	for _, c := range cases {
