@@ -31,7 +31,7 @@ func TestViewUsesTheme(t *testing.T) {
 	}{
 		{"default", Theme{}, Branch},
 		{"branch", Branch, Branch},
-		{"nord", nord, nord},
+		{"nord", nordTheme(t), nordTheme(t)},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

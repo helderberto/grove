@@ -12,6 +12,7 @@ func TestSwatch(t *testing.T) {
 	prev := lipgloss.ColorProfile()
 	lipgloss.SetColorProfile(termenv.TrueColor)
 	t.Cleanup(func() { lipgloss.SetColorProfile(prev) })
+	nord := nordTheme(t)
 	out := Swatch(nord)
 	assert.NotContains(t, out, "\n", "not one line")
 	for _, c := range []lipgloss.Color{nord.Bg, nord.Text, nord.Muted, nord.Accent, nord.Match, nord.Live, nord.AgentGrok} {

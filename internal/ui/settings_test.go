@@ -66,7 +66,7 @@ func TestSettingsPreviewsThemes(t *testing.T) {
 }
 
 func TestSettingsStartsAtCurrentTheme(t *testing.T) {
-	m, _ := press(newModel(Options{Theme: nord}), comma, down)
+	m, _ := press(newModel(Options{Theme: nordTheme(t)}), comma, down)
 	themes := Themes()
 	i := slices.IndexFunc(themes, func(th Theme) bool { return th.Name == "nord" })
 	require.NotEqual(t, -1, i, "nord missing from Themes()")
