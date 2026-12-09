@@ -6,7 +6,6 @@ import (
 
 	"github.com/helderberto/grove/internal/session"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestRowLabelOffsetsWorktreeHighlight(t *testing.T) {
@@ -17,8 +16,7 @@ func TestRowLabelOffsetsWorktreeHighlight(t *testing.T) {
 	}
 	label, idx := rowLabel(it)
 	assert.Equal(t, "grove/feat", label)
-	require.Len(t, idx, 2)
-	assert.Equal(t, 7, idx[1])
+	assert.Equal(t, []int{0, 7}, idx)
 }
 
 func TestRowTruncatesToWidth(t *testing.T) {

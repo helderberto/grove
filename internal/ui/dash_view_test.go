@@ -8,6 +8,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestDashViewRenders(t *testing.T) {
@@ -31,8 +32,10 @@ func TestDashViewPreviewFollowsSelection(t *testing.T) {
 
 func TestDashViewTooSmallOrQuitting(t *testing.T) {
 	assert.Empty(t, NewDash(sampleTrees(), DashOptions{}).View(), "unsized")
-	d, _ := pressDash(newDash(), typed("q"))
+	d, cmd := pressDash(newDash(), typed("q"))
 	assert.Empty(t, d.View(), "quitting")
+	require.NotNil(t, cmd)
+	assert.IsType(t, tea.QuitMsg{}, cmd())
 }
 
 func TestDashViewFocusedBorderColor(t *testing.T) {
