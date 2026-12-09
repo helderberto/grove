@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"strings"
+
 	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -154,7 +156,13 @@ func (c Chooser) choose() (tea.Model, tea.Cmd) {
 
 func (c *Chooser) refilter() {
 	c.shown = c.shown[:0]
-	if q := c.input.Value(); q != "" {
+	if q := strings.ToLower(c.input.Value()); q == VariantDark || q == VariantLight {
+		for _, t := range c.themes {
+			if t.Variant == q {
+				c.shown = append(c.shown, themeMatch{theme: t})
+			}
+		}
+	} else if q != "" {
 		for _, m := range fuzzy.FindFrom(q, themeNames(c.themes)) {
 			c.shown = append(c.shown, themeMatch{theme: c.themes[m.Index], idx: runeIndexes(c.themes[m.Index].Name, m.MatchedIndexes)})
 		}

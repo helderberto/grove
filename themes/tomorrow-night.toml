@@ -1,4 +1,5 @@
 source = "https://github.com/chriskempson/tomorrow-theme/blob/master/vim/colors/Tomorrow-Night.vim"
+variant = "dark"
 
 bg = "#1D1F21"
 panel = "#282A2E"

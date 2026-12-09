@@ -1,5 +1,6 @@
 # Muted lightens comment #6B7089 to pass 4.5:1.
 source = "https://github.com/cocopon/iceberg.vim/blob/master/colors/iceberg.vim"
+variant = "dark"
 
 bg = "#161821"
 panel = "#1E2132"

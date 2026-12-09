@@ -37,6 +37,40 @@ describe('Picker', () => {
     });
   });
 
+  describe('theme switcher', () => {
+    const themeSelect = () => screen.getByRole('combobox', { name: 'Theme' });
+    const demo = () => screen.getByRole('group', { name: 'Picker demo' });
+
+    it('starts on branch with the site palette', () => {
+      render(<Picker />);
+      expect(themeSelect()).toHaveValue('branch');
+      expect(demo().style.getPropertyValue('--accent')).toBe('');
+    });
+
+    it('groups the themes by variant', () => {
+      render(<Picker />);
+      expect(screen.getByRole('group', { name: 'Dark' })).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Light' })).toBeInTheDocument();
+    });
+
+    it('repaints only the demo with the chosen theme', async () => {
+      const { user } = render(<Picker />);
+      await user.selectOptions(themeSelect(), 'solarized-light');
+      const style = demo().style;
+      expect(style.getPropertyValue('--bg-raised')).toBe('#FDF6E3');
+      expect(style.getPropertyValue('--accent')).not.toBe('');
+      expect(style.getPropertyValue('--agent-claude')).not.toBe('');
+      expect(document.documentElement.style.getPropertyValue('--accent')).toBe('');
+    });
+
+    it('returns to the site palette when branch is chosen again', async () => {
+      const { user } = render(<Picker />);
+      await user.selectOptions(themeSelect(), 'nord');
+      await user.selectOptions(themeSelect(), 'branch');
+      expect(demo().style.getPropertyValue('--accent')).toBe('');
+    });
+  });
+
   describe('edge cases', () => {
     it('shows no matches', async () => {
       const { user } = render(<Picker />);

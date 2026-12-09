@@ -13,6 +13,7 @@ import (
 )
 
 const validThemeFile = `source = "https://example.com/palette"
+variant = "dark"
 
 bg = "#000000"
 panel = "#111111"
@@ -43,6 +44,8 @@ func TestThemeFromFile(t *testing.T) {
 		{name: "bad hex", body: strings.Replace(validThemeFile, "#4CC38A", "green", 1), errHas: "live: invalid hex"},
 		{name: "missing source", body: strings.Replace(validThemeFile, "source = \"https://example.com/palette\"\n", "", 1), errHas: "source: missing"},
 		{name: "source not https", body: strings.Replace(validThemeFile, "https://", "http://", 1), errHas: "source: want an https URL"},
+		{name: "missing variant", body: strings.Replace(validThemeFile, "variant = \"dark\"\n", "", 1), errHas: "mine.toml: variant: missing"},
+		{name: "bad variant", body: strings.Replace(validThemeFile, "\"dark\"", "\"dim\"", 1), errHas: "mine.toml: variant: want dark or light, got \"dim\""},
 		{name: "not toml", body: "bg = ", errHas: "mine.toml"},
 		{name: "not a string", body: validThemeFile + "extra = 1\n", errHas: "mine.toml"},
 	}
@@ -56,6 +59,7 @@ func TestThemeFromFile(t *testing.T) {
 			}
 			require.NoError(t, err)
 			assert.Equal(t, "mine", th.Name)
+			assert.Equal(t, "dark", th.Variant)
 			assert.EqualValues(t, "#000000", th.Bg)
 			assert.EqualValues(t, "#A99BD9", th.AgentGrok)
 		})
@@ -94,4 +98,18 @@ func nordTheme(t *testing.T) Theme {
 	th, err := ThemeByName("nord")
 	require.NoError(t, err)
 	return th
+}
+
+func TestBuiltinVariantMatchesBackground(t *testing.T) {
+	t.Parallel()
+	for _, th := range Themes() {
+		t.Run(th.Name, func(t *testing.T) {
+			t.Parallel()
+			want := "dark"
+			if luminance(t, th.Bg) > 0.4 {
+				want = "light"
+			}
+			assert.Equal(t, want, th.Variant)
+		})
+	}
 }

@@ -1,5 +1,6 @@
 # Muted lightens comment #6E6F70 to pass 4.5:1. Comment blends bg and fg. The palette has no orange or yellow, so stale uses pink.
 source = "https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/carbonfox.lua"
+variant = "dark"
 
 bg = "#161616"
 panel = "#2A2A2A"

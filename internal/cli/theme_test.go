@@ -63,5 +63,10 @@ func TestThemesListsEveryTheme(t *testing.T) {
 		fields := strings.Fields(lines[i])
 		require.GreaterOrEqual(t, len(fields), 2, "line %d: %q", i, lines[i])
 		assert.Equal(t, name, fields[0], "line %d: %q", i, lines[i])
+		if i > 0 {
+			th, err := ui.ThemeByName(name)
+			require.NoError(t, err)
+			assert.Equal(t, th.Variant, fields[1], "line %d: %q", i, lines[i])
+		}
 	}
 }

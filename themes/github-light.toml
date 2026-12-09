@@ -1,4 +1,5 @@
 source = "https://unpkg.com/@primer/primitives/dist/docs/functional/themes/light.json"
+variant = "light"
 
 bg = "#FFFFFF"
 panel = "#F6F8FA"

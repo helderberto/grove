@@ -1,5 +1,6 @@
 # Muted darkens dark5 #68709A to pass 4.5:1. Accent uses blue5 and match uses purple, since blue is 3.11:1 and yellow 3.75:1.
 source = "https://github.com/folke/tokyonight.nvim/blob/main/extras/lua/tokyonight_day.lua"
+variant = "light"
 
 bg = "#E1E2E7"
 panel = "#D0D5E3"

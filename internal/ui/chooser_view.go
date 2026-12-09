@@ -11,8 +11,9 @@ import (
 
 const (
 	chooserChrome  = 5
-	chooserListW   = 24
-	chooserMinWide = 50
+	chooserListW   = 32
+	variantW       = 5
+	chooserMinWide = 58
 )
 
 func (c Chooser) listHeight() int { return max(c.height-chooserChrome, 0) }
@@ -87,10 +88,11 @@ func (c Chooser) renderThemeRow(m themeMatch, selected bool, width int) string {
 	if m.theme.Name == c.current {
 		dot = base.Foreground(c.theme.Accent).Render("●")
 	}
-	room := max(width-4, 1)
+	room := max(width-5-variantW, 1)
 	name := truncate(m.theme.Name, room)
 	pad := base.Render(strings.Repeat(" ", max(room-len([]rune(name)), 0)))
-	return marker + base.Render(" ") + dot + base.Render(" ") + c.theme.highlight(name, m.idx, &base) + pad
+	variant := base.Foreground(c.theme.Muted).Render(" " + fmt.Sprintf("%*s", variantW, m.theme.Variant))
+	return marker + base.Render(" ") + dot + base.Render(" ") + c.theme.highlight(name, m.idx, &base) + pad + variant
 }
 
 func (c Chooser) footer() string {

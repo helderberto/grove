@@ -229,9 +229,11 @@ CLI flags win over the file, and the file wins over defaults. Saving from the se
 
 Set `theme` in the file or pass `--theme <name>`. An unknown name exits with code 2 and lists the available ones.
 
-`grove themes` opens an inline chooser, like fzf. Type to filter, move with `↑`/`↓` or `Ctrl-n`/`Ctrl-p` (`j`/`k` too with the vim keymap), and watch a sample of grove change colors as you go. `Enter` saves the highlighted theme as `theme` in the config, keeping comments, and prints `theme = "nord" saved to <path>`. `Esc` or `Ctrl-c` leaves the file alone. The current default is marked with `●`.
+`grove themes` opens an inline chooser, like fzf. Type to filter (a theme name, or `light` or `dark` to narrow to that variant), move with `↑`/`↓` or `Ctrl-n`/`Ctrl-p` (`j`/`k` too with the vim keymap), and watch a sample of grove change colors as you go. `Enter` saves the highlighted theme as `theme` in the config, keeping comments, and prints `theme = "nord" saved to <path>`. `Esc` or `Ctrl-c` leaves the file alone. The current default is marked with `●`.
 
 `auto` comes first in the list. It follows your terminal: `theme_light` (default `catppuccin-latte`) on a light background, `theme_dark` (default `branch`) on a dark one. Set `theme = "auto"`, pass `--theme auto`, or pick it in the chooser or the settings popup, where the preview shows the theme it resolves to. Both keys take any built-in or custom theme, and a bad name exits with code 2 naming the key. When grove can't read the background, for example when stdout is not a terminal, it uses `theme_dark`. Plain `grove themes` shows it as `auto → <theme>`.
+
+Every theme is tagged `dark` or `light`. The chooser shows the tag next to each name, and the plain list prints it as the second column, such as `nord   dark   ■ ■ ■`.
 
 `grove themes NAME` sets the default without the chooser. When stdout is not a terminal, `grove themes` prints the plain list with color samples instead, so scripts keep working.
 
@@ -287,11 +289,12 @@ theme = "midnight"
 
 [themes.midnight]
 base = "nord"        # built-in to inherit unset roles from, default "branch"
+variant = "dark"    # optional, inherited from the base
 accent = "#FF8800"
 selection = "#2B3A55"
 ```
 
-Roles: `bg`, `panel`, `border`, `selection`, `text`, `muted`, `accent`, `match`, `live`, `stale`, `gone`, `agent_claude`, `agent_codex`, `agent_copilot`, `agent_gemini`, `agent_grok`. Colors are `#RRGGBB` hex. An invalid hex or unknown role exits with code 2 and names the key, such as `themes.midnight.accent`.
+Roles: `bg`, `panel`, `border`, `selection`, `text`, `muted`, `accent`, `match`, `live`, `stale`, `gone`, `agent_claude`, `agent_codex`, `agent_copilot`, `agent_gemini`, `agent_grok`. Colors are `#RRGGBB` hex. `variant` is `dark` or `light` and defaults to the base theme's. An invalid hex, variant or unknown role exits with code 2 and names the key, such as `themes.midnight.accent`.
 
 Custom themes show in `grove themes` after the built-ins. A custom theme named like a built-in replaces it and prints a warning on stderr. Contrast is up to you.
 

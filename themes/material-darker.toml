@@ -1,4 +1,5 @@
 source = "https://github.com/marko-cerovac/material.nvim/blob/main/lua/material/colors/init.lua"
+variant = "dark"
 
 bg = "#212121"
 panel = "#1A1A1A"

@@ -1,5 +1,6 @@
 # Accent uses ansi blue #539BF5, since fgColor-accent #478BE6 is 4.33:1.
 source = "https://unpkg.com/@primer/primitives/dist/docs/functional/themes/dark-dimmed.json"
+variant = "dark"
 
 bg = "#212830"
 panel = "#151B23"

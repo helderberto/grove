@@ -13,6 +13,8 @@ func TestCustomTheme(t *testing.T) {
 	withAccentMatch.Name, withAccentMatch.Accent, withAccentMatch.AgentGrok = "mine", "#FF0000", "#00ff00"
 	defaultBase := Branch
 	defaultBase.Name = "mine"
+	lightBranch := defaultBase
+	lightBranch.Variant = "light"
 	cases := []struct {
 		name   string
 		spec   map[string]string
@@ -21,6 +23,9 @@ func TestCustomTheme(t *testing.T) {
 	}{
 		{name: "inherits default base", spec: map[string]string{}, want: defaultBase},
 		{name: "overrides two roles", spec: map[string]string{"base": "nord", "accent": "#FF0000", "agent_grok": "#00ff00"}, want: withAccentMatch},
+		{name: "inherits base variant", spec: map[string]string{"base": "solarized-light"}, want: solarizedLightAs("mine")},
+		{name: "sets variant", spec: map[string]string{"variant": "light"}, want: lightBranch},
+		{name: "invalid variant", spec: map[string]string{"variant": "dim"}, errHas: []string{"themes.mine.variant", "dim", "dark or light"}},
 		{name: "invalid hex", spec: map[string]string{"accent": "#FF00"}, errHas: []string{"themes.mine.accent", "#FF00", "#RRGGBB"}},
 		{name: "unknown role", spec: map[string]string{"glow": "#FF0000"}, errHas: []string{"themes.mine.glow", "bg", "agent_grok"}},
 		{name: "unknown base", spec: map[string]string{"base": "neon"}, errHas: []string{"themes.mine.base", "neon", "branch"}},
@@ -59,4 +64,13 @@ func TestWithCustom(t *testing.T) {
 	_, err = Lookup(themes, "neon")
 	require.Error(t, err)
 	assert.ErrorContains(t, err, "zed")
+}
+
+func solarizedLightAs(name string) Theme {
+	th, err := ThemeByName("solarized-light")
+	if err != nil {
+		panic(err)
+	}
+	th.Name = name
+	return th
 }

@@ -1,5 +1,6 @@
 # Muted lightens grey #7F8490 to pass 4.5:1.
 source = "https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim"
+variant = "dark"
 
 bg = "#2C2E34"
 panel = "#222327"

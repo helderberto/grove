@@ -1,5 +1,6 @@
 # Muted lightens #8996A8 to pass 4.5:1.
 source = "https://github.com/wesbos/cobalt2/blob/master/cobalt2.tmTheme"
+variant = "dark"
 
 bg = "#193549"
 panel = "#1F4662"

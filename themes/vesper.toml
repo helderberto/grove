@@ -1,5 +1,6 @@
 # The palette has no blue or purple, so agents reuse peach, mint, gray, red and orange.
 source = "https://github.com/raunofreiberg/vesper/blob/main/themes/Vesper-dark-color-theme.json"
+variant = "dark"
 
 bg = "#101010"
 panel = "#161616"

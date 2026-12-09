@@ -47,7 +47,7 @@ func runThemes(a cmdArgs, env Env) int {
 	resolved, _ := resolveAuto(themes, cfg, env)
 	fmt.Fprintf(env.Stdout, "%-22s → %s\n", ui.AutoTheme, resolved.Name)
 	for _, t := range themes {
-		fmt.Fprintf(env.Stdout, "%-22s %s\n", t.Name, ui.Swatch(t))
+		fmt.Fprintf(env.Stdout, "%-22s %-5s %s\n", t.Name, t.Variant, ui.Swatch(t))
 	}
 	return 0
 }

@@ -1,5 +1,6 @@
 # Muted darkens ansiWhite #93A1A1 to pass 4.5:1. Accent uses purple #994CC3, since blue #4876D6 is 4.19:1.
 source = "https://github.com/sdras/night-owl-vscode-theme/blob/main/themes/Night%20Owl-Light-color-theme.json"
+variant = "light"
 
 bg = "#FBFBFB"
 panel = "#F0F0F0"

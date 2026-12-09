@@ -1,5 +1,6 @@
 # Colors are the HSL values in colors.less as hex. Panel, border and selection darken the syntax background. Accent and match use purple and red 2, since blue is 3.88:1.
 source = "https://github.com/atom/atom/blob/master/packages/one-light-syntax/styles/colors.less"
+variant = "light"
 
 bg = "#FAFAFA"
 panel = "#EAEAEB"

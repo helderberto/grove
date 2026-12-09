@@ -49,14 +49,16 @@ export function SectionsCustomize() {
       <p>
         {themes.length} built-in themes. Set <code>theme</code> in the config or pass{' '}
         <code>--theme NAME</code>. Every theme keeps text, muted, accent and match at 4.5:1 contrast
-        or more.
+        or more. Each one is tagged dark or light. You can try them on the{' '}
+        <a href="/">landing page</a>, where the picker demo has a theme switcher.
       </p>
       <p>
-        <code>grove themes</code> opens a chooser under your prompt. Type to filter, move with the
-        arrow keys or <code>Ctrl-n</code> and <code>Ctrl-p</code> (<code>j</code> and <code>k</code>{' '}
-        with the vim keymap), and watch a sample of grove change colors. Enter saves it as your
-        default, comments kept; Esc leaves everything as it was. Exit code 0 after saving or
-        cancelling, 1 if the config can’t be written, 2 for a bad name or config.
+        <code>grove themes</code> opens a chooser under your prompt. Type to filter, or type{' '}
+        <code>light</code> or <code>dark</code> to narrow to that variant. Move with the arrow keys
+        or <code>Ctrl-n</code> and <code>Ctrl-p</code> (<code>j</code> and <code>k</code> with the
+        vim keymap), and watch a sample of grove change colors. Enter saves it as your default,
+        comments kept; Esc leaves everything as it was. Exit code 0 after saving or cancelling, 1 if
+        the config can’t be written, 2 for a bad name or config.
       </p>
       <p>
         <code>grove themes NAME</code> sets the default directly. Piped, <code>grove themes</code>{' '}
@@ -91,14 +93,19 @@ export function SectionsCustomize() {
           </li>
         ))}
       </ul>
-      <p>A custom theme named like a built-in replaces it, with a warning on stderr.</p>
+      <p>
+        A custom theme inherits <code>variant</code> (<code>dark</code> or <code>light</code>) from
+        its base. Set <code>variant</code> in the table to change it. A custom theme named like a
+        built-in replaces it, with a warning on stderr.
+      </p>
 
       <h3 id="add-a-theme">Add a theme</h3>
       <p>
         Want your favorite palette built in? Each theme is one file,{' '}
         <code>themes/&lt;name&gt;.toml</code>, with a <code>source</code> link to the upstream
-        palette and every role above. No Go code. The tests check every file for valid colors and
-        4.5:1 contrast, so <code>make test</code> tells you when it&apos;s ready. Steps are in{' '}
+        palette, a <code>variant</code> of <code>dark</code> or <code>light</code> and every role
+        above. No Go code. The tests check every file for valid colors and 4.5:1 contrast, so{' '}
+        <code>make test</code> tells you when it&apos;s ready. Steps are in{' '}
         <a href="https://github.com/helderberto/grove/blob/main/CONTRIBUTING.md#adding-a-theme">
           Adding a theme
         </a>

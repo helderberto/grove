@@ -1,5 +1,6 @@
 # Match uses orange, since yellow is 3.39:1.
 source = "https://github.com/kepano/flexoki/blob/main/README.md#colors"
+variant = "light"
 
 bg = "#FFFCF0"
 panel = "#F2F0E5"

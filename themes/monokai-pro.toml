@@ -1,4 +1,5 @@
 source = "https://github.com/loctvl842/monokai-pro.nvim/blob/master/lua/monokai-pro/palette/pro.lua"
+variant = "dark"
 
 bg = "#2D2A2E"
 panel = "#221F22"

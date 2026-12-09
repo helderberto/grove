@@ -1,5 +1,6 @@
 # Muted lightens comment #6272A4 to pass 4.5:1.
 source = "https://spec.draculatheme.com"
+variant = "dark"
 
 bg = "#282A36"
 panel = "#21222C"

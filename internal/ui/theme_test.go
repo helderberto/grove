@@ -27,7 +27,7 @@ var wantThemes = []string{
 
 func TestBranchKeepsDefaultValues(t *testing.T) {
 	want := Theme{
-		Name: "branch", Bg: "#111111", Panel: "#1A1A1A", Border: "#2E2E2E", Selection: "#2A1A14",
+		Name: "branch", Variant: "dark", Bg: "#111111", Panel: "#1A1A1A", Border: "#2E2E2E", Selection: "#2A1A14",
 		Text: "#EDEDED", Muted: "#8A8A8A", Accent: "#FF6A3D", Match: "#FFD166",
 		Live: "#4CC38A", Stale: "#F2A93B", Gone: "#8A8A8A",
 		AgentClaude: "#D99A6C", AgentCodex: "#7FA8D9", AgentCopilot: "#6CC4C0", AgentGemini: "#D98BB8", AgentGrok: "#A99BD9",
@@ -46,7 +46,7 @@ func TestEveryThemeSetsEveryRole(t *testing.T) {
 			s := v.Field(i).String()
 			name := v.Type().Field(i).Name
 			assert.NotEmpty(t, s, "%s: %s", th.Name, name)
-			if name != "Name" {
+			if name != "Name" && name != "Variant" {
 				assert.NotNil(t, hexRGB(t, s), "%s: %s %q not #RRGGBB", th.Name, name, s)
 			}
 		}

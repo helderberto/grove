@@ -50,11 +50,18 @@ func themeFromFile(name string, data []byte) (Theme, error) {
 	if !strings.HasPrefix(source, "https://") {
 		return Theme{}, fmt.Errorf("%s: source: want an https URL, got %q", file, source)
 	}
-	t := Theme{Name: name}
+	variant, ok := spec["variant"]
+	if !ok {
+		return Theme{}, fmt.Errorf("%s: variant: missing", file)
+	}
+	if err := checkVariant(variant); err != nil {
+		return Theme{}, fmt.Errorf("%s: variant: %w", file, err)
+	}
+	t := Theme{Name: name, Variant: variant}
 	slots := roles(&t)
 	for _, key := range slices.Sorted(maps.Keys(spec)) {
-		if _, ok := slots[key]; !ok && key != "source" {
-			return Theme{}, fmt.Errorf("%s: %s: unknown key, allowed: source, %s", file, key, strings.Join(roleNames(), ", "))
+		if _, ok := slots[key]; !ok && key != "source" && key != "variant" {
+			return Theme{}, fmt.Errorf("%s: %s: unknown key, allowed: source, variant, %s", file, key, strings.Join(roleNames(), ", "))
 		}
 	}
 	for _, role := range roleNames() {

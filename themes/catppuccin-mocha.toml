@@ -1,4 +1,5 @@
 source = "https://catppuccin.com/palette"
+variant = "dark"
 
 bg = "#1E1E2E"
 panel = "#181825"

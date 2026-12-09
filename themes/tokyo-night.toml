@@ -1,5 +1,6 @@
 # Muted lightens dark5 #737AA2 to pass 4.5:1.
 source = "https://github.com/folke/tokyonight.nvim/blob/main/extras/lua/tokyonight_night.lua"
+variant = "dark"
 
 bg = "#1A1B26"
 panel = "#16161E"

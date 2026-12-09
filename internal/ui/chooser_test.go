@@ -5,6 +5,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/muesli/termenv"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -189,4 +190,37 @@ func TestChooserViewFits(t *testing.T) {
 
 func TestChooserViewBeforeSize(t *testing.T) {
 	assert.Empty(t, NewChooser(ChooserOptions{Themes: Themes()}).View())
+}
+
+func TestChooserFiltersByVariant(t *testing.T) {
+	t.Parallel()
+	cases := []struct{ query, variant string }{{"light", VariantLight}, {"dark", VariantDark}}
+	for _, c := range cases {
+		t.Run(c.query, func(t *testing.T) {
+			t.Parallel()
+			got, _ := pressChooser(newChooser(ChooserOptions{}), typed(c.query))
+			require.NotEmpty(t, got.shown)
+			for _, m := range got.shown {
+				assert.Equal(t, c.variant, m.theme.Variant, m.theme.Name)
+			}
+		})
+	}
+}
+
+func TestChooserRowShowsVariant(t *testing.T) {
+	t.Parallel()
+	c := newChooser(ChooserOptions{Current: "solarized-light"})
+	row := c.renderThemeRow(c.shown[c.cursor], true, chooserListW)
+	assert.Regexp(t, `solarized-light\s+light`, ansi.Strip(row))
+	assert.LessOrEqual(t, lipgloss.Width(row), chooserListW)
+}
+
+func TestChooserLongestRowFits(t *testing.T) {
+	t.Parallel()
+	c := newChooser(ChooserOptions{})
+	for _, th := range Themes() {
+		row := c.renderThemeRow(themeMatch{theme: th}, false, chooserListW)
+		assert.Contains(t, ansi.Strip(row), th.Name)
+		assert.Equal(t, chooserListW, lipgloss.Width(row), th.Name)
+	}
 }

@@ -1,5 +1,6 @@
 # Muted lightens base03 #525252 to pass 4.5:1. The palette has no orange or yellow, so stale uses pink.
 source = "https://github.com/nyoom-engineering/base16-oxocarbon/blob/main/base16-oxocarbon-dark.yaml"
+variant = "dark"
 
 bg = "#161616"
 panel = "#262626"

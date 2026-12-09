@@ -1,4 +1,5 @@
 source = "https://ethanschoonover.com/solarized/#the-values"
+variant = "dark"
 
 bg = "#002B36"
 panel = "#073642"
