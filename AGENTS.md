@@ -19,3 +19,4 @@ Both `make lint` and `make test` must pass before you commit.
 - No comments, except a short "why" for something non-obvious.
 - Colors only from `internal/ui/theme.go`.
 - Conventional commits, one per concern. Don't touch `.github/`.
+- Versions follow [SemVer](https://semver.org/spec/v2.0.0.html). User-facing changes go under `## [Unreleased]` in `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
