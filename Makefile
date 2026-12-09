@@ -1,4 +1,4 @@
-.PHONY: build test vet fmt lint install site-docs release
+.PHONY: build test cover vet fmt lint install site-docs release
 
 export GOPATH ?= $(HOME)/go
 
@@ -7,6 +7,12 @@ build:
 
 test:
 	go test -race ./...
+
+COVER_MIN ?= 90
+
+cover:
+	go test -race -coverprofile=coverage.out ./...
+	@go tool cover -func=coverage.out | awk -v min=$(COVER_MIN) '/^total:/ { sub("%", "", $$3); printf "coverage %s%%, minimum %s%%\n", $$3, min; exit ($$3 < min) }'
 
 vet:
 	go vet ./...
