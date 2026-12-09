@@ -18,6 +18,11 @@ export function SectionsLocalFirst() {
         from there the agent behaves as it always does, including whatever network access it needs
         to talk to its model.
       </p>
+      <p>
+        <code>grove mcp</code> follows the same rule. It talks only to the AI app that started it,
+        over stdio, and opens no port. The app reads what it asks for, with secrets masked, and what
+        it does next, such as sending text to its model, is up to that app.
+      </p>
     </>
   );
 }
