@@ -34,6 +34,9 @@ export function SectionsMcp() {
         Apps that need a remote MCP server, such as ChatGPT connectors, are not supported: grove
         exposes nothing on the network.
       </p>
+      <p>
+        Run <code>grove mcp --help</code> to see these steps in your terminal.
+      </p>
       <pre>
         <span className={styles.comment}># Claude Code</span>
         {'\nclaude mcp add grove -- grove mcp\n\n'}

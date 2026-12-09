@@ -320,6 +320,8 @@ It is read-only and local. It talks over stdio, opens no port and makes no netwo
 
 Apps that need a remote MCP server, such as ChatGPT connectors, are not supported: grove exposes nothing on the network.
 
+Run `grove mcp --help` for these steps in your terminal.
+
 Claude Code:
 
 ```sh
