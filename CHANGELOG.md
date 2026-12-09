@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09
+
 ### Added
 
 - `grove mcp` serves your sessions to AI apps over the Model Context Protocol (stdio, read-only, local). Tools: `search_sessions` (picker query syntax), `read_session` (paged transcript, Claude, Codex and Gemini), `sessions_for_file` and `hotspots`. Token-like strings are redacted before they leave grove. See "Use grove from your AI app" in the README.
@@ -86,7 +88,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Built-in themes with live preview, and custom themes.
 - Optional vim keymap, Nerd Font icons and a help overlay.
 
-[Unreleased]: https://github.com/helderberto/grove/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/helderberto/grove/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/helderberto/grove/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/helderberto/grove/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/helderberto/grove/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/helderberto/grove/compare/v0.3.0...v0.4.0
