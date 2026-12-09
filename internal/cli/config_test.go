@@ -88,7 +88,7 @@ func TestShowGonePrecedence(t *testing.T) {
 func TestPickerShowGoneFromConfig(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	withConfig(t, h, "show_gone = true\n")
-	Run(t.Context(), nil, h.env)
+	require.Equal(t, 0, Run(t.Context(), nil, h.env), h.errOut.String())
 	assert.True(t, h.picked.opts.ShowGone)
 }
 
@@ -100,7 +100,7 @@ func TestPickerGroupByRepoFromConfig(t *testing.T) {
 	for _, c := range cases {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 		withConfig(t, h, c.body)
-		Run(t.Context(), nil, h.env)
+		require.Equal(t, 0, Run(t.Context(), nil, h.env), h.errOut.String())
 		assert.Equal(t, c.want, h.picked.opts.GroupByRepo, "%q", c.body)
 	}
 }
@@ -113,7 +113,7 @@ func TestPickerKeymapFromConfig(t *testing.T) {
 	for _, c := range cases {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 		withConfig(t, h, c.body)
-		Run(t.Context(), nil, h.env)
+		require.Equal(t, 0, Run(t.Context(), nil, h.env), h.errOut.String())
 		assert.Equal(t, c.want, h.picked.opts.Keymap, "%q", c.body)
 	}
 }

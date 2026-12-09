@@ -105,7 +105,7 @@ func TestPickerResumesChosen(t *testing.T) {
 
 func TestPickerAllFlagShowsGone(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
-	Run(t.Context(), []string{"--all"}, h.env)
+	require.Equal(t, 0, Run(t.Context(), []string{"--all"}, h.env), h.errOut.String())
 	assert.True(t, h.picked.opts.ShowGone)
 }
 
@@ -125,7 +125,7 @@ func TestPickerIcons(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 			h.environ = c.environ
-			Run(t.Context(), c.args, h.env)
+			require.Equal(t, 0, Run(t.Context(), c.args, h.env), h.errOut.String())
 			assert.Equal(t, c.want, h.picked.opts.Icons)
 		})
 	}

@@ -92,6 +92,6 @@ func TestDashError(t *testing.T) {
 
 func TestDashIcons(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{live}})
-	Run(t.Context(), []string{"dash", "--icons"}, h.env)
+	require.Equal(t, 0, Run(t.Context(), []string{"dash", "--icons"}, h.env), h.errOut.String())
 	assert.True(t, h.opts.Icons, "icons should pass through")
 }
