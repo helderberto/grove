@@ -15,8 +15,6 @@ const (
 	StatusGone Status = "gone"
 )
 
-const worktreeMarker = "/.claude/worktrees/"
-
 type Session struct {
 	Agent       string
 	ID          string
@@ -31,15 +29,15 @@ type Session struct {
 }
 
 func New(s Session) Session {
-	s.Repo, s.Worktree = RepoWorktree(s.Cwd)
-	s.Status = StatusFor(s.Cwd)
-	return s
+	return NewResolver().New(s)
 }
 
 func RepoWorktree(cwd string) (string, string) {
-	if before, after, ok := strings.Cut(cwd, worktreeMarker); ok {
-		name, _, _ := strings.Cut(after, "/")
-		return filepath.Base(before), name
+	for _, marker := range worktreeMarkers {
+		if before, after, ok := strings.Cut(cwd, marker); ok {
+			name, _, _ := strings.Cut(after, "/")
+			return filepath.Base(before), name
+		}
 	}
 	return filepath.Base(cwd), ""
 }

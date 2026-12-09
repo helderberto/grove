@@ -69,10 +69,11 @@ func (c *Claude) Sessions() ([]session.Session, error) {
 	if c.cachePath != "" && (len(stale) > 0 || len(fresh) != len(cached)) {
 		saveCache(c.cachePath, fresh)
 	}
+	resolver := session.NewResolver()
 	var out []session.Session
 	for _, e := range fresh {
 		if e.Session != nil {
-			out = append(out, session.New(*e.Session))
+			out = append(out, resolver.New(*e.Session))
 		}
 	}
 	session.SortByRecent(out)

@@ -2,6 +2,7 @@ package session
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -18,6 +19,7 @@ func TestRepoWorktree(t *testing.T) {
 		{"/home/a/code/grove/", "grove", ""},
 		{"/home/a/code/grove/.claude/worktrees/feat-x", "grove", "feat-x"},
 		{"/home/a/code/grove/.claude/worktrees/feat-x/sub/dir", "grove", "feat-x"},
+		{"/home/a/code/grove/.sandcastle/worktrees/feat-y/sub", "grove", "feat-y"},
 		{"/", "/", ""},
 	}
 	for _, c := range cases {
@@ -25,6 +27,89 @@ func TestRepoWorktree(t *testing.T) {
 		assert.Equal(t, c.repo, repo, c.cwd)
 		assert.Equal(t, c.worktree, wt, c.cwd)
 	}
+}
+
+func writeFile(t *testing.T, path, content string) {
+	t.Helper()
+	require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+	require.NoError(t, os.WriteFile(path, []byte(content), 0o600))
+}
+
+func TestResolverLive(t *testing.T) {
+	root := t.TempDir()
+	main := filepath.Join(root, "app")
+	require.NoError(t, os.MkdirAll(filepath.Join(main, ".git", "worktrees", "feat"), 0o755))
+	require.NoError(t, os.MkdirAll(filepath.Join(main, "cmd", "x"), 0o755))
+	sibling := filepath.Join(root, "app-feat")
+	writeFile(t, filepath.Join(sibling, ".git"), "gitdir: "+filepath.Join(main, ".git", "worktrees", "feat")+"\n")
+	require.NoError(t, os.MkdirAll(filepath.Join(sibling, "pkg"), 0o755))
+	sand := filepath.Join(main, ".sandcastle", "worktrees", "job-1")
+	writeFile(t, filepath.Join(sand, ".git"), "gitdir: "+filepath.Join(main, ".git", "worktrees", "job-1")+"\n")
+	relative := filepath.Join(root, "rel")
+	writeFile(t, filepath.Join(relative, ".git"), "gitdir: ../app/.git/worktrees/rel\n")
+	bare := filepath.Join(root, "proj.git")
+	require.NoError(t, os.MkdirAll(bare, 0o755))
+	barewt := filepath.Join(root, "proj-wt")
+	writeFile(t, filepath.Join(barewt, ".git"), "gitdir: "+filepath.Join(bare, "worktrees", "wt")+"\n")
+	submodule := filepath.Join(main, "vendor", "lib")
+	writeFile(t, filepath.Join(submodule, ".git"), "gitdir: "+filepath.Join(main, ".git", "modules", "lib")+"\n")
+	plain := filepath.Join(root, "notes")
+	require.NoError(t, os.MkdirAll(plain, 0o755))
+	broken := filepath.Join(root, "broken")
+	writeFile(t, filepath.Join(broken, ".git"), "garbage")
+
+	cases := []struct {
+		name, cwd, repo, worktree string
+	}{
+		{"main checkout", main, "app", ""},
+		{"main subdir", filepath.Join(main, "cmd", "x"), "app", ""},
+		{"sibling linked worktree", sibling, "app", "app-feat"},
+		{"linked worktree subdir", filepath.Join(sibling, "pkg"), "app", "app-feat"},
+		{"linked worktree inside main", sand, "app", "job-1"},
+		{"relative gitdir", relative, "app", "rel"},
+		{"bare main repo", barewt, "proj", "proj-wt"},
+		{"submodule is a plain checkout", submodule, "lib", ""},
+		{"not a repo", plain, "notes", ""},
+		{"unparsable git file", broken, "broken", ""},
+	}
+	r := NewResolver()
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			s := r.New(Session{Cwd: c.cwd})
+			assert.Equal(t, c.repo, s.Repo)
+			assert.Equal(t, c.worktree, s.Worktree)
+			assert.Equal(t, StatusLive, s.Status)
+		})
+	}
+}
+
+func TestResolverGoneUsesMarkers(t *testing.T) {
+	cases := []struct {
+		cwd, repo, worktree string
+	}{
+		{"/gone/app/.claude/worktrees/feat", "app", "feat"},
+		{"/gone/app/.sandcastle/worktrees/job-1/sub", "app", "job-1"},
+		{"/gone/app-feat", "app-feat", ""},
+	}
+	r := NewResolver()
+	for _, c := range cases {
+		s := r.New(Session{Cwd: c.cwd})
+		assert.Equal(t, c.repo, s.Repo, c.cwd)
+		assert.Equal(t, c.worktree, s.Worktree, c.cwd)
+		assert.Equal(t, StatusGone, s.Status, c.cwd)
+	}
+}
+
+func TestResolverCachesPerDirectory(t *testing.T) {
+	root := t.TempDir()
+	main := filepath.Join(root, "app")
+	require.NoError(t, os.MkdirAll(filepath.Join(main, ".git"), 0o755))
+	require.NoError(t, os.MkdirAll(filepath.Join(main, "sub"), 0o755))
+	r := NewResolver()
+	assert.Equal(t, "app", r.New(Session{Cwd: filepath.Join(main, "sub")}).Repo)
+	require.NoError(t, os.RemoveAll(filepath.Join(main, ".git")))
+	assert.Equal(t, "app", r.New(Session{Cwd: filepath.Join(main, "sub")}).Repo)
+	assert.Equal(t, "app", r.New(Session{Cwd: main}).Repo)
 }
 
 func TestStatusFor(t *testing.T) {

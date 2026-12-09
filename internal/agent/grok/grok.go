@@ -39,10 +39,11 @@ func (g *Grok) Sessions() ([]session.Session, error) {
 	if err != nil {
 		return nil, err
 	}
+	resolver := session.NewResolver()
 	var out []session.Session
 	for _, dir := range dirs {
 		if s, ok := parseDir(dir); ok {
-			out = append(out, s)
+			out = append(out, resolver.New(s))
 		}
 	}
 	session.SortByRecent(out)

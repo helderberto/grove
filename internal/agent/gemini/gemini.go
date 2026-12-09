@@ -40,6 +40,7 @@ func (g *Gemini) Sessions() ([]session.Session, error) {
 		return nil, err
 	}
 	roots := projectRoots(g.root)
+	resolver := session.NewResolver()
 	var out []session.Session
 	for _, f := range files {
 		slug := filepath.Base(filepath.Dir(filepath.Dir(f)))
@@ -49,7 +50,7 @@ func (g *Gemini) Sessions() ([]session.Session, error) {
 		}
 		if s, ok := parseFile(f); ok {
 			s.Cwd = cwd
-			out = append(out, session.New(s))
+			out = append(out, resolver.New(s))
 		}
 	}
 	session.SortByRecent(out)
