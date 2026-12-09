@@ -320,10 +320,12 @@ It is read-only and local. It talks over stdio, opens no port and makes no netwo
 
 Apps that need a remote MCP server, such as ChatGPT connectors, are not supported: grove exposes nothing on the network.
 
+Run `grove mcp --help` for these steps in your terminal.
+
 Claude Code:
 
 ```sh
-claude mcp add grove -- grove mcp
+claude mcp add --scope user grove -- grove mcp
 ```
 
 Claude Desktop, in `claude_desktop_config.json`. Use the full path from `which grove` if the app can't find it:
