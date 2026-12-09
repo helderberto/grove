@@ -65,3 +65,25 @@ func TestFilterAgeTerms(t *testing.T) {
 		assert.Equal(t, c.want, ids(Filter(list, FilterOptions{Query: c.query, Now: now})), "query %q", c.query)
 	}
 }
+
+func TestFilterFileTerm(t *testing.T) {
+	t.Parallel()
+	list := []session.Session{
+		{ID: "1", Repo: "api", FirstPrompt: "a", Files: []string{"/w/api/internal/Auth.go", "/w/api/README.md"}},
+		{ID: "2", Repo: "api", FirstPrompt: "b", Files: []string{"/w/api/main.go"}},
+		{ID: "3", Repo: "api", FirstPrompt: "c"},
+	}
+	cases := []struct {
+		query string
+		want  []string
+	}{
+		{"file:auth", []string{"1"}},
+		{"file:.go", []string{"1", "2"}},
+		{"file:readme repo:api", []string{"1"}},
+		{"file:none", nil},
+		{"file:", []string{"1", "2", "3"}},
+	}
+	for _, c := range cases {
+		assert.Equal(t, c.want, ids(Filter(list, FilterOptions{Query: c.query})), "query %q", c.query)
+	}
+}

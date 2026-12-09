@@ -12,6 +12,7 @@ var fieldOf = map[string]func(session.Session) string{
 	"repo":   func(s session.Session) string { return s.Repo },
 	"agent":  func(s session.Session) string { return s.Agent },
 	"branch": func(s session.Session) string { return s.Branch },
+	"file":   func(s session.Session) string { return strings.Join(s.Files, "\n") },
 }
 
 var ageUnits = map[byte]time.Duration{
@@ -45,7 +46,7 @@ func parseAge(value string, now time.Time) (term, bool) {
 	return func(s session.Session) bool { return now.Sub(s.LastActive) > limit }, true
 }
 
-func parseQuery(query string, now time.Time) ([]term, string) {
+func parseQuery(query string, now time.Time) ([]term, []string) {
 	var terms []term
 	var rest []string
 	for word := range strings.FieldsSeq(query) {
@@ -66,7 +67,7 @@ func parseQuery(query string, now time.Time) ([]term, string) {
 			terms = append(terms, substringTerm(field, strings.ToLower(value)))
 		}
 	}
-	return terms, strings.Join(rest, "")
+	return terms, rest
 }
 
 func matchesTerms(s session.Session, terms []term) bool {

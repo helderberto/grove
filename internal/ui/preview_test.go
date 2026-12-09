@@ -86,3 +86,48 @@ func TestPreviewHighlightsLastPromptMatch(t *testing.T) {
 	match := termenv.TrueColor.Color(string(Branch.Match)).Sequence(false)
 	assert.Contains(t, last, match, "no match color in last prompt")
 }
+
+func TestPreviewFilesTouched(t *testing.T) {
+	t.Parallel()
+	files := []string{"/w/grove/a.go", "/w/grove/pkg/b.go", "/elsewhere/c.go"}
+	for i := range 8 {
+		files = append(files, "/w/grove/extra"+string(rune('a'+i))+".go")
+	}
+	list := sample()
+	list[0].Files = files
+	m, _ := press(New(list, Options{}), tea.WindowSizeMsg{Width: 100, Height: 60})
+	out := m.renderPreview(60)
+	assert.Contains(t, out, "Files touched")
+	assert.Contains(t, out, "a.go")
+	assert.Contains(t, out, "pkg/b.go")
+	assert.NotContains(t, out, "/w/grove/a.go")
+	assert.Contains(t, out, "/elsewhere/c.go")
+	assert.Contains(t, out, "+3 more")
+}
+
+func TestPreviewNoFilesSection(t *testing.T) {
+	t.Parallel()
+	assert.NotContains(t, newModel(Options{}).renderPreview(60), "Files touched")
+}
+
+func TestPreviewTranscriptSnippet(t *testing.T) {
+	prev := lipgloss.ColorProfile()
+	lipgloss.SetColorProfile(termenv.TrueColor)
+	t.Cleanup(func() { lipgloss.SetColorProfile(prev) })
+	list := sample()
+	list[0].Text = "we rotated the vault token yesterday"
+	m, _ := press(New(list, Options{}), tea.WindowSizeMsg{Width: 100, Height: 30}, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("vault")})
+	out := m.renderPreview(60)
+	assert.Contains(t, out, "Transcript")
+	_, snip, _ := strings.Cut(out, "Transcript")
+	assert.Contains(t, snip, termenv.TrueColor.Color(string(Branch.Match)).Sequence(false))
+	assert.Contains(t, snip, "token yesterday")
+}
+
+func TestPreviewNoSnippetWithoutQuery(t *testing.T) {
+	t.Parallel()
+	list := sample()
+	list[0].Text = "some text"
+	m, _ := press(New(list, Options{}), tea.WindowSizeMsg{Width: 100, Height: 30})
+	assert.NotContains(t, m.renderPreview(60), "Transcript")
+}
