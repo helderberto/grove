@@ -46,7 +46,7 @@ func (m Model) fieldLabel(f settingsField, name string) string {
 }
 
 func (m Model) themeRows() []string {
-	themes := Themes()
+	themes := m.settings.themes
 	n := min(len(themes), 10, max(m.height-12, 3))
 	start := min(max(m.settings.theme-n/2, 0), len(themes)-n)
 	var rows []string
