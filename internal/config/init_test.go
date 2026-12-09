@@ -19,5 +19,8 @@ func TestInit(t *testing.T) {
 	require.NoError(t, err)
 	assert.Contains(t, string(body), "#")
 	assert.Contains(t, string(body), "group_by_repo = false")
+	for _, want := range []string{`"auto"`, `# theme_dark = "branch"`, `# theme_light = "catppuccin-latte"`} {
+		assert.Contains(t, string(body), want)
+	}
 	assert.ErrorContains(t, Init(path), "exists", "second init")
 }

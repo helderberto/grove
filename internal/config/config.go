@@ -14,6 +14,8 @@ import (
 
 type Config struct {
 	Theme       string                       `toml:"theme"`
+	ThemeDark   string                       `toml:"theme_dark"`
+	ThemeLight  string                       `toml:"theme_light"`
 	Keymap      string                       `toml:"keymap"`
 	ShowGone    bool                         `toml:"show_gone"`
 	GroupByRepo bool                         `toml:"group_by_repo"`
@@ -21,12 +23,12 @@ type Config struct {
 }
 
 var (
-	keys    = []string{"theme", "keymap", "show_gone", "group_by_repo", "themes"}
+	keys    = []string{"theme", "theme_dark", "theme_light", "keymap", "show_gone", "group_by_repo", "themes"}
 	keymaps = []string{"default", "vim"}
 )
 
 func Default() Config {
-	return Config{Theme: "branch", Keymap: "default"}
+	return Config{Theme: "branch", ThemeDark: "branch", ThemeLight: "catppuccin-latte", Keymap: "default"}
 }
 
 func Path() (string, error) {
