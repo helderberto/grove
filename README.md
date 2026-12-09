@@ -235,6 +235,8 @@ Set `theme` in the file or pass `--theme <name>`. An unknown name exits with cod
 
 Every theme keeps text, muted, accent and match at 4.5:1 contrast or more on its background. Where an upstream palette falls short, only the muted color is adjusted.
 
+Missing your favorite? Each theme is one file in [`themes/`](themes). See [Adding a theme](CONTRIBUTING.md#adding-a-theme).
+
 #### Custom themes
 
 Define a theme in a `[themes.<name>]` table, then select it like a built-in one:
