@@ -45,8 +45,10 @@ func main() {
 			if err != nil {
 				return nil, err
 			}
-			m := ui.New(list, ui.Options{ShowGone: o.ShowGone, GroupByRepo: o.GroupByRepo, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap, Theme: o.Theme, Save: cli.SaveSettings(cfgPath),
-				Favorites: favorites, SaveFavorites: func(ids []string) error { return config.WriteFavorites(favPath, ids) }})
+			m := ui.New(list, ui.Options{
+				ShowGone: o.ShowGone, GroupByRepo: o.GroupByRepo, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap, Theme: o.Theme, Save: cli.SaveSettings(cfgPath),
+				Favorites: favorites, SaveFavorites: func(ids []string) error { return config.WriteFavorites(favPath, ids) },
+			})
 			return ui.Pick(m, ui.ProgramOptions(o.Inline)...)
 		},
 		Resume:    cli.DefaultLauncher().Resume,
