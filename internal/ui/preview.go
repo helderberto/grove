@@ -53,7 +53,7 @@ func sessionPreview(it Item, o previewOptions) string {
 		"",
 		o.Theme.section("First prompt", wrap.Render(o.Theme.highlight(s.FirstPrompt, it.Prompt, &text))),
 		"",
-		o.Theme.section("Last prompt", wrap.Render(text.Render(s.LastPrompt))),
+		o.Theme.section("Last prompt", wrap.Render(o.Theme.highlight(s.LastPrompt, it.Last, &text))),
 	}, "\n")
 }
 

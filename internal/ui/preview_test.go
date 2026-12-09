@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+	"github.com/muesli/termenv"
 )
 
 func longModel() Model {
@@ -75,5 +77,20 @@ func TestAgentColor(t *testing.T) {
 	if Branch.agentColor("codex") != Branch.AgentCodex || Branch.agentColor("grok") != Branch.AgentGrok || Branch.agentColor("claude") != Branch.AgentClaude || Branch.agentColor("copilot") != Branch.AgentCopilot ||
 		Branch.agentColor("gemini") != Branch.AgentGemini {
 		t.Error("agent colors")
+	}
+}
+
+func TestPreviewHighlightsLastPromptMatch(t *testing.T) {
+	prev := lipgloss.ColorProfile()
+	lipgloss.SetColorProfile(termenv.TrueColor)
+	t.Cleanup(func() { lipgloss.SetColorProfile(prev) })
+	list := sample()
+	list[0].LastPrompt = "rotate keys"
+	m, _ := press(New(list, Options{}), tea.WindowSizeMsg{Width: 100, Height: 30}, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("rotate")})
+	out := m.renderPreview(60)
+	_, last, _ := strings.Cut(out, "Last prompt")
+	match := termenv.TrueColor.Color(string(Branch.Match)).Sequence(false)
+	if !strings.Contains(last, match) {
+		t.Errorf("no match color in last prompt: %q", last)
 	}
 }
