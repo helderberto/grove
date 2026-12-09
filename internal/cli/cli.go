@@ -42,6 +42,7 @@ type Env struct {
 	DarkBackground func() bool
 	ChooseTheme    func(opts ui.ChooserOptions) (string, bool, error)
 	EditSettings   func(cur ui.Settings, opts ui.SettingsOptions) (ui.Settings, bool, error)
+	MCP            func(ctx context.Context) error
 }
 
 const usage = `Usage:
@@ -57,6 +58,7 @@ const usage = `Usage:
   grove themes             pick the default color theme (or "auto"), or list them when piped
   grove themes NAME        set the default color theme
   grove settings           edit settings, or print them when piped
+  grove mcp                serve sessions to AI apps over MCP (stdio, read-only)
   grove --version
 
 Flags:
@@ -102,6 +104,9 @@ func Run(ctx context.Context, args []string, env Env) int {
 	}
 	if cmd == "settings" {
 		return runSettings(cmdArgs{rest: fs.Args(), height: height}, env)
+	}
+	if cmd == "mcp" {
+		return runMCP(ctx, env)
 	}
 	if cmd != "" && cmd != "ls" && cmd != "dash" {
 		fmt.Fprintf(env.Stderr, "unknown command %q\n", cmd)

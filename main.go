@@ -19,6 +19,7 @@ import (
 	"github.com/helderberto/grove/internal/cli"
 	"github.com/helderberto/grove/internal/config"
 	"github.com/helderberto/grove/internal/git"
+	"github.com/helderberto/grove/internal/mcp"
 	"github.com/helderberto/grove/internal/session"
 	"github.com/helderberto/grove/internal/ui"
 )
@@ -67,6 +68,9 @@ func main() {
 				Dirty:  func(path string) bool { return git.Dirty(ctx, path) },
 			}), ui.ProgramOptions(false)...)
 			return cli.DashResult{Session: d.Chosen(), Search: d.Search()}, err
+		},
+		MCP: func(ctx context.Context) error {
+			return mcp.Serve(ctx, mcp.Options{Agents: agents, Version: versionFrom(version, info)})
 		},
 		ConfigPath: cfgPath,
 		IsTerminal: func() bool { return term.IsTerminal(os.Stdout.Fd()) },
