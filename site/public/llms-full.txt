@@ -1,6 +1,6 @@
 # helderberto/grove
 
-[![CI](https://github.com/helderberto/grove/actions/workflows/ci.yml/badge.svg)](https://github.com/helderberto/grove/actions/workflows/ci.yml)
+[![CI](https://github.com/helderberto/grove/actions/workflows/ci.yml/badge.svg)](https://github.com/helderberto/grove/actions/workflows/ci.yml) [![coverage](https://codecov.io/gh/helderberto/grove/graph/badge.svg)](https://codecov.io/gh/helderberto/grove)
 
 **Pick up where your coding agents left off.**
 
