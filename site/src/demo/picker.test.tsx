@@ -1,6 +1,7 @@
 import { demoSessions } from './sessions';
 import { Picker } from './picker';
-import { render, screen, within } from '@/lib/testing-library';
+import { stubColorScheme } from '@/lib/media-stub';
+import { render, screen, within, waitFor } from '@/lib/testing-library';
 
 const rows = () => within(screen.getByRole('list', { name: 'Sessions' })).queryAllByRole('button');
 const pressed = () => rows().findIndex((r) => r.getAttribute('aria-pressed') === 'true');
@@ -45,6 +46,26 @@ describe('Picker', () => {
       render(<Picker />);
       expect(themeSelect()).toHaveValue('branch');
       expect(demo().style.getPropertyValue('--accent')).toBe('');
+    });
+
+    it('defaults to catppuccin-latte in light and branch in dark', () => {
+      stubColorScheme(false);
+      const { unmount } = render(<Picker />);
+      expect(themeSelect()).toHaveValue('catppuccin-latte');
+      expect(demo()).toHaveAttribute('data-theme', 'light');
+      unmount();
+      stubColorScheme(true);
+      render(<Picker />);
+      expect(themeSelect()).toHaveValue('branch');
+      expect(demo()).toHaveAttribute('data-theme', 'dark');
+    });
+
+    it('keeps the visitor choice when the appearance changes', async () => {
+      const media = stubColorScheme(true);
+      const { user } = render(<Picker />);
+      await user.selectOptions(themeSelect(), 'nord');
+      media.setDark(false);
+      await waitFor(() => expect(themeSelect()).toHaveValue('nord'));
     });
 
     it('groups the themes by variant', () => {

@@ -1,4 +1,5 @@
-:root {
+:root,
+[data-theme='dark'] {
   --bg: #111111;
   --bg-raised: #151515;
   --panel: #1a1a1a;
@@ -16,7 +17,34 @@
   --agent-gemini: #d98bb8;
   --agent-copilot: #6cc4c0;
   --agent-grok: #a99bd9;
+  --shadow: color-mix(in srgb, var(--bg) 60%, transparent);
+  color-scheme: dark;
+}
 
+:root[data-theme='light'],
+[data-theme='light'] {
+  --bg: #fbfaf8;
+  --bg-raised: #f4f2ee;
+  --panel: #eeece6;
+  --code-bg: #e9e6df;
+  --border: #d8d4ca;
+  --selection: #fbe3d8;
+  --text: #1c1b19;
+  --text-soft: #47443e;
+  --muted: #625e56;
+  --accent: #b93a0b;
+  --match: #7a5200;
+  --live: #17703f;
+  --agent-claude: #8f4f1d;
+  --agent-codex: #25588f;
+  --agent-gemini: #9a3a72;
+  --agent-copilot: #1b6f6b;
+  --agent-grok: #5e4aa3;
+  --shadow: color-mix(in srgb, var(--text) 16%, transparent);
+  color-scheme: light;
+}
+
+:root {
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
@@ -34,10 +62,17 @@
   --page: 72.5rem;
   --measure: 47.5rem;
 
+  --header-h: 4rem;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
   --hairline: 0.0625rem solid var(--border);
 
-  color-scheme: dark;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+[id] {
+  scroll-margin-top: calc(var(--header-h) + var(--space-4));
 }
 
 * {
