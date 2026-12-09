@@ -72,8 +72,9 @@ func main() {
 		MCP: func(ctx context.Context) error {
 			return mcp.Serve(ctx, mcp.Options{Agents: agents, Version: versionFrom(version, info)})
 		},
-		ConfigPath: cfgPath,
-		IsTerminal: func() bool { return term.IsTerminal(os.Stdout.Fd()) },
+		ConfigPath:      cfgPath,
+		IsTerminal:      func() bool { return term.IsTerminal(os.Stdout.Fd()) },
+		StdinIsTerminal: func() bool { return term.IsTerminal(os.Stdin.Fd()) },
 		DarkBackground: func() bool {
 			return !term.IsTerminal(os.Stdout.Fd()) || lipgloss.HasDarkBackground()
 		},

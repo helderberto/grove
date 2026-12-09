@@ -6,6 +6,10 @@ import (
 )
 
 func runMCP(ctx context.Context, env Env) int {
+	if env.StdinIsTerminal != nil && env.StdinIsTerminal() {
+		fmt.Fprint(env.Stderr, mcpSetup)
+		return 0
+	}
 	if env.MCP == nil {
 		fmt.Fprintln(env.Stderr, "grove: mcp is not available")
 		return 1

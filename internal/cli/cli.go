@@ -28,21 +28,22 @@ const (
 )
 
 type Env struct {
-	Stdout, Stderr io.Writer
-	Agents         []agent.Agent
-	Version        string
-	Getenv         func(key string) string
-	Getwd          func() (string, error)
-	Pick           func(list []session.Session, opts PickOptions) (*session.Session, error)
-	Resume         func(cmd []string, cwd string) error
-	Worktrees      git.Lister
-	Dash           func(trees []git.Tree, opts PickOptions) (DashResult, error)
-	ConfigPath     string
-	IsTerminal     func() bool
-	DarkBackground func() bool
-	ChooseTheme    func(opts ui.ChooserOptions) (string, bool, error)
-	EditSettings   func(cur ui.Settings, opts ui.SettingsOptions) (ui.Settings, bool, error)
-	MCP            func(ctx context.Context) error
+	Stdout, Stderr  io.Writer
+	Agents          []agent.Agent
+	Version         string
+	Getenv          func(key string) string
+	Getwd           func() (string, error)
+	Pick            func(list []session.Session, opts PickOptions) (*session.Session, error)
+	Resume          func(cmd []string, cwd string) error
+	Worktrees       git.Lister
+	Dash            func(trees []git.Tree, opts PickOptions) (DashResult, error)
+	ConfigPath      string
+	IsTerminal      func() bool
+	StdinIsTerminal func() bool
+	DarkBackground  func() bool
+	ChooseTheme     func(opts ui.ChooserOptions) (string, bool, error)
+	EditSettings    func(cur ui.Settings, opts ui.SettingsOptions) (ui.Settings, bool, error)
+	MCP             func(ctx context.Context) error
 }
 
 const usage = `Usage:
@@ -58,13 +59,17 @@ const usage = `Usage:
   grove themes             pick the default color theme (or "auto"), or list them when piped
   grove themes NAME        set the default color theme
   grove settings           edit settings, or print them when piped
-  grove mcp                serve sessions to AI apps over MCP (stdio, read-only)
+  grove mcp                serve sessions to AI apps over MCP; grove mcp --help to connect
   grove --version
 
 Flags:
 `
 
 func Run(ctx context.Context, args []string, env Env) int {
+	if len(args) > 1 && args[0] == "mcp" && isHelpFlag(args[1]) {
+		fmt.Fprint(env.Stdout, mcpSetup)
+		return 0
+	}
 	var all, icons, version, inline, inRepo bool
 	var height int
 	fs := flag.NewFlagSet("grove", flag.ContinueOnError)
@@ -199,4 +204,8 @@ func pick(list []session.Session, opts PickOptions, env Env) int {
 		return 0
 	}
 	return resume(*chosen, env)
+}
+
+func isHelpFlag(arg string) bool {
+	return arg == "-h" || arg == "--help" || arg == "-help"
 }
