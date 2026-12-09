@@ -21,4 +21,5 @@ Both `make lint` and `make test` must pass before you commit.
 - No comments, except a short "why" for something non-obvious.
 - Colors only from `internal/ui/theme.go`.
 - Conventional commits, one per concern. Don't touch `.github/`.
+- A user-facing change also updates the website (`site/`): the landing copy if it changes what grove does, and the docs page for every key, flag, filter or setting. Run `/revise` on the copy you touched to keep it friendly. Before `make release`, check the site covers everything under `## [Unreleased]`.
 - Versions follow [SemVer](https://semver.org/spec/v2.0.0.html). User-facing changes go under `## [Unreleased]` in `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
