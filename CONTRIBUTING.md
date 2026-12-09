@@ -82,7 +82,15 @@ npm run format      # prettier, @helderberto/prettier-config
 
 After changing `README.md` or `CONTRIBUTING.md`, run `make site-docs` so `llms-full.txt` stays current. `make test` fails until you do.
 
-CI runs lint (gofmt, go vet, golangci-lint) and `go test -race` on Linux and macOS. Pushing a `v*` tag runs GoReleaser, which publishes binaries for macOS and Linux to a GitHub release.
+CI checks, and where they run:
+
+| Job | Pull requests | Pushes to `main` and `v*` tags |
+| --- | --- | --- |
+| `lint`: gofmt, go vet, golangci-lint at the `.tool-versions` version | Ubuntu | Ubuntu |
+| `test`: `go test -race` and a build | Ubuntu | Ubuntu and macOS |
+| `ci`: passes only when `lint` and `test` pass | Ubuntu | Ubuntu |
+
+`ci` is the one check to require in branch protection. A new push to a branch cancels its running CI. Dependabot keeps the pinned actions current. Pushing a `v*` tag runs GoReleaser, which publishes binaries for macOS and Linux to a GitHub release.
 
 Agents working through `agent-ready` issues: see [docs/agent-workflows.md](docs/agent-workflows.md).
 
