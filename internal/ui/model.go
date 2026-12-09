@@ -177,7 +177,7 @@ func (m *Model) refilter() {
 			m.visible = append(m.visible, s)
 		}
 	}
-	m.items = Filter(m.favoritesFirst(m.visible), m.input.Value())
+	m.items = Filter(m.favoritesFirst(m.visible), FilterOptions{Query: m.input.Value(), Now: m.now()})
 	m.cursor, m.offset = 0, 0
 	m.resetPreview()
 }
