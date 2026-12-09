@@ -101,22 +101,22 @@ After changing `README.md` or `CONTRIBUTING.md`, run `make site-docs` so `llms-f
 
 CI checks, and where they run:
 
-| Job | Pull requests | Pushes to `main` and `v*` tags |
+| Job | Pull requests | Pushes to `main` |
 | --- | --- | --- |
 | `lint`: gofmt, go vet, golangci-lint at the `.tool-versions` version | Ubuntu | Ubuntu |
 | `test`: `go test -race` and a build | Ubuntu | Ubuntu and macOS |
 | `ci`: passes only when `lint` and `test` pass | Ubuntu | Ubuntu |
-| `release`: GoReleaser, after `lint` and `test` | | `v*` tags only |
+| `release`: after `lint` and `test`, when `## [Unreleased]` has entries | | Ubuntu |
 
-`ci` is the one check to require in branch protection. A new push to a branch cancels its running CI. On a `v*` tag, a `release` job runs after `lint` and `test` pass: GoReleaser publishes the binaries to a GitHub release, with notes from `CHANGELOG.md`, and updates the Homebrew cask.
+`ci` is the one check the `main` ruleset requires. A new push to a pull request cancels its running CI; runs on `main` always finish.
 
-To release, on an up-to-date `main` with entries under `## [Unreleased]`:
+Releases are automatic. Every merge to `main` whose `## [Unreleased]` in `CHANGELOG.md` has entries is released by the `release` job, with [`go tool release`](https://github.com/helderberto/coding-standards/tree/main/go#release):
 
-```bash
-make release
-```
+1. `go tool release cut` picks the next version from the entries (SemVer per Keep a Changelog: `Removed` is a major bump from 1.0, `Added`, `Changed` and `Deprecated` a minor one, `Fixed` and `Security` alone a patch), moves them under it, commits `chore(release): vX.Y.Z` and tags.
+2. CI pushes the commit and tag with a deploy key that may bypass the ruleset.
+3. GoReleaser publishes the binaries to a GitHub release, with notes from `CHANGELOG.md`, and updates the Homebrew cask.
 
-It picks the next version from the entries (SemVer per Keep a Changelog: `Removed` is a major bump from 1.0, `Added`, `Changed` and `Deprecated` a minor one, `Fixed` and `Security` alone a patch), moves them under that version, commits `chore(release): vX.Y.Z`, tags and pushes. CI does the rest.
+So a pull request with a user-facing change adds its entry under `## [Unreleased]`, and merging it ships. To batch several changes into one release, merge them in one go or hold the entries back. `go tool release draft` fills `## [Unreleased]` from Conventional Commits since the last tag, for you to edit. `go tool release cut --dry-run` shows the next version.
 
 Agents working through `agent-ready` issues: see [docs/agent-workflows.md](docs/agent-workflows.md).
 

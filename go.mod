@@ -37,7 +37,7 @@ require (
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/gobwas/glob v0.2.3 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
-	github.com/helderberto/coding-standards/go v0.1.1 // indirect
+	github.com/helderberto/coding-standards/go v0.2.0 // indirect
 	github.com/kaptinlin/jsonpointer v0.4.28 // indirect
 	github.com/kaptinlin/jsonschema v0.9.10 // indirect
 	github.com/knadh/koanf/maps v0.1.3 // indirect
@@ -76,6 +76,7 @@ require (
 
 tool (
 	github.com/evilmartians/lefthook/v2
+	github.com/helderberto/coding-standards/go/cmd/release
 	github.com/helderberto/coding-standards/go/cmd/standards
 )
 
