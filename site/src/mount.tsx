@@ -1,5 +1,5 @@
 import { StrictMode, type ReactNode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import './setup';
 
 export function mount(page: ReactNode) {
@@ -7,5 +7,10 @@ export function mount(page: ReactNode) {
   if (!root) {
     throw new Error('missing #root');
   }
-  createRoot(root).render(<StrictMode>{page}</StrictMode>);
+  const tree = <StrictMode>{page}</StrictMode>;
+  if (root.hasChildNodes()) {
+    hydrateRoot(root, tree);
+  } else {
+    createRoot(root).render(tree);
+  }
 }
