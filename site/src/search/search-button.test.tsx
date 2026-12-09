@@ -5,7 +5,7 @@ describe('SearchButton', () => {
   it('opens on click and advertises the shortcut', async () => {
     const onClick = vi.fn();
     const { user } = render(<SearchButton onClick={onClick} />);
-    const button = screen.getByRole('button', { name: 'Search' });
+    const button = screen.getByRole('button', { name: /^Search/ });
     expect(button).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K');
     await user.click(button);
     expect(onClick).toHaveBeenCalledOnce();
@@ -20,5 +20,6 @@ describe('SearchButton', () => {
     vi.stubGlobal('navigator', nav);
     render(<SearchButton onClick={() => {}} />);
     expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Search ${label}` })).toBeInTheDocument();
   });
 });

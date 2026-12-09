@@ -9,18 +9,19 @@ interface Props {
 }
 
 export function SearchButton({ onClick, ref }: Readonly<Props>) {
+  const shortcut = shortcutLabel();
   return (
     <button
       ref={ref}
       type="button"
       className={styles.button}
-      aria-label="Search"
+      aria-label={`Search ${shortcut}`}
       aria-keyshortcuts="Control+K Meta+K"
       onClick={onClick}
     >
       <SearchIcon size={18} />
       <span className={styles.label}>Search</span>
-      <kbd className={styles.kbd}>{shortcutLabel()}</kbd>
+      <kbd className={styles.kbd}>{shortcut}</kbd>
     </button>
   );
 }

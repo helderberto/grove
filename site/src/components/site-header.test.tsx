@@ -20,7 +20,7 @@ describe('SiteHeader on desktop', () => {
         .map((a) => a.textContent),
     ).toEqual(['Docs', 'How it works', 'Agents', 'Changelog']);
     const cluster = [
-      screen.getByRole('button', { name: 'Search' }),
+      screen.getByRole('button', { name: /^Search/ }),
       screen.getByRole('button', { name: /^Appearance:/ }),
       screen.getByRole('link', { name: 'grove on GitHub' }),
     ];
@@ -48,7 +48,7 @@ describe('SiteHeader on mobile', () => {
     render(<SiteHeader />);
     expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
     expect(menuButton()).toHaveAttribute('aria-controls', 'mobile-menu');
-    expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Search/ })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
   });
 
@@ -105,13 +105,13 @@ describe('SiteHeader search', () => {
       expect(screen.getByRole('dialog', { name: 'Search' })).toBeInTheDocument();
       await user.keyboard('{Escape}');
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Search' })).toHaveFocus();
+      expect(screen.getByRole('button', { name: /^Search/ })).toHaveFocus();
     },
   );
 
   it('opens from the button', async () => {
     const { user } = render(<SiteHeader />);
-    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await user.click(screen.getByRole('button', { name: /^Search/ }));
     expect(screen.getByRole('combobox', { name: 'Search grove' })).toHaveFocus();
   });
 
