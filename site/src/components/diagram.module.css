@@ -1,0 +1,77 @@
+.figure {
+  margin: var(--space-5) 0;
+}
+.scroll {
+  overflow-x: auto;
+  border: var(--hairline);
+  border-radius: var(--radius-m);
+  background: var(--bg-raised);
+  padding: var(--space-4);
+}
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 76rem;
+}
+.caption {
+  margin: var(--space-3) 0 0;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+  max-width: var(--measure);
+}
+.boundary {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.box {
+  fill: var(--panel);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.boxAccent {
+  stroke: var(--accent);
+}
+.boxDashed {
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+}
+.title {
+  fill: var(--text);
+  font: 600 18px var(--font-sans);
+}
+.sub {
+  fill: var(--text-soft);
+  font: 400 14px var(--font-mono);
+}
+.label {
+  fill: var(--text-soft);
+  font: 400 13px var(--font-sans);
+}
+.labelAccent {
+  fill: var(--accent);
+}
+.eyebrow {
+  letter-spacing: 0.04em;
+}
+.arrow {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arrowAccent {
+  stroke: var(--accent);
+}
+.arrowDashed {
+  stroke-dasharray: 6 6;
+}
+.head {
+  fill: var(--muted);
+}
+.headAccent {
+  fill: var(--accent);
+}
