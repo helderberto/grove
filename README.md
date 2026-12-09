@@ -6,6 +6,8 @@
 
 **Pick up where your coding agents left off.**
 
+Website and full docs: [grove-cli.vercel.app](https://grove-cli.vercel.app)
+
 Find and resume your AI coding agent sessions across git worktrees, from the terminal. A grove is a small group of trees growing together. Your git worktrees are the trees, and grove lets you see them all and step back into any of them.
 
 Resuming the right session in the right worktree is painful. `claude --resume` only lists sessions scoped to the current project, so you `cd` around and guess. grove lists every session in one fuzzy picker and resumes the one you choose, in the right directory.
