@@ -18,11 +18,16 @@ func (m Model) settingsOverlay() string {
 	if s.showGone {
 		gone = "on"
 	}
+	grouped := "off"
+	if s.group {
+		grouped = "on"
+	}
 	lines := []string{title.Render("Settings"), "", m.fieldLabel(themeField, "Theme")}
 	lines = append(lines, m.themeRows()...)
 	lines = append(lines, "",
 		m.fieldLabel(keymapField, "Keymap")+value.Render(keymapName(s.vim)),
 		m.fieldLabel(goneField, "Show gone")+value.Render(gone),
+		m.fieldLabel(groupField, "Group by repo")+value.Render(grouped),
 		"", m.settingsHint(),
 	)
 	return lipgloss.NewStyle().
@@ -33,7 +38,7 @@ func (m Model) settingsOverlay() string {
 }
 
 func (m Model) fieldLabel(f settingsField, name string) string {
-	style := lipgloss.NewStyle().Foreground(m.theme.Muted).Width(12)
+	style := lipgloss.NewStyle().Foreground(m.theme.Muted).Width(15)
 	if m.settings.field == f {
 		return style.Foreground(m.theme.Accent).Bold(true).Render("› " + name)
 	}

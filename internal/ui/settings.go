@@ -6,9 +6,10 @@ import (
 )
 
 type Settings struct {
-	Theme    string
-	Keymap   string
-	ShowGone bool
+	Theme       string
+	Keymap      string
+	ShowGone    bool
+	GroupByRepo bool
 }
 
 type settingsField int
@@ -17,6 +18,7 @@ const (
 	themeField settingsField = iota
 	keymapField
 	goneField
+	groupField
 	fieldCount
 )
 
@@ -26,6 +28,7 @@ type settingsState struct {
 	theme    int
 	vim      bool
 	showGone bool
+	group    bool
 	prev     Theme
 }
 
@@ -46,7 +49,7 @@ var settingsKeys = struct {
 }
 
 func (m *Model) openSettings() {
-	m.settings = settingsState{open: true, vim: m.vim, showGone: m.showGone, prev: m.theme}
+	m.settings = settingsState{open: true, vim: m.vim, showGone: m.showGone, group: m.group, prev: m.theme}
 	for i, t := range Themes() {
 		if t.Name == m.theme.Name {
 			m.settings.theme = i
@@ -73,8 +76,10 @@ func (m Model) handleSettingsKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 		m.moveTheme(msg)
 	case key.Matches(msg, k.Toggle) && s.field == keymapField:
 		s.vim = !s.vim
-	case key.Matches(msg, k.Toggle):
+	case key.Matches(msg, k.Toggle) && s.field == goneField:
 		s.showGone = !s.showGone
+	case key.Matches(msg, k.Toggle):
+		s.group = !s.group
 	}
 	return m, nil, true
 }
@@ -99,14 +104,14 @@ func (m Model) applySettings() (Model, tea.Cmd, bool) {
 	s := m.settings
 	m.settings.open = false
 	m.setKeymap(s.vim)
-	if m.showGone != s.showGone {
-		m.showGone = s.showGone
+	if m.showGone != s.showGone || m.group != s.group {
+		m.showGone, m.group = s.showGone, s.group
 		m.refilter()
 	}
 	if m.save == nil {
 		return m, nil, true
 	}
-	save, out := m.save, Settings{Theme: m.theme.Name, Keymap: keymapName(s.vim), ShowGone: s.showGone}
+	save, out := m.save, Settings{Theme: m.theme.Name, Keymap: keymapName(s.vim), ShowGone: s.showGone, GroupByRepo: s.group}
 	return m, func() tea.Msg { return settingsSavedMsg{err: save(out)} }, true
 }
 

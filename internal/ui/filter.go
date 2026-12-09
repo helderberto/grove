@@ -16,6 +16,9 @@ type Item struct {
 	Branch   []int
 	Prompt   []int
 	Last     []int
+	Header   bool
+	Group    string
+	Count    int
 }
 
 type haystack []session.Session

@@ -20,6 +20,9 @@ func (m Model) renderList(l layout) string {
 }
 
 func (m Model) renderRow(it Item, selected bool, width int) string {
+	if it.Header {
+		return m.renderHeader(it, width)
+	}
 	base := lipgloss.NewStyle().Foreground(m.theme.Text)
 	muted := lipgloss.NewStyle().Foreground(m.theme.Muted)
 	marker := " "

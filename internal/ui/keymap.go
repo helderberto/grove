@@ -7,6 +7,7 @@ type keyMap struct {
 	Up             key.Binding
 	Down           key.Binding
 	ToggleGone     key.Binding
+	ToggleGroup    key.Binding
 	ToggleFavorite key.Binding
 	ScrollDown     key.Binding
 	ScrollUp       key.Binding
@@ -22,6 +23,7 @@ func newKeyMap() keyMap {
 		Down:           key.NewBinding(key.WithKeys("down", "ctrl+n"), key.WithHelp("↓", "down")),
 		ToggleFavorite: key.NewBinding(key.WithKeys("ctrl+f"), key.WithHelp("ctrl+f", "favorite")),
 		ToggleGone:     key.NewBinding(key.WithKeys("ctrl+a"), key.WithHelp("ctrl+a", "show gone")),
+		ToggleGroup:    key.NewBinding(key.WithKeys("ctrl+g"), key.WithHelp("ctrl+g", "group")),
 		ScrollDown:     key.NewBinding(key.WithKeys("ctrl+d"), key.WithHelp("ctrl+d", "preview down")),
 		ScrollUp:       key.NewBinding(key.WithKeys("ctrl+u"), key.WithHelp("ctrl+u", "preview up")),
 		Quit:           key.NewBinding(key.WithKeys("ctrl+c", "esc"), key.WithHelp("esc", "quit")),
