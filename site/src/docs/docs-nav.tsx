@@ -11,7 +11,7 @@ const currentHash = () => location.hash.slice(1);
 
 export function DocsNav() {
   const active = useSyncExternalStore(subscribe, currentHash, () => '');
-  const wide = useMediaQuery('(min-width: 48rem)');
+  const wide = useMediaQuery('(min-width: 48rem)', false);
   return (
     <nav aria-label="Documentation" className={styles.nav}>
       <details open={wide} className={styles.toc}>

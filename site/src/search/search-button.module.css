@@ -1,0 +1,47 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: var(--hairline);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text-soft);
+  font: 0.9375rem var(--font-sans);
+  cursor: pointer;
+  transition:
+    color 0.15s var(--ease),
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease);
+}
+.button:hover {
+  color: var(--text);
+  background: var(--panel);
+}
+.kbd {
+  padding: 0.0625rem var(--space-2);
+  border-radius: 0.375rem;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.label,
+.kbd {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .button {
+    min-width: 11.5rem;
+    justify-content: flex-start;
+  }
+  .label {
+    display: inline;
+  }
+  .kbd {
+    display: inline;
+    margin-left: auto;
+  }
+}

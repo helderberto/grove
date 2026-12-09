@@ -123,6 +123,13 @@
 .age {
   color: var(--muted);
 }
+.row[aria-pressed='true'] .text,
+.row[aria-pressed='true'] .age {
+  color: var(--text);
+}
+.swatch {
+  margin-right: 0.375rem;
+}
 .preview {
   flex: 2 1 18rem;
   min-width: 0;

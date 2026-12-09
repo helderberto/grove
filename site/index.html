@@ -16,6 +16,21 @@
     />
     <meta property="og:title" content="grove" />
     <meta property="og:description" content="Pick up where your coding agents left off." />
+    <script>
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('grove-appearance');
+        } catch (e) {}
+        var dark =
+          stored === 'dark' ||
+          (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', dark ? '#111111' : '#fbfaf8');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,6 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="grove">
-  <rect width="32" height="32" rx="8" fill="#111111"/>
-  <path d="M14 27 L14 7" stroke="#EDEDED" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M14 19 C14 14 22 14 22 9" fill="none" stroke="#FF6A3D" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="22" cy="8" r="3.5" fill="#FF6A3D"/>
+  <style>
+    .bg { fill: #FBFAF8; }
+    .trunk { stroke: #1C1B19; }
+    .branch { stroke: #B93A0B; }
+    .leaf { fill: #B93A0B; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #111111; }
+      .trunk { stroke: #EDEDED; }
+      .branch { stroke: #FF6A3D; }
+      .leaf { fill: #FF6A3D; }
+    }
+  </style>
+  <rect class="bg" width="32" height="32" rx="8"/>
+  <path class="trunk" d="M14 27 L14 7" stroke-width="3.5" stroke-linecap="round"/>
+  <path class="branch" d="M14 19 C14 14 22 14 22 9" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+  <circle class="leaf" cx="22" cy="8" r="3.5"/>
 </svg>

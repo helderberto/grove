@@ -74,12 +74,12 @@
   font-size: 1.875rem;
   letter-spacing: -0.025em;
   line-height: 1.2;
-  scroll-margin-top: var(--space-5);
+  scroll-margin-top: calc(var(--header-h) + var(--space-4));
 }
 .doc h3 {
   margin: 2.25rem 0 var(--space-3);
   font-size: 1.25rem;
-  scroll-margin-top: var(--space-5);
+  scroll-margin-top: calc(var(--header-h) + var(--space-4));
 }
 .doc p {
   margin: 0 0 var(--space-4);
@@ -195,9 +195,9 @@
 @media (min-width: 48rem) {
   .nav {
     position: sticky;
-    top: 0;
+    top: var(--header-h);
     align-self: flex-start;
-    max-height: 100vh;
+    max-height: calc(100vh - var(--header-h));
     overflow-y: auto;
   }
   .toc > summary {

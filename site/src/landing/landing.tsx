@@ -78,7 +78,7 @@ export function Landing() {
 
         <LearnFromSessions />
 
-        <section aria-labelledby="install-h" className={layout.band}>
+        <section id="install" aria-labelledby="install-h" className={layout.band}>
           <div className={`${layout.wrap} ${styles.section} ${styles.split}`}>
             <div>
               <h2 id="install-h">Install</h2>

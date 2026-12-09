@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { agentById } from '@/data/agents';
 import { branch, themes } from '@/data/themes';
+import { useAppearance } from '@/lib/appearance';
 import styles from './picker.module.css';
 import { filterSessions } from './filter';
 import { PickerPreview } from './picker-preview';
@@ -9,13 +10,18 @@ import { demoSessions } from './sessions';
 import { ThemeSelect } from './theme-select';
 import { useThemeVars } from './use-theme-vars';
 
+const latte = themes.find((t) => t.name === 'catppuccin-latte') ?? branch;
+
 export function Picker() {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(0);
   const matches = filterSessions([...demoSessions], query);
   const cursor = Math.min(selected, Math.max(matches.length - 1, 0));
   const current = matches[cursor]?.session;
-  const [theme, setTheme] = useState(branch);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const { scheme } = useAppearance();
+  const fallback = scheme === 'light' ? latte : branch;
+  const theme = themes.find((t) => t.name === chosen) ?? fallback;
   const rootRef = useRef<HTMLDivElement>(null);
   useThemeVars(rootRef, theme);
 
@@ -31,16 +37,18 @@ export function Picker() {
   };
 
   return (
-    <div ref={rootRef} role="group" aria-label="Picker demo" className={styles.picker}>
+    <div
+      ref={rootRef}
+      data-theme={theme.variant}
+      role="group"
+      aria-label="Picker demo"
+      className={styles.picker}
+    >
       <div className={styles.headRow}>
         <p className={styles.head}>
           grove · {demoSessions.length} live · 0 gone (hidden) · all agents
         </p>
-        <ThemeSelect
-          themes={themes}
-          value={theme.name}
-          onChange={(name) => setTheme(themes.find((t) => t.name === name) ?? theme)}
-        />
+        <ThemeSelect themes={themes} value={theme.name} onChange={setChosen} />
       </div>
       <div className={styles.prompt}>
         <label htmlFor="demo-query">&gt;</label>

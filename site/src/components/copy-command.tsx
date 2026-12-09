@@ -1,45 +1,67 @@
 import { useEffect, useState } from 'react';
 import styles from './copy-command.module.css';
+import { CheckIcon, CopyIcon } from './icons';
 
 interface Props {
   command: string;
   resetAfterMs?: number;
+  shell?: boolean;
+  name?: string;
 }
 
-const State = { idle: 'Copy', copied: 'Copied', manual: 'Select and copy' } as const;
-type State = (typeof State)[keyof typeof State];
+type Status = 'idle' | 'copied' | 'manual';
 
-export function CopyCommand({ command, resetAfterMs = 2000 }: Readonly<Props>) {
-  const [label, setLabel] = useState<State>(State.idle);
+const tips: Readonly<Record<Status, string>> = {
+  idle: '',
+  copied: 'Copied',
+  manual: 'Select and copy',
+};
+
+export function CopyCommand({ command, resetAfterMs = 2000, shell = true, name }: Readonly<Props>) {
+  const [status, setStatus] = useState<Status>('idle');
 
   useEffect(() => {
-    if (label !== State.copied) {
+    if (status !== 'copied') {
       return undefined;
     }
-    const timer = setTimeout(() => setLabel(State.idle), resetAfterMs);
+    const timer = setTimeout(() => setStatus('idle'), resetAfterMs);
     return () => clearTimeout(timer);
-  }, [label, resetAfterMs]);
+  }, [status, resetAfterMs]);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(command);
-      setLabel(State.copied);
+      setStatus('copied');
     } catch {
-      setLabel(State.manual);
+      setStatus('manual');
     }
   };
 
+  const idleName = name ? `Copy ${name}` : 'Copy';
+
   return (
-    <div className={styles.copy}>
+    <div className={shell ? styles.copy : `${styles.copy} ${styles.text}`}>
       <code>
-        <span className={styles.prompt}>$ </span>
+        {shell && <span className={styles.prompt}>$ </span>}
         {command}
       </code>
-      <button type="button" onClick={copy}>
-        {label}
+      <button
+        type="button"
+        className={styles.button}
+        data-state={status}
+        aria-label={tips[status] || idleName}
+        onClick={copy}
+      >
+        <span className={styles.icons} aria-hidden="true">
+          <CopyIcon size={18} />
+          <CheckIcon size={18} />
+        </span>
+        <span className={styles.tip} aria-hidden="true">
+          {tips[status]}
+        </span>
       </button>
       <span role="status" className={styles.hidden}>
-        {label === State.idle ? '' : label}
+        {tips[status]}
       </span>
     </div>
   );

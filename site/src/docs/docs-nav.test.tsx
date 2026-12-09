@@ -1,3 +1,4 @@
+import { renderToString } from 'react-dom/server';
 import { DocsNav } from './docs-nav';
 import { render, screen } from '@/lib/testing-library';
 
@@ -22,5 +23,9 @@ describe('DocsNav', () => {
     expect(screen.getByRole('link', { name: 'Flags' })).not.toBeVisible();
     await user.click(screen.getByText('On this page'));
     expect(screen.getByRole('link', { name: 'Flags' })).toBeVisible();
+  });
+
+  it('prerenders folded, so a phone keeps its layout after hydration', () => {
+    expect(renderToString(<DocsNav />)).not.toMatch(/<details[^>]*\bopen\b/);
   });
 });

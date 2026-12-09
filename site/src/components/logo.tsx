@@ -18,8 +18,8 @@ export function Logo() {
       />
       <circle cx="36" cy="40" r="8" fill="var(--muted)" />
       <circle cx="84" cy="28" r="9" fill="var(--accent)" />
-      <path d="M60 104 L60 20" stroke="var(--text)" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="60" cy="16" r="8" fill="var(--text)" />
+      <path d="M60 104 L60 20" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="60" cy="16" r="8" fill="currentColor" />
     </svg>
   );
 }
