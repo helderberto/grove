@@ -31,7 +31,8 @@ export function Landing() {
         <section aria-label="Try the picker" className={`${layout.wrap} ${styles.demo}`}>
           <Picker />
           <p className={styles.caption}>
-            A working demo with sample sessions. Type in it, or use the arrow keys.
+            A working demo with sample sessions. Type in it, use the arrow keys, or try another
+            theme.
           </p>
         </section>
 

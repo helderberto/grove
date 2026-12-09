@@ -1,36 +1,90 @@
-export interface ThemeColors {
-  bg: string;
-  text: string;
-  accent: string;
-  match: string;
-}
+export type ThemeVariant = 'dark' | 'light';
+
+export const colorRoles = [
+  'bg',
+  'panel',
+  'border',
+  'selection',
+  'text',
+  'muted',
+  'accent',
+  'match',
+  'live',
+  'stale',
+  'gone',
+  'agentClaude',
+  'agentCodex',
+  'agentCopilot',
+  'agentGemini',
+  'agentGrok',
+] as const;
+
+export type ColorRole = (typeof colorRoles)[number];
+
+export type ThemeColors = Record<ColorRole, string>;
 
 export interface ThemeInfo {
   name: string;
   source: string;
+  variant: ThemeVariant;
   colors: ThemeColors;
 }
 
-const branch: ThemeInfo = {
+export const branch: ThemeInfo = {
   name: 'branch',
   source: 'https://github.com/helderberto/grove',
-  colors: { bg: '#111111', text: '#EDEDED', accent: '#FF6A3D', match: '#FFD166' },
+  variant: 'dark',
+  colors: {
+    bg: '#111111',
+    panel: '#1A1A1A',
+    border: '#2E2E2E',
+    selection: '#2A1A14',
+    text: '#EDEDED',
+    muted: '#8A8A8A',
+    accent: '#FF6A3D',
+    match: '#FFD166',
+    live: '#4CC38A',
+    stale: '#F2A93B',
+    gone: '#8A8A8A',
+    agentClaude: '#D99A6C',
+    agentCodex: '#7FA8D9',
+    agentCopilot: '#6CC4C0',
+    agentGemini: '#D98BB8',
+    agentGrok: '#A99BD9',
+  },
 };
 
 function value(body: string, key: string): string {
   return new RegExp(`^${key}\\s*=\\s*"([^"]*)"`, 'm').exec(body)?.[1] ?? '';
 }
 
+function colorsFrom(body: string): ThemeColors {
+  return {
+    bg: value(body, 'bg'),
+    panel: value(body, 'panel'),
+    border: value(body, 'border'),
+    selection: value(body, 'selection'),
+    text: value(body, 'text'),
+    muted: value(body, 'muted'),
+    accent: value(body, 'accent'),
+    match: value(body, 'match'),
+    live: value(body, 'live'),
+    stale: value(body, 'stale'),
+    gone: value(body, 'gone'),
+    agentClaude: value(body, 'agent_claude'),
+    agentCodex: value(body, 'agent_codex'),
+    agentCopilot: value(body, 'agent_copilot'),
+    agentGemini: value(body, 'agent_gemini'),
+    agentGrok: value(body, 'agent_grok'),
+  };
+}
+
 export function parseTheme(path: string, body: string): ThemeInfo {
   return {
     name: path.replace(/^.*\//, '').replace(/\.toml$/, ''),
     source: value(body, 'source'),
-    colors: {
-      bg: value(body, 'bg'),
-      text: value(body, 'text'),
-      accent: value(body, 'accent'),
-      match: value(body, 'match'),
-    },
+    variant: value(body, 'variant') === 'light' ? 'light' : 'dark',
+    colors: colorsFrom(body),
   };
 }
 

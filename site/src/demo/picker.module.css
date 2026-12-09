@@ -5,10 +5,34 @@
   padding: 1.25rem 1.375rem;
   font: 0.875rem/1.7 var(--font-mono);
   box-shadow: 0 1.5rem 3.75rem color-mix(in srgb, var(--bg) 60%, transparent);
+  --hairline: 0.0625rem solid var(--border);
+}
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
 }
 .head {
   margin: 0;
   color: var(--muted);
+}
+.theme {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.theme select {
+  min-height: 2.75rem;
+  background: var(--bg-raised);
+  color: var(--text);
+  border: var(--hairline);
+  border-radius: var(--radius-s);
+  padding: 0 var(--space-2);
+  font: inherit;
 }
 .prompt {
   display: flex;

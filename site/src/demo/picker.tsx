@@ -1,10 +1,13 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { agentById } from '@/data/agents';
+import { branch, themes } from '@/data/themes';
 import styles from './picker.module.css';
 import { filterSessions } from './filter';
 import { PickerPreview } from './picker-preview';
 import { PickerRow } from './picker-row';
 import { demoSessions } from './sessions';
+import { ThemeSelect } from './theme-select';
+import { useThemeVars } from './use-theme-vars';
 
 export function Picker() {
   const [query, setQuery] = useState('');
@@ -12,6 +15,9 @@ export function Picker() {
   const matches = filterSessions([...demoSessions], query);
   const cursor = Math.min(selected, Math.max(matches.length - 1, 0));
   const current = matches[cursor]?.session;
+  const [theme, setTheme] = useState(branch);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useThemeVars(rootRef, theme);
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
@@ -25,10 +31,17 @@ export function Picker() {
   };
 
   return (
-    <div className={styles.picker}>
-      <p className={styles.head}>
-        grove · {demoSessions.length} live · 0 gone (hidden) · all agents
-      </p>
+    <div ref={rootRef} role="group" aria-label="Picker demo" className={styles.picker}>
+      <div className={styles.headRow}>
+        <p className={styles.head}>
+          grove · {demoSessions.length} live · 0 gone (hidden) · all agents
+        </p>
+        <ThemeSelect
+          themes={themes}
+          value={theme.name}
+          onChange={(name) => setTheme(themes.find((t) => t.name === name) ?? theme)}
+        />
+      </div>
       <div className={styles.prompt}>
         <label htmlFor="demo-query">&gt;</label>
         <input
