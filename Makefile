@@ -12,7 +12,7 @@ vet:
 	go vet ./...
 
 fmt:
-	gofmt -w .
+	golangci-lint fmt ./...
 
 lint:
 	@test -z "$$(gofmt -l .)" || { gofmt -l .; exit 1; }
