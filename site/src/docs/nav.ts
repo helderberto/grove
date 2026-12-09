@@ -26,6 +26,7 @@ export const nav: readonly NavGroup[] = [
       ['dashboard', 'Dashboard'],
       ['inline', 'Inline mode'],
       ['mcp', 'Use from your AI app'],
+      ['learn', 'Learn from your sessions'],
     ],
   },
   {
