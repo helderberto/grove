@@ -1,3 +1,4 @@
+import { renderToString } from 'react-dom/server';
 import { useMediaQuery } from './use-media-query';
 import { render, screen } from '@/lib/testing-library';
 
@@ -17,5 +18,15 @@ describe('useMediaQuery', () => {
     }));
     render(<Probe />);
     expect(screen.getByText(text)).toBeInTheDocument();
+  });
+
+  it.each([
+    [undefined, 'wide'],
+    [false, 'narrow'],
+  ])('prerenders with serverValue=%s as %s', (serverValue, text) => {
+    function Server() {
+      return <p>{useMediaQuery('(min-width: 48rem)', serverValue) ? 'wide' : 'narrow'}</p>;
+    }
+    expect(renderToString(<Server />)).toContain(text);
   });
 });
