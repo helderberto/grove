@@ -6,7 +6,7 @@ const subscribe = (onChange: () => void) => {
   window.addEventListener('hashchange', onChange);
   return () => window.removeEventListener('hashchange', onChange);
 };
-const currentHash = () => window.location.hash.slice(1);
+const currentHash = () => location.hash.slice(1);
 
 export function DocsNav() {
   const active = useSyncExternalStore(subscribe, currentHash, () => '');
