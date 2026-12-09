@@ -40,9 +40,10 @@ export function LearningDiagram() {
           y={200}
           width={240}
           height={104}
-          title="It proposes AGENTS.md lines"
+          title="Proposes AGENTS.md lines"
           lines={['you review the diff']}
           tone="accent"
+          compact
         />
         <Arrow prefix="learn" d="M304 252 L419 252" />
         <Arrow prefix="learn" d="M664 252 L779 252" />

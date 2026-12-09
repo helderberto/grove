@@ -36,7 +36,7 @@ export function LearningStacked({ label }: Readonly<{ label: string }>) {
         y={472}
         width={252}
         height={96}
-        title="It proposes AGENTS.md lines"
+        title="Proposes AGENTS.md lines"
         lines={['you review the diff']}
         tone="accent"
         compact

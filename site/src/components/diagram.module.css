@@ -1,5 +1,6 @@
 .figure {
   margin: var(--space-5) 0;
+  container-type: inline-size;
 }
 .svg {
   display: block;
@@ -11,7 +12,7 @@
   max-width: 24rem;
   margin-inline: auto;
 }
-@media (max-width: 48rem) {
+@container (max-width: 70rem) {
   .wide {
     display: none;
   }
@@ -52,11 +53,11 @@
 }
 .sub {
   fill: var(--text-soft);
-  font: 400 14px var(--font-mono);
+  font: 400 15px var(--font-mono);
 }
 .label {
   fill: var(--text-soft);
-  font: 400 13px var(--font-sans);
+  font: 400 16px var(--font-sans);
 }
 .labelAccent {
   fill: var(--accent);

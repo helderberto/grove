@@ -5,7 +5,7 @@ describe('LearningStacked', () => {
   it('names the drawing and shows the four steps', () => {
     render(<LearningStacked label="Stacked loop" />);
     expect(screen.getByRole('img', { name: 'Stacked loop' })).toBeInTheDocument();
-    ['Your sessions', 'It spots patterns', 'It proposes AGENTS.md lines'].forEach((t) => {
+    ['Your sessions', 'It spots patterns', 'Proposes AGENTS.md lines'].forEach((t) => {
       expect(screen.getByText(t)).toBeInTheDocument();
     });
   });
