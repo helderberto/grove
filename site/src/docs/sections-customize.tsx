@@ -22,7 +22,9 @@ export function SectionsCustomize() {
         <span className={styles.comment}>
           # Show sessions whose directory is gone. The --all flag overrides it.
         </span>
-        {'\nshow_gone = false'}
+        {'\nshow_gone = false\n\n'}
+        <span className={styles.comment}># Group the picker by project. Toggle with ctrl+g.</span>
+        {'\ngroup_by_repo = false'}
       </pre>
       <p>
         Saving from the settings popup rewrites only the changed lines, keeps your comments, and

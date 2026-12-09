@@ -20,6 +20,7 @@ export const nav: readonly NavGroup[] = [
       ['vim', 'Vim keymap'],
       ['filtering', 'Filtering'],
       ['favorites', 'Favorites'],
+      ['grouping', 'Grouping by repo'],
       ['settings', 'Settings popup'],
       ['dashboard', 'Dashboard'],
       ['inline', 'Inline mode'],

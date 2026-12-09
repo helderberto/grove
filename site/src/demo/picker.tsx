@@ -41,7 +41,7 @@ export function Picker() {
             setSelected(0);
           }}
           onKeyDown={onKey}
-          placeholder="type to filter, or try repo:api, agent:codex"
+          placeholder="type to filter, or try repo:api, age:<1d"
           autoComplete="off"
           spellCheck={false}
         />
