@@ -34,7 +34,7 @@ func withConfig(t *testing.T, h *harness, body string) {
 func TestConfigPath(t *testing.T) {
 	h := newHarness()
 	withConfig(t, h, "")
-	if code := Run([]string{"config", "path"}, h.env); code != 0 || strings.TrimSpace(h.out.String()) != h.env.ConfigPath {
+	if code := Run(t.Context(), []string{"config", "path"}, h.env); code != 0 || strings.TrimSpace(h.out.String()) != h.env.ConfigPath {
 		t.Errorf("code %d out %q want %q", code, h.out.String(), h.env.ConfigPath)
 	}
 }
@@ -42,7 +42,7 @@ func TestConfigPath(t *testing.T) {
 func TestConfigInit(t *testing.T) {
 	h := newHarness()
 	withConfig(t, h, "")
-	if code := Run([]string{"config", "init"}, h.env); code != 0 {
+	if code := Run(t.Context(), []string{"config", "init"}, h.env); code != 0 {
 		t.Fatalf("code %d: %s", code, h.errOut.String())
 	}
 	if !strings.Contains(h.out.String(), h.env.ConfigPath) {
@@ -51,7 +51,7 @@ func TestConfigInit(t *testing.T) {
 	if _, err := os.Stat(h.env.ConfigPath); err != nil {
 		t.Fatal(err)
 	}
-	if code := Run([]string{"config", "init"}, h.env); code != 1 || !strings.Contains(h.errOut.String(), "exists") {
+	if code := Run(t.Context(), []string{"config", "init"}, h.env); code != 1 || !strings.Contains(h.errOut.String(), "exists") {
 		t.Errorf("second init: code %d err %q", code, h.errOut.String())
 	}
 }
@@ -59,7 +59,7 @@ func TestConfigInit(t *testing.T) {
 func TestConfigUnknownSubcommand(t *testing.T) {
 	for _, args := range [][]string{{"config"}, {"config", "nope"}} {
 		h := newHarness()
-		if code := Run(args, h.env); code != 2 {
+		if code := Run(t.Context(), args, h.env); code != 2 {
 			t.Errorf("%v: code %d", args, code)
 		}
 	}
@@ -73,7 +73,7 @@ func TestInvalidConfigExits2(t *testing.T) {
 	for _, c := range cases {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 		withConfig(t, h, c.body)
-		if code := Run([]string{"ls"}, h.env); code != 2 || !strings.Contains(h.errOut.String(), c.want) {
+		if code := Run(t.Context(), []string{"ls"}, h.env); code != 2 || !strings.Contains(h.errOut.String(), c.want) {
 			t.Errorf("%q: code %d err %q", c.body, code, h.errOut.String())
 		}
 	}
@@ -94,7 +94,7 @@ func TestShowGonePrecedence(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{gone, live}})
 			withConfig(t, h, c.body)
-			if code := Run(c.args, h.env); code != 0 {
+			if code := Run(t.Context(), c.args, h.env); code != 0 {
 				t.Fatalf("code %d: %s", code, h.errOut.String())
 			}
 			if got := len(strings.Split(strings.TrimSpace(h.out.String()), "\n")); got != c.want {
@@ -107,7 +107,7 @@ func TestShowGonePrecedence(t *testing.T) {
 func TestPickerShowGoneFromConfig(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	withConfig(t, h, "show_gone = true\n")
-	Run(nil, h.env)
+	Run(t.Context(), nil, h.env)
 	if !h.picked.opts.ShowGone {
 		t.Error("showGone should be true")
 	}
@@ -121,7 +121,7 @@ func TestPickerGroupByRepoFromConfig(t *testing.T) {
 	for _, c := range cases {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 		withConfig(t, h, c.body)
-		Run(nil, h.env)
+		Run(t.Context(), nil, h.env)
 		if h.picked.opts.GroupByRepo != c.want {
 			t.Errorf("%q: got %v", c.body, h.picked.opts.GroupByRepo)
 		}
@@ -136,7 +136,7 @@ func TestPickerKeymapFromConfig(t *testing.T) {
 	for _, c := range cases {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 		withConfig(t, h, c.body)
-		Run(nil, h.env)
+		Run(t.Context(), nil, h.env)
 		if h.picked.opts.Keymap != c.want {
 			t.Errorf("%q: keymap %q", c.body, h.picked.opts.Keymap)
 		}

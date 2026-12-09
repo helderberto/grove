@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"path/filepath"
 
 	"github.com/helderberto/grove/internal/git"
@@ -12,8 +13,8 @@ type hereEnv struct {
 	worktrees git.Lister
 }
 
-func here(list []session.Session, env hereEnv) []session.Session {
-	trees, err := env.worktrees(env.cwd)
+func here(ctx context.Context, list []session.Session, env hereEnv) []session.Session {
+	trees, err := env.worktrees(ctx, env.cwd)
 	if err != nil || len(trees) == 0 {
 		trees = []git.Worktree{{Path: filepath.Clean(env.cwd)}}
 	}

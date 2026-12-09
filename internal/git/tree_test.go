@@ -1,6 +1,7 @@
 package git
 
 import (
+	"context"
 	"errors"
 	"reflect"
 	"testing"
@@ -14,7 +15,7 @@ func fakeLister(calls *[]string) Lister {
 		{Path: "/synthetic/app/.claude/worktrees/feat", Branch: "feat"},
 		{Path: "/synthetic/app-wt/idle", Branch: "idle"},
 	}
-	return func(dir string) ([]Worktree, error) {
+	return func(_ context.Context, dir string) ([]Worktree, error) {
 		*calls = append(*calls, dir)
 		if contains("/synthetic/app", dir) {
 			return repo, nil
@@ -30,7 +31,7 @@ func TestTrees(t *testing.T) {
 	again := session.Session{ID: "4", Repo: "app", Cwd: "/synthetic/app"}
 	plainAgain := session.Session{ID: "5", Repo: "notes", Cwd: "/synthetic/notes/"}
 	var calls []string
-	got := Trees([]session.Session{feat, root, plain, again, plainAgain}, fakeLister(&calls))
+	got := Trees(t.Context(), []session.Session{feat, root, plain, again, plainAgain}, fakeLister(&calls))
 	want := []Tree{
 		{Repo: "app", Path: "/synthetic/app", Branch: "main", Sessions: []session.Session{root, again}},
 		{Repo: "app", Name: "feat", Path: "/synthetic/app/.claude/worktrees/feat", Branch: "feat", Sessions: []session.Session{feat}},
@@ -47,7 +48,7 @@ func TestTrees(t *testing.T) {
 
 func TestTreesEmpty(t *testing.T) {
 	var calls []string
-	if got := Trees(nil, fakeLister(&calls)); len(got) != 0 {
+	if got := Trees(t.Context(), nil, fakeLister(&calls)); len(got) != 0 {
 		t.Errorf("got %+v", got)
 	}
 }

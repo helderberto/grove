@@ -1,6 +1,7 @@
 package git
 
 import (
+	"context"
 	"path/filepath"
 
 	"github.com/helderberto/grove/internal/session"
@@ -14,7 +15,7 @@ type Tree struct {
 	Sessions []session.Session
 }
 
-type Lister func(dir string) ([]Worktree, error)
+type Lister func(ctx context.Context, dir string) ([]Worktree, error)
 
 func (t Tree) Label() string {
 	if t.Name == "" {
@@ -23,7 +24,7 @@ func (t Tree) Label() string {
 	return t.Repo + "/" + t.Name
 }
 
-func Trees(sessions []session.Session, list Lister) []Tree {
+func Trees(ctx context.Context, sessions []session.Session, list Lister) []Tree {
 	var trees []Tree
 	var worktrees []Worktree
 	failed := map[string]bool{}
@@ -32,7 +33,7 @@ func Trees(sessions []session.Session, list Lister) []Tree {
 		if Owner(worktrees, cwd) != "" || failed[cwd] {
 			continue
 		}
-		found, err := list(cwd)
+		found, err := list(ctx, cwd)
 		if err != nil || len(found) == 0 {
 			failed[cwd] = true
 			continue

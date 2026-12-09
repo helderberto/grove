@@ -38,10 +38,10 @@ func TestReadStatus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out, err := exec.Command("git", "init", "-q", "-b", "main", dir).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "git", "init", "-q", "-b", "main", dir).CombinedOutput(); err != nil {
 		t.Fatalf("git init: %v %s", err, out)
 	}
-	got, err := ReadStatus(dir)
+	got, err := ReadStatus(t.Context(), dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestReadStatus(t *testing.T) {
 }
 
 func TestReadStatusNotARepo(t *testing.T) {
-	if _, err := ReadStatus(t.TempDir()); err == nil {
+	if _, err := ReadStatus(t.Context(), t.TempDir()); err == nil {
 		t.Error("want error outside a repo")
 	}
 }

@@ -24,7 +24,7 @@ func TestThemePrecedence(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 			withConfig(t, h, c.body)
-			if code := Run(c.args, h.env); code != 0 {
+			if code := Run(t.Context(), c.args, h.env); code != 0 {
 				t.Fatalf("code %d: %s", code, h.errOut.String())
 			}
 			if got := h.picked.opts.Theme.Name; got != c.want {
@@ -46,7 +46,7 @@ func TestUnknownThemeExits2(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 			withConfig(t, h, c.body)
-			if code := Run(c.args, h.env); code != 2 {
+			if code := Run(t.Context(), c.args, h.env); code != 2 {
 				t.Errorf("code %d", code)
 			}
 			if h.picked.ran {
@@ -63,7 +63,7 @@ func TestUnknownThemeExits2(t *testing.T) {
 
 func TestThemesListsEveryTheme(t *testing.T) {
 	h := newHarness()
-	if code := Run([]string{"themes"}, h.env); code != 0 {
+	if code := Run(t.Context(), []string{"themes"}, h.env); code != 0 {
 		t.Fatalf("code %d: %s", code, h.errOut.String())
 	}
 	lines := strings.Split(strings.TrimSuffix(h.out.String(), "\n"), "\n")

@@ -1,6 +1,7 @@
 package git
 
 import (
+	"context"
 	"fmt"
 	"os/exec"
 	"strings"
@@ -18,8 +19,8 @@ type FileChange struct {
 	Path string
 }
 
-func ReadStatus(dir string) (Status, error) {
-	out, err := exec.Command("git", "-C", dir, "status", "--porcelain=v2", "--branch").Output()
+func ReadStatus(ctx context.Context, dir string) (Status, error) {
+	out, err := exec.CommandContext(ctx, "git", "-C", dir, "status", "--porcelain=v2", "--branch").Output()
 	if err != nil {
 		return Status{}, err
 	}

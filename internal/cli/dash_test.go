@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"testing"
@@ -19,7 +20,7 @@ type dashHarness struct {
 
 func newDashHarness(agents ...fakeAgent) *dashHarness {
 	d := &dashHarness{harness: newHarness(agents...)}
-	d.env.Worktrees = func(string) ([]git.Worktree, error) {
+	d.env.Worktrees = func(context.Context, string) ([]git.Worktree, error) {
 		return nil, errors.New("not a git repository")
 	}
 	d.env.Dash = func(trees []git.Tree, opts PickOptions) (DashResult, error) {
@@ -50,7 +51,7 @@ func TestDashTrees(t *testing.T) {
 	}
 	for _, c := range cases {
 		h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{gone, live}})
-		if code := Run(c.args, h.env); code != 0 {
+		if code := Run(t.Context(), c.args, h.env); code != 0 {
 			t.Fatalf("%v: code %d: %s", c.args, code, h.errOut.String())
 		}
 		if got := strings.Join(treeIDs(h.trees), " "); got != c.want {
@@ -62,7 +63,7 @@ func TestDashTrees(t *testing.T) {
 func TestDashResumesChosen(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	h.result.Session = &live
-	if code := Run([]string{"dash"}, h.env); code != 0 {
+	if code := Run(t.Context(), []string{"dash"}, h.env); code != 0 {
 		t.Fatalf("code %d: %s", code, h.errOut.String())
 	}
 	if want := "/w/grove claude --resume id-live"; strings.Join(h.resumed, " ") != want {
@@ -77,7 +78,7 @@ func TestDashSearchOpensPicker(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{gone, live}})
 	h.result.Search = true
 	h.pick = &live
-	if code := Run([]string{"dash"}, h.env); code != 0 {
+	if code := Run(t.Context(), []string{"dash"}, h.env); code != 0 {
 		t.Fatalf("code %d: %s", code, h.errOut.String())
 	}
 	if !h.picked.ran || len(h.picked.list) != 2 {
@@ -90,7 +91,7 @@ func TestDashSearchOpensPicker(t *testing.T) {
 
 func TestDashQuitDoesNotResume(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{live}})
-	if code := Run([]string{"dash"}, h.env); code != 0 || h.resumed != nil || h.picked.ran {
+	if code := Run(t.Context(), []string{"dash"}, h.env); code != 0 || h.resumed != nil || h.picked.ran {
 		t.Errorf("code %d resumed %v", code, h.resumed)
 	}
 }
@@ -98,14 +99,14 @@ func TestDashQuitDoesNotResume(t *testing.T) {
 func TestDashError(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	h.err = errors.New("tty")
-	if code := Run([]string{"dash"}, h.env); code != 1 || !strings.Contains(h.errOut.String(), "tty") {
+	if code := Run(t.Context(), []string{"dash"}, h.env); code != 1 || !strings.Contains(h.errOut.String(), "tty") {
 		t.Errorf("code %d err %q", code, h.errOut.String())
 	}
 }
 
 func TestDashIcons(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{live}})
-	Run([]string{"dash", "--icons"}, h.env)
+	Run(t.Context(), []string{"dash", "--icons"}, h.env)
 	if !h.opts.Icons {
 		t.Error("icons should pass through")
 	}

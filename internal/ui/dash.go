@@ -21,6 +21,8 @@ type DashOptions struct {
 	Now    func() time.Time
 	Theme  Theme
 	Status func(dir string) (git.Status, error)
+	Remove func(git.Tree) error
+	Dirty  func(path string) bool
 }
 
 type Dash struct {
@@ -50,7 +52,7 @@ func NewDash(trees []git.Tree, opts DashOptions) Dash {
 	if theme.Name == "" {
 		theme = Branch
 	}
-	return Dash{trees: trees, icons: IconSet(opts.Icons), now: now, theme: theme, remove: git.Remove, dirty: git.Dirty, readStatus: opts.Status}
+	return Dash{trees: trees, icons: IconSet(opts.Icons), now: now, theme: theme, remove: opts.Remove, dirty: opts.Dirty, readStatus: opts.Status}
 }
 
 func (d Dash) Chosen() *session.Session { return d.chosen }

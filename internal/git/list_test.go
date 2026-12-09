@@ -11,10 +11,10 @@ func TestList(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out, err := exec.Command("git", "init", "-q", "-b", "main", dir).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "git", "init", "-q", "-b", "main", dir).CombinedOutput(); err != nil {
 		t.Fatalf("git init: %v %s", err, out)
 	}
-	got, err := List(dir)
+	got, err := List(t.Context(), dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,7 +24,7 @@ func TestList(t *testing.T) {
 }
 
 func TestListNotARepo(t *testing.T) {
-	if _, err := List(t.TempDir()); err == nil {
+	if _, err := List(t.Context(), t.TempDir()); err == nil {
 		t.Error("want error outside a repo")
 	}
 }

@@ -1,6 +1,7 @@
 package git
 
 import (
+	"context"
 	"os/exec"
 	"strings"
 )
@@ -13,8 +14,8 @@ type Worktree struct {
 	Prunable bool
 }
 
-func List(repo string) ([]Worktree, error) {
-	out, err := exec.Command("git", "-C", repo, "worktree", "list", "--porcelain").Output()
+func List(ctx context.Context, repo string) ([]Worktree, error) {
+	out, err := exec.CommandContext(ctx, "git", "-C", repo, "worktree", "list", "--porcelain").Output()
 	if err != nil {
 		return nil, err
 	}

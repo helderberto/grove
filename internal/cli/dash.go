@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/helderberto/grove/internal/git"
@@ -12,8 +13,8 @@ type DashResult struct {
 	Search  bool
 }
 
-func dash(list []session.Session, opts PickOptions, env Env) int {
-	trees := git.Trees(filterGone(list, opts.ShowGone), env.Worktrees)
+func dash(ctx context.Context, list []session.Session, opts PickOptions, env Env) int {
+	trees := git.Trees(ctx, filterGone(list, opts.ShowGone), env.Worktrees)
 	res, err := env.Dash(trees, opts)
 	if err != nil {
 		fmt.Fprintln(env.Stderr, "grove:", err)

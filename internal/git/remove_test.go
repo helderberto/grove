@@ -42,7 +42,7 @@ func TestRemoveArgs(t *testing.T) {
 
 func gitRun(t *testing.T, args ...string) {
 	t.Helper()
-	if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "git", args...).CombinedOutput(); err != nil {
 		t.Fatalf("git %v: %v %s", args, err, out)
 	}
 }
@@ -57,7 +57,7 @@ func tempRepoWithWorktree(t *testing.T) (string, Tree) {
 	gitRun(t, "-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "init")
 	wt := filepath.Join(dir, ".claude", "worktrees", "feat")
 	gitRun(t, "-C", dir, "worktree", "add", "-q", "-b", "feat", wt)
-	list, err := List(dir)
+	list, err := List(t.Context(), dir)
 	if err != nil || len(list) != 2 {
 		t.Fatalf("list %+v %v", list, err)
 	}
@@ -66,16 +66,16 @@ func tempRepoWithWorktree(t *testing.T) (string, Tree) {
 
 func TestRemoveCleanWorktree(t *testing.T) {
 	dir, tree := tempRepoWithWorktree(t)
-	if Dirty(tree.Path) {
+	if Dirty(t.Context(), tree.Path) {
 		t.Error("clean tree reported dirty")
 	}
-	if err := Remove(tree); err != nil {
+	if err := Remove(t.Context(), tree); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(tree.Path); !os.IsNotExist(err) {
 		t.Errorf("worktree still on disk: %v", err)
 	}
-	if list, _ := List(dir); len(list) != 1 {
+	if list, _ := List(t.Context(), dir); len(list) != 1 {
 		t.Errorf("list %+v", list)
 	}
 }
@@ -85,10 +85,10 @@ func TestRemoveDirtyWorktreeFails(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(tree.Path, "wip.txt"), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if !Dirty(tree.Path) {
+	if !Dirty(t.Context(), tree.Path) {
 		t.Error("dirty tree reported clean")
 	}
-	err := Remove(tree)
+	err := Remove(t.Context(), tree)
 	if err == nil || !strings.Contains(err.Error(), "untracked") {
 		t.Fatalf("err %v", err)
 	}
@@ -99,7 +99,7 @@ func TestRemoveDirtyWorktreeFails(t *testing.T) {
 
 func TestRemoveRefusesMain(t *testing.T) {
 	dir, _ := tempRepoWithWorktree(t)
-	if err := Remove(Tree{Repo: filepath.Base(dir), Path: dir}); err == nil {
+	if err := Remove(t.Context(), Tree{Repo: filepath.Base(dir), Path: dir}); err == nil {
 		t.Fatal("want error")
 	}
 	if _, err := os.Stat(dir); err != nil {
