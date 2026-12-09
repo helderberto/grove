@@ -9,6 +9,7 @@ export const nav: readonly NavGroup[] = [
     items: [
       ['install', 'Install'],
       ['quick-start', 'Quick start'],
+      ['local-first', 'Local-first'],
     ],
   },
   {

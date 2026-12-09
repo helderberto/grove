@@ -6,6 +6,7 @@ import { DocsNav } from './docs-nav';
 import styles from './docs.module.css';
 import { SectionsCustomize } from './sections-customize';
 import { SectionsInternals } from './sections-internals';
+import { SectionsLocalFirst } from './sections-local-first';
 import { SectionsReference } from './sections-reference';
 import { SectionsStart } from './sections-start';
 
@@ -17,6 +18,7 @@ export function DocsPage() {
         <DocsNav />
         <main className={styles.doc}>
           <SectionsStart />
+          <SectionsLocalFirst />
           <SectionsReference />
           <SectionsCustomize />
           <SectionsInternals />

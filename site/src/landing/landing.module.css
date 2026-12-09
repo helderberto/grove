@@ -146,3 +146,17 @@
 .comment {
   color: var(--muted);
 }
+.facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.facts li {
+  padding-block: var(--space-3);
+  border-top: var(--hairline);
+  font-size: 1.125rem;
+  color: var(--text);
+}
+.facts li:last-child {
+  border-bottom: var(--hairline);
+}

@@ -25,4 +25,9 @@ describe('Landing', () => {
     render(<Landing />);
     expect(screen.getByRole('link', { name: 'Read the docs' })).toHaveAttribute('href', '/docs/');
   });
+
+  it('says sessions stay local', () => {
+    render(<Landing />);
+    expect(screen.getByRole('heading', { name: /never leave your machine/ })).toBeInTheDocument();
+  });
 });
