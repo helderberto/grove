@@ -15,8 +15,8 @@ func sampleTrees() []git.Tree {
 	list := sample()
 	feat := session.Session{Agent: "grok", ID: "id-4", Repo: "grove", Worktree: "feat", Branch: "feat", Cwd: "/w/grove/.claude/worktrees/feat", FirstPrompt: "add dash", Status: session.StatusLive, LastActive: time.Date(2026, 1, 2, 12, 0, 0, 0, time.UTC)}
 	return []git.Tree{
-		{Repo: "grove", Path: "/w/grove", Branch: "main", Sessions: []session.Session{list[0], list[1]}},
-		{Repo: "grove", Name: "feat", Path: "/w/grove/.claude/worktrees/feat", Branch: "feat", Sessions: []session.Session{feat}},
+		{Repo: "grove", Main: "/w/grove", Path: "/w/grove", Branch: "main", Sessions: []session.Session{list[0], list[1]}},
+		{Repo: "grove", Name: "feat", Main: "/w/grove", Path: "/w/grove/.claude/worktrees/feat", Branch: "feat", Sessions: []session.Session{feat}},
 		{Repo: "empty", Path: "/w/empty", Branch: "main"},
 	}
 }

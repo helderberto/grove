@@ -10,6 +10,7 @@ import (
 type Tree struct {
 	Repo     string
 	Name     string
+	Main     string
 	Path     string
 	Branch   string
 	Sessions []session.Session
@@ -52,7 +53,7 @@ func repoTrees(worktrees []Worktree) []Tree {
 	repo := filepath.Base(worktrees[0].Path)
 	trees := make([]Tree, len(worktrees))
 	for i, w := range worktrees {
-		trees[i] = Tree{Repo: repo, Path: w.Path, Branch: w.Branch}
+		trees[i] = Tree{Repo: repo, Main: worktrees[0].Path, Path: w.Path, Branch: w.Branch}
 		if i > 0 {
 			trees[i].Name = filepath.Base(w.Path)
 		}

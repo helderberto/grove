@@ -12,18 +12,20 @@ import (
 )
 
 func TestRemoveArgs(t *testing.T) {
-	wt := "/synthetic/app/.claude/worktrees/feat"
 	cases := []struct {
 		name    string
 		tree    Tree
 		want    []string
 		wantErr bool
 	}{
-		{"claude worktree", Tree{Repo: "app", Name: "feat", Path: wt}, []string{"-C", "/synthetic/app", "worktree", "remove", wt}, false},
-		{"main worktree", Tree{Repo: "app", Path: "/synthetic/app"}, nil, true},
-		{"main worktree under claude worktrees", Tree{Repo: "app", Path: "/synthetic/app/.claude/worktrees/x"}, nil, true},
-		{"linked outside claude worktrees", Tree{Repo: "app", Name: "idle", Path: "/synthetic/app-wt/idle"}, nil, true},
-		{"worktrees dir itself", Tree{Repo: "app", Name: "worktrees", Path: "/synthetic/app/.claude/worktrees/"}, nil, true},
+		{"claude worktree", Tree{Repo: "app", Name: "feat", Main: "/synthetic/app", Path: "/synthetic/app/.claude/worktrees/feat"}, []string{"-C", "/synthetic/app", "worktree", "remove", "/synthetic/app/.claude/worktrees/feat"}, false},
+		{"sibling worktree", Tree{Repo: "app", Name: "app-idle", Main: "/synthetic/app", Path: "/synthetic/app-idle"}, []string{"-C", "/synthetic/app", "worktree", "remove", "/synthetic/app-idle"}, false},
+		{"sandcastle worktree", Tree{Repo: "app", Name: "job", Main: "/synthetic/app", Path: "/synthetic/app/.sandcastle/worktrees/job"}, []string{"-C", "/synthetic/app", "worktree", "remove", "/synthetic/app/.sandcastle/worktrees/job"}, false},
+		{"main checkout", Tree{Repo: "app", Main: "/synthetic/app", Path: "/synthetic/app"}, nil, true},
+		{"nameless tree", Tree{Repo: "app", Main: "/synthetic/app", Path: "/synthetic/app/.claude/worktrees/x"}, nil, true},
+		{"path is main", Tree{Repo: "app", Name: "app", Main: "/synthetic/app", Path: "/synthetic/app"}, nil, true},
+		{"plain tree without main", Tree{Repo: "notes", Path: "/synthetic/notes"}, nil, true},
+		{"unknown main", Tree{Repo: "app", Name: "idle", Path: "/synthetic/app-idle"}, nil, true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -52,7 +54,7 @@ func tempRepoWithWorktree(t *testing.T) (string, Tree) {
 	require.NoError(t, err)
 	gitRun(t, "init", "-q", "-b", "main", dir)
 	gitRun(t, "-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "init")
-	wt := filepath.Join(dir, ".claude", "worktrees", "feat")
+	wt := dir + "-feat"
 	gitRun(t, "-C", dir, "worktree", "add", "-q", "-b", "feat", wt)
 	list, err := List(t.Context(), dir)
 	require.NoError(t, err)

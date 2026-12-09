@@ -11,7 +11,7 @@ func TestCommandsStopWhenContextIsCancelled(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	dir := t.TempDir()
-	tree := Tree{Name: "feat", Path: dir + "/.claude/worktrees/feat"}
+	tree := Tree{Name: "feat", Main: dir, Path: dir + "/.claude/worktrees/feat"}
 
 	cases := []struct {
 		name string

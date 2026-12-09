@@ -8,14 +8,11 @@ import (
 	"strings"
 )
 
-const claudeWorktrees = "/.claude/worktrees/"
-
 func RemoveArgs(t Tree) ([]string, error) {
-	i := strings.Index(t.Path, claudeWorktrees)
-	if t.Name == "" || i < 0 || strings.Trim(t.Path[i+len(claudeWorktrees):], "/") == "" {
-		return nil, fmt.Errorf("refusing to remove %s: not a worktree under .claude/worktrees", t.Path)
+	if t.Name == "" || t.Main == "" || t.Path == t.Main {
+		return nil, fmt.Errorf("refusing to remove %s: not a linked worktree", t.Path)
 	}
-	return []string{"-C", t.Path[:i], "worktree", "remove", t.Path}, nil
+	return []string{"-C", t.Main, "worktree", "remove", t.Path}, nil
 }
 
 func Remove(ctx context.Context, t Tree) error {
