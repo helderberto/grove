@@ -33,11 +33,12 @@ A theme is one file. No Go code changes.
 
 1. **Copy a theme** with the same mood, such as `themes/nord.toml`, to `themes/<name>.toml`. The file name is the theme's name, in kebab-case (`tokyo-night`, `rose-pine-dawn`).
 2. **Set `source`** to an https link to the upstream palette.
-3. **Set every color role** as `#RRGGBB`: `bg`, `panel`, `border`, `selection`, `text`, `muted`, `accent`, `match`, `live`, `stale`, `gone`, `agent_claude`, `agent_codex`, `agent_copilot`, `agent_gemini`, `agent_grok`.
-4. **Keep it readable.** `text`, `muted`, `accent` and `match` need 4.5:1 contrast on `bg`. If the upstream palette falls short, adjust only `muted` and say so in a comment at the top of the file.
-5. **Try it:** `go run . --theme <name>`, or `go run . themes` to compare it with the others in the chooser.
-6. **Run `make test`.** It checks every theme file: name, `source`, all roles, valid hex and contrast.
-7. **Add a row** to the Themes table in `README.md`, run `make site-docs`, and add a line under `## [Unreleased]` in `CHANGELOG.md`.
+3. **Set `variant`** to `"dark"` or `"light"`, right after `source`. The tests check it against the luminance of `bg` (light above 0.4), so a mislabeled theme fails.
+4. **Set every color role** as `#RRGGBB`: `bg`, `panel`, `border`, `selection`, `text`, `muted`, `accent`, `match`, `live`, `stale`, `gone`, `agent_claude`, `agent_codex`, `agent_copilot`, `agent_gemini`, `agent_grok`.
+5. **Keep it readable.** `text`, `muted`, `accent` and `match` need 4.5:1 contrast on `bg`. If the upstream palette falls short, adjust only `muted` and say so in a comment at the top of the file.
+6. **Try it:** `go run . --theme <name>`, or `go run . themes` to compare it with the others in the chooser.
+7. **Run `make test`.** It checks every theme file: name, `source`, `variant`, all roles, valid hex and contrast.
+8. **Add a row** to the Themes table in `README.md`, run `make site-docs`, and add a line under `## [Unreleased]` in `CHANGELOG.md`.
 
 ## Workflow
 

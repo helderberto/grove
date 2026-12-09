@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Every theme is tagged `dark` or `light`. `grove themes` shows the tag next to each name, as a column in the plain list. In the chooser, typing `light` or `dark` narrows the list to that variant. Custom themes inherit the tag from their base and can set `variant` in their `[themes.<name>]` table.
+- The website's picker demo has a theme switcher, and the themes gallery groups themes into dark and light.
+
 ## [0.5.0] - 2026-12-09
 
 ### Added
