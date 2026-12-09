@@ -40,7 +40,13 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - run: go test -race ./...
+      # site/node_modules ships a Go package; keep it out of grove's coverage.
+      - run: go list ./... | grep -v /node_modules/ | xargs go test -race -coverprofile=coverage.out
+      - if: matrix.os == 'ubuntu-latest'
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: coverage.out
+          token: ${{ secrets.CODECOV_TOKEN }}
       - run: go build -o grove .
 
   ci:
