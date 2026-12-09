@@ -49,7 +49,9 @@ When in doubt, open an issue first to discuss scope.
    - `docs: ...` for README or docs
    - `chore: ...` for tooling and structure
 
-5. **Open a PR against `main`** with a one-line title, "What changed" and "Why" in the body, and a test plan.
+5. **Update `CHANGELOG.md`** under `## [Unreleased]` for any user-facing change ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
+
+6. **Open a PR against `main`** with a one-line title, "What changed" and "Why" in the body, and a test plan.
 
 ## Local setup
 
