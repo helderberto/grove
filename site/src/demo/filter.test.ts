@@ -19,8 +19,9 @@ const list = [
     branch: 'oauth-scopes',
     first: 'add OAuth scopes',
     last: 'rotate the signing keys',
+    age: '2h',
   }),
-  s({ repo: 'api', first: 'flaky rate limiter' }),
+  s({ repo: 'api', first: 'flaky rate limiter', age: '3w' }),
 ];
 
 describe('filterSessions', () => {
@@ -35,6 +36,16 @@ describe('filterSessions', () => {
     ['checkout', [0]],
     ['repo:', [0, 1, 2]],
     ['foo:bar', []],
+    ['age:<1d', [1]],
+    ['age:<3h', [1]],
+    ['age:<180m', [1]],
+    ['AGE:>1d', [2]],
+    ['age:>2w', [2]],
+    ['repo:api age:>1d', [2]],
+    ['age:>1d flaky', [2]],
+    ['age:abc', []],
+    ['age:1d', []],
+    ['age:<', []],
   ])('%s', (query, want) => {
     expect(filterSessions(list, query).map((m) => list.indexOf(m.session))).toEqual(want);
   });
