@@ -4,6 +4,7 @@ import { render, screen, within } from '@/lib/testing-library';
 const cliSurface = [
   'grove dash',
   'grove ls',
+  'grove mcp',
   'grove themes',
   'grove themes NAME',
   'grove settings',

@@ -70,6 +70,11 @@ export function Landing() {
               changes.
             </p>
             <AgentsTable />
+            <p>
+              Using an AI app? <code>grove mcp</code> lets Claude Code, Claude Desktop or Cursor
+              search and read your sessions. Read-only, local, and grove never calls a model.{' '}
+              <a href="/docs/#mcp">Set it up</a>
+            </p>
           </div>
         </section>
 
