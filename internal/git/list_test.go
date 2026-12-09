@@ -4,27 +4,24 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestList(t *testing.T) {
 	dir, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if out, err := exec.CommandContext(t.Context(), "git", "init", "-q", "-b", "main", dir).CombinedOutput(); err != nil {
-		t.Fatalf("git init: %v %s", err, out)
-	}
+	require.NoError(t, err)
+	out, err := exec.CommandContext(t.Context(), "git", "init", "-q", "-b", "main", dir).CombinedOutput()
+	require.NoError(t, err, "git init: %s", out)
 	got, err := List(t.Context(), dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(got) != 1 || got[0].Path != dir || got[0].Branch != "main" {
-		t.Errorf("got %+v", got)
-	}
+	require.NoError(t, err)
+	require.Len(t, got, 1)
+	assert.Equal(t, dir, got[0].Path)
+	assert.Equal(t, "main", got[0].Branch)
 }
 
 func TestListNotARepo(t *testing.T) {
-	if _, err := List(t.Context(), t.TempDir()); err == nil {
-		t.Error("want error outside a repo")
-	}
+	_, err := List(t.Context(), t.TempDir())
+	assert.Error(t, err, "want error outside a repo")
 }

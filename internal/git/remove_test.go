@@ -1,13 +1,14 @@
 package git
 
 import (
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"reflect"
-	"slices"
-	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestRemoveArgs(t *testing.T) {
@@ -27,82 +28,61 @@ func TestRemoveArgs(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			got, err := RemoveArgs(c.tree)
-			if (err != nil) != c.wantErr {
-				t.Fatalf("err %v", err)
+			if c.wantErr {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
 			}
-			if !reflect.DeepEqual(got, c.want) {
-				t.Errorf("got %v want %v", got, c.want)
-			}
-			if slices.Contains(got, "--force") || slices.Contains(got, "-f") {
-				t.Errorf("args force: %v", got)
-			}
+			assert.Equal(t, c.want, got)
+			assert.NotContains(t, got, "--force")
+			assert.NotContains(t, got, "-f")
 		})
 	}
 }
 
 func gitRun(t *testing.T, args ...string) {
 	t.Helper()
-	if out, err := exec.CommandContext(t.Context(), "git", args...).CombinedOutput(); err != nil {
-		t.Fatalf("git %v: %v %s", args, err, out)
-	}
+	out, err := exec.CommandContext(t.Context(), "git", args...).CombinedOutput()
+	require.NoError(t, err, "git %v: %s", args, out)
 }
 
 func tempRepoWithWorktree(t *testing.T) (string, Tree) {
 	t.Helper()
 	dir, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 	gitRun(t, "init", "-q", "-b", "main", dir)
 	gitRun(t, "-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "init")
 	wt := filepath.Join(dir, ".claude", "worktrees", "feat")
 	gitRun(t, "-C", dir, "worktree", "add", "-q", "-b", "feat", wt)
 	list, err := List(t.Context(), dir)
-	if err != nil || len(list) != 2 {
-		t.Fatalf("list %+v %v", list, err)
-	}
+	require.NoError(t, err)
+	require.Len(t, list, 2)
 	return dir, repoTrees(list)[1]
 }
 
 func TestRemoveCleanWorktree(t *testing.T) {
 	dir, tree := tempRepoWithWorktree(t)
-	if Dirty(t.Context(), tree.Path) {
-		t.Error("clean tree reported dirty")
-	}
-	if err := Remove(t.Context(), tree); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(tree.Path); !os.IsNotExist(err) {
-		t.Errorf("worktree still on disk: %v", err)
-	}
-	if list, _ := List(t.Context(), dir); len(list) != 1 {
-		t.Errorf("list %+v", list)
-	}
+	assert.False(t, Dirty(t.Context(), tree.Path), "clean tree reported dirty")
+	require.NoError(t, Remove(t.Context(), tree))
+	_, err := os.Stat(tree.Path)
+	require.ErrorIs(t, err, fs.ErrNotExist, "worktree still on disk")
+	list, _ := List(t.Context(), dir)
+	assert.Len(t, list, 1)
 }
 
 func TestRemoveDirtyWorktreeFails(t *testing.T) {
 	_, tree := tempRepoWithWorktree(t)
-	if err := os.WriteFile(filepath.Join(tree.Path, "wip.txt"), []byte("x"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if !Dirty(t.Context(), tree.Path) {
-		t.Error("dirty tree reported clean")
-	}
+	require.NoError(t, os.WriteFile(filepath.Join(tree.Path, "wip.txt"), []byte("x"), 0o600))
+	assert.True(t, Dirty(t.Context(), tree.Path), "dirty tree reported clean")
 	err := Remove(t.Context(), tree)
-	if err == nil || !strings.Contains(err.Error(), "untracked") {
-		t.Fatalf("err %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(tree.Path, "wip.txt")); err != nil {
-		t.Errorf("file deleted: %v", err)
-	}
+	require.ErrorContains(t, err, "untracked")
+	_, err = os.Stat(filepath.Join(tree.Path, "wip.txt"))
+	assert.NoError(t, err, "file deleted")
 }
 
 func TestRemoveRefusesMain(t *testing.T) {
 	dir, _ := tempRepoWithWorktree(t)
-	if err := Remove(t.Context(), Tree{Repo: filepath.Base(dir), Path: dir}); err == nil {
-		t.Fatal("want error")
-	}
-	if _, err := os.Stat(dir); err != nil {
-		t.Error(err)
-	}
+	require.Error(t, Remove(t.Context(), Tree{Repo: filepath.Base(dir), Path: dir}))
+	_, err := os.Stat(dir)
+	assert.NoError(t, err)
 }

@@ -3,8 +3,10 @@ package git
 import (
 	"os/exec"
 	"path/filepath"
-	"reflect"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestParseStatus(t *testing.T) {
@@ -26,32 +28,24 @@ func TestParseStatus(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.fixture, func(t *testing.T) {
-			if got := ParseStatus(readFixture(t, tt.fixture)); !reflect.DeepEqual(got, tt.want) {
-				t.Errorf("got %+v, want %+v", got, tt.want)
-			}
+			assert.Equal(t, tt.want, ParseStatus(readFixture(t, tt.fixture)))
 		})
 	}
 }
 
 func TestReadStatus(t *testing.T) {
 	dir, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if out, err := exec.CommandContext(t.Context(), "git", "init", "-q", "-b", "main", dir).CombinedOutput(); err != nil {
-		t.Fatalf("git init: %v %s", err, out)
-	}
+	require.NoError(t, err)
+	out, err := exec.CommandContext(t.Context(), "git", "init", "-q", "-b", "main", dir).CombinedOutput()
+	require.NoError(t, err, "git init: %s", out)
 	got, err := ReadStatus(t.Context(), dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got.Branch != "main" || got.Upstream != "" || len(got.Files) != 0 {
-		t.Errorf("got %+v", got)
-	}
+	require.NoError(t, err)
+	assert.Equal(t, "main", got.Branch)
+	assert.Empty(t, got.Upstream)
+	assert.Empty(t, got.Files)
 }
 
 func TestReadStatusNotARepo(t *testing.T) {
-	if _, err := ReadStatus(t.Context(), t.TempDir()); err == nil {
-		t.Error("want error outside a repo")
-	}
+	_, err := ReadStatus(t.Context(), t.TempDir())
+	assert.Error(t, err, "want error outside a repo")
 }

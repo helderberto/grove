@@ -3,25 +3,20 @@ package config
 import (
 	"os"
 	"path/filepath"
-	"reflect"
-	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestInit(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "grove", "config.toml")
-	if err := Init(path); err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, Init(path))
 	got, err := Load(path)
-	if err != nil || !reflect.DeepEqual(got, Default()) {
-		t.Errorf("written file loads as %+v %v", got, err)
-	}
+	require.NoError(t, err)
+	assert.Equal(t, Default(), got, "written file loads as default")
 	body, _ := os.ReadFile(path)
-	if !strings.Contains(string(body), "#") || !strings.Contains(string(body), "group_by_repo = false") {
-		t.Errorf("file not commented: %q", body)
-	}
-	if err := Init(path); err == nil || !strings.Contains(err.Error(), "exists") {
-		t.Errorf("second init: %v", err)
-	}
+	assert.Contains(t, string(body), "#")
+	assert.Contains(t, string(body), "group_by_repo = false")
+	assert.ErrorContains(t, Init(path), "exists", "second init")
 }
