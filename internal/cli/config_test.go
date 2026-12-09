@@ -113,6 +113,21 @@ func TestPickerShowGoneFromConfig(t *testing.T) {
 	}
 }
 
+func TestPickerGroupByRepoFromConfig(t *testing.T) {
+	cases := []struct {
+		body string
+		want bool
+	}{{"", false}, {"group_by_repo = true\n", true}}
+	for _, c := range cases {
+		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
+		withConfig(t, h, c.body)
+		Run(nil, h.env)
+		if h.picked.opts.GroupByRepo != c.want {
+			t.Errorf("%q: got %v", c.body, h.picked.opts.GroupByRepo)
+		}
+	}
+}
+
 func TestPickerKeymapFromConfig(t *testing.T) {
 	cases := []struct{ body, want string }{
 		{"", "default"},
@@ -131,11 +146,11 @@ func TestPickerKeymapFromConfig(t *testing.T) {
 func TestSaveSettingsWritesConfig(t *testing.T) {
 	h := newHarness()
 	withConfig(t, h, "# mine\nkeymap = \"default\"\n")
-	if err := SaveSettings(h.env.ConfigPath)(ui.Settings{Theme: "nord", Keymap: "vim", ShowGone: true}); err != nil {
+	if err := SaveSettings(h.env.ConfigPath)(ui.Settings{Theme: "nord", Keymap: "vim", ShowGone: true, GroupByRepo: true}); err != nil {
 		t.Fatal(err)
 	}
 	got, err := config.Load(h.env.ConfigPath)
-	if err != nil || !reflect.DeepEqual(got, config.Config{Theme: "nord", Keymap: "vim", ShowGone: true}) {
+	if err != nil || !reflect.DeepEqual(got, config.Config{Theme: "nord", Keymap: "vim", ShowGone: true, GroupByRepo: true}) {
 		t.Errorf("got %+v %v", got, err)
 	}
 }
