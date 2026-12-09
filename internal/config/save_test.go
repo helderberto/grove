@@ -58,7 +58,8 @@ func TestSave(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "config.toml")
 			require.NoError(t, os.WriteFile(path, []byte(c.body), 0o600))
 			require.NoError(t, Save(path, c.cfg))
-			got, _ := os.ReadFile(path)
+			got, err := os.ReadFile(path)
+			require.NoError(t, err)
 			assert.Equal(t, c.want, string(got))
 			loaded, err := Load(path)
 			require.NoError(t, err)
@@ -74,7 +75,8 @@ func TestSaveCreatesMissingFile(t *testing.T) {
 	got, err := Load(path)
 	require.NoError(t, err)
 	assert.Equal(t, want, got)
-	body, _ := os.ReadFile(path)
+	body, err := os.ReadFile(path)
+	require.NoError(t, err)
 	assert.True(t, strings.HasPrefix(string(body), "# grove settings"), "want template comments")
 }
 

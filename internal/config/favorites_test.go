@@ -12,7 +12,8 @@ import (
 func TestFavoritesRoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "grove", "favorites")
 	require.NoError(t, WriteFavorites(path, []string{"b", "a"}))
-	body, _ := os.ReadFile(path)
+	body, err := os.ReadFile(path)
+	require.NoError(t, err)
 	assert.Equal(t, "a\nb\n", string(body))
 	got, err := ReadFavorites(path)
 	require.NoError(t, err)

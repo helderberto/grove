@@ -66,7 +66,8 @@ func TestRemoveCleanWorktree(t *testing.T) {
 	require.NoError(t, Remove(t.Context(), tree))
 	_, err := os.Stat(tree.Path)
 	require.ErrorIs(t, err, fs.ErrNotExist, "worktree still on disk")
-	list, _ := List(t.Context(), dir)
+	list, err := List(t.Context(), dir)
+	require.NoError(t, err)
 	assert.Len(t, list, 1)
 }
 
