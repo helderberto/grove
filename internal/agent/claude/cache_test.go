@@ -170,3 +170,17 @@ func TestDefaultCachePath(t *testing.T) {
 		})
 	}
 }
+
+func TestSaveCacheKeepsFilesPrivate(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "grove", "sessions.json")
+	saveCache(path, entries{})
+	for p, want := range map[string]os.FileMode{filepath.Dir(path): 0o700, path: 0o600} {
+		info, err := os.Stat(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := info.Mode().Perm(); got != want {
+			t.Errorf("%s mode %o, want %o", p, got, want)
+		}
+	}
+}

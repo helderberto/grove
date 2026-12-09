@@ -30,10 +30,10 @@ func Save(path string, c Config) error {
 	for _, f := range changedFields(old, c) {
 		lines = setKey(lines, f)
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0o644)
+	return os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0o600) //nolint:gosec // path is grove's own config location
 }
 
 var tableHeader = regexp.MustCompile(`^\s*\[`)

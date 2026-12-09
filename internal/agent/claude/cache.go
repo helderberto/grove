@@ -54,7 +54,7 @@ func saveCache(path string, e entries) {
 		return
 	}
 	dir := filepath.Dir(path)
-	if os.MkdirAll(dir, 0o755) != nil {
+	if os.MkdirAll(dir, 0o700) != nil {
 		return
 	}
 	tmp, err := os.CreateTemp(dir, "sessions-*.json")
