@@ -27,6 +27,7 @@ func TestSessions(t *testing.T) {
 	assert.Empty(t, a.Branch)
 	assert.Equal(t, session.StatusGone, a.Status)
 	assert.Equal(t, "fix the parser please", a.FirstPrompt)
+	assert.Equal(t, "fix the parser please ok", a.Text)
 	assert.WithinDuration(t, time.Date(2026, 1, 2, 10, 5, 0, 0, time.UTC), a.LastActive, 0)
 
 	c := got["cccc3333"]

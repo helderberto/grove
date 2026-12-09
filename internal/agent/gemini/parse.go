@@ -63,11 +63,18 @@ func apply(s *session.Session, l line) {
 			s.LastActive = t
 		}
 	}
-	if s.FirstPrompt != "" || l.Type != "user" {
-		return
-	}
-	if text := contentText(l.Content); !ignoredUserContent(text) {
-		s.FirstPrompt = session.CollapseText(text, promptLength)
+	switch l.Type {
+	case "gemini":
+		s.AppendText(contentText(l.Content))
+	case "user":
+		text := contentText(l.Content)
+		if ignoredUserContent(text) {
+			return
+		}
+		s.AppendText(text)
+		if s.FirstPrompt == "" {
+			s.FirstPrompt = session.CollapseText(text, promptLength)
+		}
 	}
 }
 

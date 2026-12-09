@@ -26,6 +26,8 @@ type Session struct {
 	Repo        string
 	Worktree    string
 	Status      Status
+	Files       []string
+	Text        string
 }
 
 func New(s Session) Session {

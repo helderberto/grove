@@ -29,6 +29,8 @@ type line struct {
 	} `json:"message"`
 }
 
+var editTools = map[string]bool{"Edit": true, "Write": true, "MultiEdit": true, "NotebookEdit": true}
+
 func carriesContext(t string) bool {
 	return t == "user" || t == "assistant" || t == "attachment"
 }
@@ -73,11 +75,25 @@ func apply(s *session.Session, l line) {
 	if t, err := time.Parse(time.RFC3339, l.Timestamp); err == nil && t.After(s.LastActive) {
 		s.LastActive = t
 	}
-	if l.Type != "user" || l.Sidechain || l.Meta {
+	if l.Type == "attachment" {
 		return
 	}
-	prompt := session.CollapseText(contentText(l.Message.Content), promptLength)
-	if prompt == "" {
+	raw := l.Message.Content
+	if l.Type == "assistant" && len(s.Text) >= session.MaxText && len(raw) > 0 && raw[0] == '"' {
+		return
+	}
+	text, files := content(raw)
+	if l.Type == "assistant" {
+		for _, f := range files {
+			s.AddFile(f)
+		}
+	}
+	if l.Sidechain || l.Meta {
+		return
+	}
+	s.AppendText(text)
+	prompt := session.CollapseText(text, promptLength)
+	if l.Type != "user" || prompt == "" {
 		return
 	}
 	if s.FirstPrompt == "" {
@@ -87,22 +103,37 @@ func apply(s *session.Session, l line) {
 }
 
 func contentText(raw json.RawMessage) string {
-	var str string
-	if json.Unmarshal(raw, &str) == nil {
-		return str
-	}
-	var blocks []struct {
-		Type string `json:"type"`
-		Text string `json:"text"`
-	}
-	if json.Unmarshal(raw, &blocks) != nil {
-		return ""
-	}
-	var parts []string
-	for _, b := range blocks {
-		if b.Type == "text" {
-			parts = append(parts, b.Text)
+	text, _ := content(raw)
+	return text
+}
+
+func content(raw json.RawMessage) (string, []string) {
+	if len(raw) > 0 && raw[0] == '"' {
+		var str string
+		if json.Unmarshal(raw, &str) == nil {
+			return str, nil
 		}
 	}
-	return strings.Join(parts, " ")
+	var blocks []struct {
+		Type  string `json:"type"`
+		Text  string `json:"text"`
+		Name  string `json:"name"`
+		Input struct {
+			FilePath     string `json:"file_path"`
+			NotebookPath string `json:"notebook_path"`
+		} `json:"input"`
+	}
+	if json.Unmarshal(raw, &blocks) != nil {
+		return "", nil
+	}
+	var parts, files []string
+	for _, b := range blocks {
+		switch {
+		case b.Type == "text":
+			parts = append(parts, b.Text)
+		case b.Type == "tool_use" && editTools[b.Name]:
+			files = append(files, b.Input.FilePath+b.Input.NotebookPath)
+		}
+	}
+	return strings.Join(parts, " "), files
 }
