@@ -73,4 +73,13 @@ describe('DocsPage', () => {
     render(<DocsPage />);
     expect(screen.getByRole('link', { name: 'Flags' })).toHaveAttribute('aria-current', 'location');
   });
+
+  it('documents local-first in the nav and body', () => {
+    render(<DocsPage />);
+    expect(screen.getByRole('link', { name: 'Local-first' })).toHaveAttribute(
+      'href',
+      '#local-first',
+    );
+    expect(screen.getByRole('heading', { name: 'Local-first' })).toBeInTheDocument();
+  });
 });

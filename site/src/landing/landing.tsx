@@ -6,6 +6,7 @@ import { links } from '@/data/links';
 import { Picker } from '@/demo/picker';
 import layout from '@/styles/layout.module.css';
 import styles from './landing.module.css';
+import { LocalFirst } from './local-first';
 import { steps } from './steps';
 
 const brew = 'brew install helderberto/tap/grove';
@@ -71,6 +72,8 @@ export function Landing() {
             <AgentsTable />
           </div>
         </section>
+
+        <LocalFirst />
 
         <section aria-labelledby="install-h" className={layout.band}>
           <div className={`${layout.wrap} ${styles.section} ${styles.split}`}>
