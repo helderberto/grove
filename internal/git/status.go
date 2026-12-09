@@ -31,7 +31,7 @@ var entryFields = map[string]int{"1": 9, "2": 10, "u": 11, "?": 2}
 
 func ParseStatus(porcelain string) Status {
 	var s Status
-	for _, line := range strings.Split(porcelain, "\n") {
+	for line := range strings.SplitSeq(porcelain, "\n") {
 		kind, rest, _ := strings.Cut(line, " ")
 		if kind == "#" {
 			s.parseHeader(rest)

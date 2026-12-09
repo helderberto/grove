@@ -32,12 +32,12 @@ func ReadFavorites(path string) ([]string, error) {
 
 func WriteFavorites(path string, ids []string) error {
 	sorted := slices.Sorted(slices.Values(ids))
-	body := ""
+	var body strings.Builder
 	for _, id := range sorted {
-		body += id + "\n"
+		body.WriteString(id + "\n")
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(path, []byte(body), 0o644)
+	return os.WriteFile(path, []byte(body.String()), 0o644)
 }

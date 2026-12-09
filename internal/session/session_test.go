@@ -2,6 +2,7 @@ package session
 
 import (
 	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -62,16 +63,8 @@ func TestCollapse(t *testing.T) {
 	if got != "hello world" {
 		t.Errorf("got %q", got)
 	}
-	long := CollapseText(repeat("é", 300), 200)
+	long := CollapseText(strings.Repeat("é", 300), 200)
 	if r := []rune(long); len(r) != 200 {
 		t.Errorf("len %d", len(r))
 	}
-}
-
-func repeat(s string, n int) string {
-	out := ""
-	for i := 0; i < n; i++ {
-		out += s
-	}
-	return out
 }

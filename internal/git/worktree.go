@@ -23,7 +23,7 @@ func List(repo string) ([]Worktree, error) {
 
 func Parse(porcelain string) []Worktree {
 	var list []Worktree
-	for _, block := range strings.Split(porcelain, "\n\n") {
+	for block := range strings.SplitSeq(porcelain, "\n\n") {
 		if w, ok := parseBlock(block); ok {
 			list = append(list, w)
 		}
@@ -33,7 +33,7 @@ func Parse(porcelain string) []Worktree {
 
 func parseBlock(block string) (Worktree, bool) {
 	var w Worktree
-	for _, line := range strings.Split(block, "\n") {
+	for line := range strings.SplitSeq(block, "\n") {
 		key, value, _ := strings.Cut(line, " ")
 		switch key {
 		case "worktree":

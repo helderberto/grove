@@ -37,9 +37,9 @@ func New(s Session) Session {
 }
 
 func RepoWorktree(cwd string) (string, string) {
-	if i := strings.Index(cwd, worktreeMarker); i >= 0 {
-		name, _, _ := strings.Cut(cwd[i+len(worktreeMarker):], "/")
-		return filepath.Base(cwd[:i]), name
+	if before, after, ok := strings.Cut(cwd, worktreeMarker); ok {
+		name, _, _ := strings.Cut(after, "/")
+		return filepath.Base(before), name
 	}
 	return filepath.Base(cwd), ""
 }

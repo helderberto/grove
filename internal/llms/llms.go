@@ -49,7 +49,7 @@ func Full(src Sources) string {
 
 func stripHTML(md string) string {
 	var kept []string
-	for _, line := range strings.Split(md, "\n") {
+	for line := range strings.SplitSeq(md, "\n") {
 		if !strings.HasPrefix(strings.TrimSpace(line), "<") {
 			kept = append(kept, line)
 		}
