@@ -7,6 +7,8 @@ Go TUI (Bubble Tea + Lip Gloss). Read `CONTRIBUTING.md` before changing code.
 - `make test`: `go test -race ./...`
 - `make lint`: `gofmt -l`, `go vet ./...` and `golangci-lint run`
 - `make build`: builds `./grove`
+- `make site-docs`: regenerates `site/public/llms*.txt` after README or CONTRIBUTING changes
+- Site (`site/`, React + Vite): `npm test`, `npm run lint`, `npm run build`. Exact versions only.
 
 Both `make lint` and `make test` must pass before you commit.
 

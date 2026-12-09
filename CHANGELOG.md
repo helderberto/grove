@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Website with a working picker demo and full CLI docs, in `site/`, deployed on Vercel.
+- `llms.txt` and `llms-full.txt` for coding agents, generated from the README by `make site-docs`.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added
