@@ -27,7 +27,16 @@ func (h haystack) String(i int) string {
 }
 
 func Filter(list []session.Session, query string) []Item {
-	pattern := strings.Join(strings.Fields(query), "")
+	terms, pattern := parseQuery(query)
+	if len(terms) > 0 {
+		var kept []session.Session
+		for _, s := range list {
+			if matchesTerms(s, terms) {
+				kept = append(kept, s)
+			}
+		}
+		list = kept
+	}
 	if pattern == "" {
 		items := make([]Item, len(list))
 		for i, s := range list {
