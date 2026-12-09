@@ -21,7 +21,7 @@ func TestInlineFlags(t *testing.T) {
 	}
 	for _, c := range cases {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
-		if code := Run(c.args, h.env); code != 0 {
+		if code := Run(t.Context(), c.args, h.env); code != 0 {
 			t.Fatalf("%v: code %d: %s", c.args, code, h.errOut.String())
 		}
 		c.want.Theme = ui.Branch
@@ -39,7 +39,7 @@ func TestInvalidHeight(t *testing.T) {
 		{"--inline", "--height", "abc"},
 	} {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
-		if code := Run(args, h.env); code != 2 {
+		if code := Run(t.Context(), args, h.env); code != 2 {
 			t.Errorf("%v: code %d", args, code)
 		}
 		if h.picked.ran {

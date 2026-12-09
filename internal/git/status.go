@@ -1,6 +1,7 @@
 package git
 
 import (
+	"context"
 	"fmt"
 	"os/exec"
 	"strings"
@@ -18,8 +19,8 @@ type FileChange struct {
 	Path string
 }
 
-func ReadStatus(dir string) (Status, error) {
-	out, err := exec.Command("git", "-C", dir, "status", "--porcelain=v2", "--branch").Output()
+func ReadStatus(ctx context.Context, dir string) (Status, error) {
+	out, err := exec.CommandContext(ctx, "git", "-C", dir, "status", "--porcelain=v2", "--branch").Output()
 	if err != nil {
 		return Status{}, err
 	}
@@ -31,7 +32,7 @@ var entryFields = map[string]int{"1": 9, "2": 10, "u": 11, "?": 2}
 
 func ParseStatus(porcelain string) Status {
 	var s Status
-	for _, line := range strings.Split(porcelain, "\n") {
+	for line := range strings.SplitSeq(porcelain, "\n") {
 		kind, rest, _ := strings.Cut(line, " ")
 		if kind == "#" {
 			s.parseHeader(rest)

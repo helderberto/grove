@@ -48,7 +48,7 @@ func parseAge(value string, now time.Time) (term, bool) {
 func parseQuery(query string, now time.Time) ([]term, string) {
 	var terms []term
 	var rest []string
-	for _, word := range strings.Fields(query) {
+	for word := range strings.FieldsSeq(query) {
 		name, value, ok := strings.Cut(word, ":")
 		name = strings.ToLower(name)
 		if ok && name == "age" {

@@ -1,9 +1,12 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
+	"os/signal"
 	"runtime/debug"
+	"syscall"
 
 	"github.com/helderberto/grove/internal/agent"
 	"github.com/helderberto/grove/internal/agent/claude"
@@ -31,6 +34,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "grove:", err)
 		os.Exit(1)
 	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	info, _ := debug.ReadBuildInfo()
 	env := cli.Env{
 		Stdout:  os.Stdout,
@@ -45,19 +49,28 @@ func main() {
 			if err != nil {
 				return nil, err
 			}
-			m := ui.New(list, ui.Options{ShowGone: o.ShowGone, GroupByRepo: o.GroupByRepo, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap, Theme: o.Theme, Save: cli.SaveSettings(cfgPath),
-				Favorites: favorites, SaveFavorites: func(ids []string) error { return config.WriteFavorites(favPath, ids) }})
+			m := ui.New(list, ui.Options{
+				ShowGone: o.ShowGone, GroupByRepo: o.GroupByRepo, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap, Theme: o.Theme, Save: cli.SaveSettings(cfgPath),
+				Favorites: favorites, SaveFavorites: func(ids []string) error { return config.WriteFavorites(favPath, ids) },
+			})
 			return ui.Pick(m, ui.ProgramOptions(o.Inline)...)
 		},
 		Resume:    cli.DefaultLauncher().Resume,
 		Worktrees: git.List,
 		Dash: func(trees []git.Tree, o cli.PickOptions) (cli.DashResult, error) {
-			d, err := ui.RunDash(ui.NewDash(trees, ui.DashOptions{Icons: o.Icons, Theme: o.Theme, Status: git.ReadStatus}), ui.ProgramOptions(false)...)
+			d, err := ui.RunDash(ui.NewDash(trees, ui.DashOptions{
+				Icons: o.Icons, Theme: o.Theme,
+				Status: func(dir string) (git.Status, error) { return git.ReadStatus(ctx, dir) },
+				Remove: func(t git.Tree) error { return git.Remove(ctx, t) },
+				Dirty:  func(path string) bool { return git.Dirty(ctx, path) },
+			}), ui.ProgramOptions(false)...)
 			return cli.DashResult{Session: d.Chosen(), Search: d.Search()}, err
 		},
 		ConfigPath: cfgPath,
 	}
-	os.Exit(cli.Run(os.Args[1:], env))
+	code := cli.Run(ctx, os.Args[1:], env)
+	stop()
+	os.Exit(code)
 }
 
 func defaultAgents() ([]agent.Agent, error) {

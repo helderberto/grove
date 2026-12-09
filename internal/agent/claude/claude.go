@@ -87,9 +87,7 @@ func (c *Claude) parseAll(paths []string) map[string]session.Session {
 	)
 	jobs := make(chan string)
 	for i := 0; i < runtime.NumCPU(); i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for path := range jobs {
 				if s, ok := c.parse(path); ok {
 					mu.Lock()
@@ -97,7 +95,7 @@ func (c *Claude) parseAll(paths []string) map[string]session.Session {
 					mu.Unlock()
 				}
 			}
-		}()
+		})
 	}
 	for _, p := range paths {
 		jobs <- p

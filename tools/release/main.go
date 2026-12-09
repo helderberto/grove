@@ -36,7 +36,7 @@ func run(args []string, e env) error {
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(path, []byte(out), 0o644); err != nil {
+		if err := os.WriteFile(path, []byte(out), 0o644); err != nil { //nolint:gosec // CHANGELOG.md is a committed file
 			return err
 		}
 		_, err = fmt.Fprintln(e.Stdout, version)

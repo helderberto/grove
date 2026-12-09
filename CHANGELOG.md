@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- New settings, favorites and session cache files are readable only by you (`0600`, folders `0700`). Existing files keep their mode.
+
+### Fixed
+
+- `Ctrl-C` or `SIGTERM` stops running git commands instead of waiting for them.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

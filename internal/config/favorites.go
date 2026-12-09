@@ -22,7 +22,7 @@ func ReadFavorites(path string) ([]string, error) {
 		return nil, err
 	}
 	var ids []string
-	for _, line := range strings.Split(string(body), "\n") {
+	for line := range strings.SplitSeq(string(body), "\n") {
 		if id := strings.TrimSpace(line); id != "" {
 			ids = append(ids, id)
 		}
@@ -32,12 +32,12 @@ func ReadFavorites(path string) ([]string, error) {
 
 func WriteFavorites(path string, ids []string) error {
 	sorted := slices.Sorted(slices.Values(ids))
-	body := ""
+	var body strings.Builder
 	for _, id := range sorted {
-		body += id + "\n"
+		body.WriteString(id + "\n")
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(path, []byte(body), 0o644)
+	return os.WriteFile(path, []byte(body.String()), 0o600)
 }

@@ -25,7 +25,7 @@ func TestCustomThemePicked(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 			withConfig(t, h, c.body)
-			if code := Run(c.args, h.env); code != 0 {
+			if code := Run(t.Context(), c.args, h.env); code != 0 {
 				t.Fatalf("code %d: %s", code, h.errOut.String())
 			}
 			got := h.picked.opts.Theme
@@ -56,7 +56,7 @@ func TestInvalidCustomThemeExits2(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 			withConfig(t, h, c.body)
-			if code := Run(c.args, h.env); code != 2 {
+			if code := Run(t.Context(), c.args, h.env); code != 2 {
 				t.Errorf("code %d", code)
 			}
 			if h.picked.ran {
@@ -74,7 +74,7 @@ func TestInvalidCustomThemeExits2(t *testing.T) {
 func TestThemesListsCustomThemes(t *testing.T) {
 	h := newHarness()
 	withConfig(t, h, "[themes.zed]\naccent = \"#FF0000\"\n[themes.mine]\nbase = \"nord\"\n[themes.nord]\naccent = \"#FF0000\"\n")
-	if code := Run([]string{"themes"}, h.env); code != 0 {
+	if code := Run(t.Context(), []string{"themes"}, h.env); code != 0 {
 		t.Fatalf("code %d: %s", code, h.errOut.String())
 	}
 	lines := strings.Split(strings.TrimSuffix(h.out.String(), "\n"), "\n")

@@ -89,9 +89,9 @@ func TestDashViewUsesTheme(t *testing.T) {
 }
 
 func borderBefore(view, title string) string {
-	for _, l := range strings.Split(view, "\n") {
-		if i := strings.Index(l, title); i >= 0 {
-			return l[:i]
+	for l := range strings.SplitSeq(view, "\n") {
+		if before, _, ok := strings.Cut(l, title); ok {
+			return before
 		}
 	}
 	return ""

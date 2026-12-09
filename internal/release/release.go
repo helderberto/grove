@@ -66,11 +66,11 @@ func Cut(changelog string, day time.Time) (string, string, error) {
 func Notes(changelog, tag string) (string, error) {
 	version := strings.TrimPrefix(tag, "v")
 	head := "## [" + version + "]"
-	start := strings.Index(changelog, head)
-	if start < 0 {
+	_, after, ok := strings.Cut(changelog, head)
+	if !ok {
 		return "", fmt.Errorf("no %s in the changelog", head)
 	}
-	rest := changelog[start+len(head):]
+	rest := after
 	rest = rest[strings.Index(rest, "\n")+1:]
 	end := strings.Index(rest, "\n## [")
 	if end < 0 {

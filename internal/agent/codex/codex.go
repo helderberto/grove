@@ -26,7 +26,7 @@ func DefaultRoot() (string, error) {
 }
 
 func rootFrom(env, home string) string {
-	if info, err := os.Stat(env); env != "" && err == nil && info.IsDir() {
+	if info, err := os.Stat(env); env != "" && err == nil && info.IsDir() { //nolint:gosec // CODEX_HOME is a path the user sets on purpose
 		return env
 	}
 	return filepath.Join(home, ".codex")

@@ -66,7 +66,10 @@ make build     # build the binary
 make test      # run tests
 make lint      # gofmt, go vet, golangci-lint
 make install   # install grove locally
+go tool lefthook install   # format and lint on commit
 ```
+
+Lint rules come from [coding-standards](https://github.com/helderberto/coding-standards/tree/main/go). Don't edit `.golangci.yml` or `lefthook.yml` here: `go tool standards sync` overwrites them.
 
 The website lives in `site/` (React + Vite, deployed on Vercel):
 

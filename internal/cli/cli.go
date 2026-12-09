@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
@@ -54,7 +55,7 @@ const usage = `Usage:
 Flags:
 `
 
-func Run(args []string, env Env) int {
+func Run(ctx context.Context, args []string, env Env) int {
 	var all, icons, version, inline, inRepo bool
 	var height int
 	fs := flag.NewFlagSet("grove", flag.ContinueOnError)
@@ -113,7 +114,7 @@ func Run(args []string, env Env) int {
 			fmt.Fprintln(env.Stderr, "grove:", err)
 			return 1
 		}
-		list = here(list, hereEnv{cwd: cwd, worktrees: env.Worktrees})
+		list = here(ctx, list, hereEnv{cwd: cwd, worktrees: env.Worktrees})
 	}
 	if cmd == "ls" {
 		writeLs(env.Stdout, filterGone(list, s.showGone))
@@ -121,7 +122,7 @@ func Run(args []string, env Env) int {
 	}
 	opts := PickOptions{ShowGone: s.showGone, GroupByRepo: s.groupByRepo, Keymap: s.keymap, Theme: s.theme, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
 	if cmd == "dash" {
-		return dash(list, opts, env)
+		return dash(ctx, list, opts, env)
 	}
 	return pick(list, opts, env)
 }

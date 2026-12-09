@@ -1,0 +1,10 @@
+# Written by `go tool standards sync` from github.com/helderberto/coding-standards. Edit it there, not here.
+pre-commit:
+  jobs:
+    - name: format
+      glob: '*.go'
+      run: golangci-lint fmt {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: '*.go'
+      run: golangci-lint run ./...

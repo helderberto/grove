@@ -103,8 +103,8 @@ func TestDashRemoveError(t *testing.T) {
 	d.theme.Gone = "#123456"
 	gone := termenv.TrueColor.Color(string(d.theme.Gone)).Sequence(false)
 	out := d.View()
-	i := strings.Index(out, "untracked")
-	if i < 0 || !strings.Contains(out[:i], gone) {
+	before, _, ok := strings.Cut(out, "untracked")
+	if !ok || !strings.Contains(before, gone) {
 		t.Errorf("error not in gone color:\n%s", out)
 	}
 }

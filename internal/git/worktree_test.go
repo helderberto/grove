@@ -38,11 +38,11 @@ func TestParse(t *testing.T) {
 }
 
 func TestParseMultiple(t *testing.T) {
-	var all string
+	var all strings.Builder
 	for _, f := range []string{"main.txt", "linked.txt", "detached.txt", "prunable.txt"} {
-		all += readFixture(t, f)
+		all.WriteString(readFixture(t, f))
 	}
-	got := Parse(all)
+	got := Parse(all.String())
 	if len(got) != 4 {
 		t.Fatalf("want 4 worktrees, got %d: %+v", len(got), got)
 	}

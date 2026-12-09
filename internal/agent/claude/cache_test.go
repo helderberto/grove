@@ -10,16 +10,16 @@ import (
 	"github.com/helderberto/grove/internal/session"
 )
 
-func writeSession(t testing.TB, root, id string) string {
-	t.Helper()
+func writeSession(tb testing.TB, root, id string) string {
+	tb.Helper()
 	dir := filepath.Join(root, "p")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 	path := filepath.Join(dir, id+".jsonl")
 	line := `{"type":"user","cwd":"/synthetic/` + id + `","sessionId":"` + id + `","timestamp":"2026-01-01T00:00:00Z","message":{"content":"hi ` + id + `"}}` + "\n"
 	if err := os.WriteFile(path, []byte(line), 0o600); err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 	return path
 }
@@ -168,5 +168,19 @@ func TestDefaultCachePath(t *testing.T) {
 				t.Errorf("got %q %v", got, err)
 			}
 		})
+	}
+}
+
+func TestSaveCacheKeepsFilesPrivate(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "grove", "sessions.json")
+	saveCache(path, entries{})
+	for p, want := range map[string]os.FileMode{filepath.Dir(path): 0o700, path: 0o600} {
+		info, err := os.Stat(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := info.Mode().Perm(); got != want {
+			t.Errorf("%s mode %o, want %o", p, got, want)
+		}
 	}
 }
