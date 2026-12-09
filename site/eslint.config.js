@@ -1,3 +1,3 @@
 import { reactApp } from '@helderberto/eslint-config/react-app';
 
-export default [{ ignores: ['dist/'] }, ...reactApp];
+export default [{ ignores: ['dist/', '.vercel/'] }, ...reactApp];
