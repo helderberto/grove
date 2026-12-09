@@ -22,10 +22,6 @@ const cliSurface = [
 ];
 
 describe('DocsPage', () => {
-  afterEach(() => {
-    window.location.hash = '';
-  });
-
   it.each(cliSurface)('documents %s', (item) => {
     render(<DocsPage />);
     expect(screen.getAllByText(item).length).toBeGreaterThan(0);
@@ -43,7 +39,7 @@ describe('DocsPage', () => {
   });
 
   it('marks the section in the URL hash as current', () => {
-    window.location.hash = '#flags';
+    vi.stubGlobal('location', new URL('http://localhost/docs/#flags'));
     render(<DocsPage />);
     expect(screen.getByRole('link', { name: 'Flags' })).toHaveAttribute('aria-current', 'location');
   });
