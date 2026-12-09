@@ -44,7 +44,7 @@ func TestDashRemoveOpensPopup(t *testing.T) {
 		keys []tea.Msg
 		want bool
 	}{
-		{"claude worktree", []tea.Msg{typed("j"), typed("d")}, true},
+		{"linked worktree", []tea.Msg{typed("j"), typed("d")}, true},
 		{"main worktree", []tea.Msg{typed("d")}, false},
 		{"plain tree", []tea.Msg{typed("j"), typed("j"), typed("d")}, false},
 		{"sessions panel", []tea.Msg{typed("j"), typed("2"), typed("d")}, false},

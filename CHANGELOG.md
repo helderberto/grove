@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Sessions in any linked git worktree group with their repo, not only those under `.claude/worktrees/`. This covers `git worktree add` and tools like sandwright. Sessions whose folder is gone still use the `.claude/worktrees/` and `.sandcastle/worktrees/` paths.
+- In `grove dash`, `d` removes any linked worktree after the `y/N` confirm. The main checkout is never removed.
+
 ## [0.4.0] - 2026-12-09
 
 ### Changed

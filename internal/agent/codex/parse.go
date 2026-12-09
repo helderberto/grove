@@ -66,7 +66,7 @@ func parseFile(path string) (session.Session, bool) {
 	}
 	s.LastActive = lastActive(last, f)
 	s.Agent = name
-	return session.New(s), true
+	return s, true
 }
 
 func lastActive(ts string, f *os.File) time.Time {

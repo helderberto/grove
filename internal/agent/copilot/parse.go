@@ -51,14 +51,14 @@ func parseDir(dir string) (session.Session, bool) {
 	if w.ID == "" {
 		w.ID = filepath.Base(dir)
 	}
-	return session.New(session.Session{
+	return session.Session{
 		Agent:       name,
 		ID:          w.ID,
 		Cwd:         w.Cwd,
 		Branch:      w.Branch,
 		LastActive:  lastActive(w),
 		FirstPrompt: prompt,
-	}), true
+	}, true
 }
 
 func lastActive(w workspace) time.Time {

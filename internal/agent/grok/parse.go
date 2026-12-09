@@ -75,14 +75,14 @@ func parseDir(dir string) (session.Session, bool) {
 	if sum.LastActiveAt != nil {
 		active = *sum.LastActiveAt
 	}
-	return session.New(session.Session{
+	return session.Session{
 		Agent:       name,
 		ID:          sum.Info.ID,
 		Cwd:         sum.Info.Cwd,
 		Branch:      sum.Branch,
 		LastActive:  active,
 		FirstPrompt: prompt,
-	}), true
+	}, true
 }
 
 func firstPrompt(path string) string {

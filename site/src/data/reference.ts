@@ -78,7 +78,10 @@ export const dashKeys: readonly Row[] = [
   ['Tab Shift-Tab', 'Cycle panel focus'],
   ['j k, ↓ ↑', 'Move within the panel'],
   ['Enter', 'On a tree: focus Sessions. On a session: resume it'],
-  ['d', 'Remove a .claude/worktrees/ tree with git worktree remove, after a y/N confirm'],
+  [
+    'd',
+    'Remove a linked worktree with git worktree remove, after a y/N confirm. The main checkout stays',
+  ],
   ['/', 'Open the fuzzy picker'],
   ['q, Esc, Ctrl-c', 'Quit'],
 ];

@@ -33,9 +33,9 @@ func TestTrees(t *testing.T) {
 	var calls []string
 	got := Trees(t.Context(), []session.Session{feat, root, plain, again, plainAgain}, fakeLister(&calls))
 	want := []Tree{
-		{Repo: "app", Path: "/synthetic/app", Branch: "main", Sessions: []session.Session{root, again}},
-		{Repo: "app", Name: "feat", Path: "/synthetic/app/.claude/worktrees/feat", Branch: "feat", Sessions: []session.Session{feat}},
-		{Repo: "app", Name: "idle", Path: "/synthetic/app-wt/idle", Branch: "idle"},
+		{Repo: "app", Main: "/synthetic/app", Path: "/synthetic/app", Branch: "main", Sessions: []session.Session{root, again}},
+		{Repo: "app", Name: "feat", Main: "/synthetic/app", Path: "/synthetic/app/.claude/worktrees/feat", Branch: "feat", Sessions: []session.Session{feat}},
+		{Repo: "app", Name: "idle", Main: "/synthetic/app", Path: "/synthetic/app-wt/idle", Branch: "idle"},
 		{Repo: "notes", Path: "/synthetic/notes", Branch: "dev", Sessions: []session.Session{plain, plainAgain}},
 	}
 	assert.Equal(t, want, got)
