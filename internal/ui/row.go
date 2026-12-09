@@ -27,7 +27,11 @@ func (m Model) renderRow(it Item, selected bool, width int) string {
 		base, muted = base.Background(m.theme.Selection), muted.Background(m.theme.Selection)
 		marker = lipgloss.NewStyle().Background(m.theme.Selection).Foreground(m.theme.Accent).Render("▌")
 	}
-	dot := base.Foreground(m.theme.statusColor(it.Session.Status)).Render(m.icons.Status(it.Session.Status))
+	icon := m.icons.Status(it.Session.Status)
+	if m.favorites[it.Session.ID] {
+		icon = "★"
+	}
+	dot := base.Foreground(m.theme.statusColor(it.Session.Status)).Render(icon)
 	age := muted.Render(relativeTime(m.now(), it.Session.LastActive))
 	label, idx := rowLabel(it)
 	room := max(width-lipgloss.Width(age)-5, 1)

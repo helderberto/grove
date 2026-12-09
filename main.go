@@ -39,7 +39,13 @@ func main() {
 		Version: versionFrom(version, info),
 		Getenv:  os.Getenv,
 		Pick: func(list []session.Session, o cli.PickOptions) (*session.Session, error) {
-			m := ui.New(list, ui.Options{ShowGone: o.ShowGone, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap, Theme: o.Theme, Save: cli.SaveSettings(cfgPath)})
+			favPath := config.FavoritesPath(cfgPath)
+			favorites, err := config.ReadFavorites(favPath)
+			if err != nil {
+				return nil, err
+			}
+			m := ui.New(list, ui.Options{ShowGone: o.ShowGone, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap, Theme: o.Theme, Save: cli.SaveSettings(cfgPath),
+				Favorites: favorites, SaveFavorites: func(ids []string) error { return config.WriteFavorites(favPath, ids) }})
 			return ui.Pick(m, ui.ProgramOptions(o.Inline)...)
 		},
 		Resume:    cli.DefaultLauncher().Resume,
