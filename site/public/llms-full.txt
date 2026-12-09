@@ -383,9 +383,10 @@ A theme is one file. No Go code changes.
 
 3. **Run the checks** before pushing:
    ```bash
-   make test
+   make cover
    make lint
    ```
+   CI fails under 90% total coverage. Codecov also checks each pull request: new lines need 80% coverage.
 
 4. **Commit** with [Conventional Commits](https://www.conventionalcommits.org/):
    - `feat(<scope>): ...` for new behavior
@@ -408,6 +409,7 @@ git clone https://github.com/<you>/grove.git
 cd grove
 make build     # build the binary
 make test      # run tests
+make cover     # run tests with coverage, fails under 90%
 make lint      # gofmt, go vet, golangci-lint
 make install   # install grove locally
 go tool lefthook install   # format and lint on commit

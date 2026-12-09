@@ -5,6 +5,7 @@ Go TUI (Bubble Tea + Lip Gloss). Read `CONTRIBUTING.md` before changing code.
 ## Commands
 
 - `make test`: `go test -race ./...`
+- `make cover`: tests with coverage, fails under 90% total (`COVER_MIN`). Codecov also checks each PR: project 90% (may drop 1%), new lines 80% (`codecov.yml`)
 - `make lint`: `gofmt -l`, `go vet ./...` and `golangci-lint run`
 - `make build`: builds `./grove`
 - `make site-docs`: regenerates `site/public/llms*.txt` after README or CONTRIBUTING changes
