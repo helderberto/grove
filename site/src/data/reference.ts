@@ -145,3 +145,12 @@ export const exitCodes: readonly Row[] = [
   ['1', 'Sessions could not be read, resuming failed, or config init found an existing file'],
   ['2', 'Bad usage: unknown command or flag, --height below 7, invalid config or theme'],
 ];
+
+export const configKeys: readonly Row[] = [
+  ['theme', 'Color theme, or auto to follow the terminal. The --theme flag overrides it'],
+  ['theme_dark', 'Theme auto picks for a dark terminal'],
+  ['theme_light', 'Theme auto picks for a light terminal'],
+  ['keymap', 'Picker key bindings: default or vim'],
+  ['show_gone', 'Show sessions whose directory is gone. The --all flag overrides it'],
+  ['group_by_repo', 'Group the picker by project. Toggle with ctrl+g'],
+];

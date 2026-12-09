@@ -1,16 +1,9 @@
 import { LearningDiagram } from '@/components/learning-diagram';
 import { McpDiagram } from '@/components/mcp-diagram';
+import { learnPrompts } from '@/data/learn-prompts';
 import { mcpTools } from '@/data/reference';
 import styles from './docs.module.css';
 import { KeyTable } from './key-table';
-
-const prompts = [
-  'Use grove to read my last 20 sessions in this repo and propose AGENTS.md rules for things I corrected more than once.',
-  'Which files did my sessions touch most this month? Suggest what to refactor or document.',
-  'Find the session where we fixed the Vercel deploy and summarize the fix as a gotcha.',
-  'Search my sessions for decisions about releases and write them up as an ADR.',
-  'What do my sessions across all repos say about how I like tests written?',
-] as const;
 
 const entry = '{\n  "mcpServers": {\n    "grove": { "command": "grove", "args": ["mcp"] }\n  }\n}';
 
@@ -60,7 +53,7 @@ export function SectionsMcp() {
       <LearningDiagram />
       <p>Paste any of these into your AI app:</p>
       <ul>
-        {prompts.map((prompt) => (
+        {learnPrompts.map(({ prompt }) => (
           <li key={prompt}>
             <code>{prompt}</code>
           </li>
