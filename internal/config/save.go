@@ -51,6 +51,9 @@ func changedFields(old, c Config) []field {
 	if old.ShowGone != c.ShowGone {
 		out = append(out, field{"show_gone", strconv.FormatBool(c.ShowGone)})
 	}
+	if old.GroupByRepo != c.GroupByRepo {
+		out = append(out, field{"group_by_repo", strconv.FormatBool(c.GroupByRepo)})
+	}
 	return out
 }
 

@@ -27,8 +27,10 @@ func TestLoad(t *testing.T) {
 		errHas     []string
 	}{
 		{name: "valid", body: "theme = \"branch\"\nkeymap = \"vim\"\nshow_gone = true\n", want: Config{Theme: "branch", Keymap: "vim", ShowGone: true}},
+		{name: "group by repo", body: "group_by_repo = true\n", want: Config{Theme: "branch", Keymap: "default", GroupByRepo: true}},
+		{name: "group by repo bad type", body: "group_by_repo = \"yes\"\n", errHas: []string{"group_by_repo"}},
 		{name: "partial", body: "keymap = \"vim\"\n", want: Config{Theme: "branch", Keymap: "vim"}},
-		{name: "unknown key", body: "colour = \"red\"\n", errHas: []string{"colour", "theme", "keymap", "show_gone", "themes"}},
+		{name: "unknown key", body: "colour = \"red\"\n", errHas: []string{"colour", "theme", "keymap", "show_gone", "group_by_repo", "themes"}},
 		{name: "bad keymap", body: "keymap = \"emacs\"\n", errHas: []string{"keymap", "emacs", "default", "vim"}},
 		{name: "theme left to the ui", body: "theme = \"nord\"\n", want: Config{Theme: "nord", Keymap: "default"}},
 		{name: "bad type", body: "show_gone = \"yes\"\n", errHas: []string{"show_gone"}},

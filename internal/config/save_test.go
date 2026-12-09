@@ -27,6 +27,12 @@ func TestSave(t *testing.T) {
 			want: "theme=\"branch\"\nkeymap = \"vim\"\nshow_gone = true\n",
 		},
 		{
+			name: "appends group_by_repo",
+			body: "theme = \"branch\"\n",
+			cfg:  Config{Theme: "branch", Keymap: "default", GroupByRepo: true},
+			want: "theme = \"branch\"\ngroup_by_repo = true\n",
+		},
+		{
 			name: "appends a key the file lacks",
 			body: "# only comments",
 			cfg:  Config{Theme: "dracula", Keymap: "default"},
@@ -67,7 +73,7 @@ func TestSave(t *testing.T) {
 
 func TestSaveCreatesMissingFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "grove", "config.toml")
-	want := Config{Theme: "nord", Keymap: "vim", ShowGone: true}
+	want := Config{Theme: "nord", Keymap: "vim", ShowGone: true, GroupByRepo: true}
 	if err := Save(path, want); err != nil {
 		t.Fatal(err)
 	}
