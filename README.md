@@ -34,6 +34,12 @@ Homebrew (macOS and Linux):
 brew install helderberto/tap/grove
 ```
 
+Update to the latest release:
+
+```bash
+brew update && brew upgrade grove
+```
+
 With Go:
 
 ```bash
