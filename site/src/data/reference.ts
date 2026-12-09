@@ -7,6 +7,7 @@ export const commands: readonly Row[] = [
   ['grove themes', 'Pick the default theme with a live preview; a plain list when piped'],
   ['grove themes NAME', 'Set the default theme directly'],
   ['grove settings', 'Edit settings in an inline popup; key = value lines when piped'],
+  ['grove mcp', 'Serve sessions to AI apps over MCP: stdio, read-only, local'],
   ['grove config path', 'Print the settings file path'],
   ['grove config init', 'Write a default settings file; never overwrites'],
   ['grove --version', 'Print the version'],
@@ -57,6 +58,25 @@ export const vimFilterKeys: readonly Row[] = [
   ['Enter', 'Resume the session'],
   ['Esc', 'Back to normal mode, keeping the query'],
   ['Ctrl-c', 'Quit'],
+];
+
+export const mcpTools: readonly Row[] = [
+  [
+    'search_sessions',
+    'Search with the picker query syntax. Takes query, include_gone and limit (default 20, max 100)',
+  ],
+  [
+    'read_session',
+    'Read a session transcript, redacted, plus files touched. Takes id, max_chars (default 60000) and offset; a truncated page returns next_offset',
+  ],
+  [
+    'sessions_for_file',
+    'Sessions that touched a file, newest first. Absolute path, or relative with repo',
+  ],
+  [
+    'hotspots',
+    'Files ranked by distinct sessions that touched them. Takes repo, age such as 30d, and limit',
+  ],
 ];
 
 export const fieldTerms: readonly Row[] = [

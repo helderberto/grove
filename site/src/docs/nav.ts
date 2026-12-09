@@ -25,6 +25,7 @@ export const nav: readonly NavGroup[] = [
       ['settings', 'Settings popup'],
       ['dashboard', 'Dashboard'],
       ['inline', 'Inline mode'],
+      ['mcp', 'Use from your AI app'],
     ],
   },
   {

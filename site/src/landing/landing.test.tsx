@@ -30,4 +30,9 @@ describe('Landing', () => {
     render(<Landing />);
     expect(screen.getByRole('heading', { name: /never leave your machine/ })).toBeInTheDocument();
   });
+
+  it('points AI app users to the MCP setup', () => {
+    render(<Landing />);
+    expect(screen.getByRole('link', { name: 'Set it up' })).toHaveAttribute('href', '/docs/#mcp');
+  });
 });

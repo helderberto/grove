@@ -5,6 +5,7 @@ import layout from '@/styles/layout.module.css';
 import { DocsNav } from './docs-nav';
 import styles from './docs.module.css';
 import { SectionsCustomize } from './sections-customize';
+import { SectionsMcp } from './sections-mcp';
 import { SectionsInternals } from './sections-internals';
 import { SectionsLocalFirst } from './sections-local-first';
 import { SectionsReference } from './sections-reference';
@@ -20,6 +21,7 @@ export function DocsPage() {
           <SectionsStart />
           <SectionsLocalFirst />
           <SectionsReference />
+          <SectionsMcp />
           <SectionsCustomize />
           <SectionsInternals />
         </main>

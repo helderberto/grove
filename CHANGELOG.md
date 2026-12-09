@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `grove mcp` serves your sessions to AI apps over the Model Context Protocol (stdio, read-only, local). Tools: `search_sessions` (picker query syntax), `read_session` (paged transcript, Claude, Codex and Gemini), `sessions_for_file` and `hotspots`. Token-like strings are redacted before they leave grove. See "Use grove from your AI app" in the README.
+
 ## [0.6.0] - 2026-12-09
 
 ### Added
