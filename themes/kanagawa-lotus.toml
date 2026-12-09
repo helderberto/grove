@@ -1,5 +1,6 @@
 # Muted darkens lotusGray2 #716E61 to pass 4.5:1. Match uses lotusViolet4, since lotusPink is 3.73:1.
 source = "https://github.com/rebelot/kanagawa.nvim/blob/master/lua/kanagawa/colors.lua"
+variant = "light"
 
 bg = "#F2ECBC"
 panel = "#E5DDB0"

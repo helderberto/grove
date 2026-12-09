@@ -39,9 +39,16 @@ func CustomTheme(name string, spec map[string]string) (Theme, error) {
 			continue
 		}
 		value := spec[role]
+		if role == "variant" {
+			if err := checkVariant(value); err != nil {
+				return Theme{}, fmt.Errorf("%s%s: %w", key, role, err)
+			}
+			t.Variant = value
+			continue
+		}
 		slot, ok := slots[role]
 		if !ok {
-			return Theme{}, fmt.Errorf("%s%s: unknown role, allowed: base, %s", key, role, strings.Join(roleNames(), ", "))
+			return Theme{}, fmt.Errorf("%s%s: unknown role, allowed: base, variant, %s", key, role, strings.Join(roleNames(), ", "))
 		}
 		if !hexColor.MatchString(value) {
 			return Theme{}, fmt.Errorf("%s%s: invalid hex %q, want #RRGGBB", key, role, value)
@@ -78,4 +85,11 @@ func Lookup(themes []Theme, name string) (Theme, error) {
 		names = append(names, t.Name)
 	}
 	return Theme{}, fmt.Errorf("unknown theme %q, available: %s", name, strings.Join(names, ", "))
+}
+
+func checkVariant(v string) error {
+	if v != VariantDark && v != VariantLight {
+		return fmt.Errorf("want %s or %s, got %q", VariantDark, VariantLight, v)
+	}
+	return nil
 }

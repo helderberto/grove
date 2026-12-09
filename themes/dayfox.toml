@@ -1,5 +1,6 @@
 # Muted darkens comment #837A72 to pass 4.5:1.
 source = "https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/dayfox.lua"
+variant = "light"
 
 bg = "#F6F2EE"
 panel = "#E4DCD4"

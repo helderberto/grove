@@ -1,5 +1,6 @@
 # Muted lightens selection.background #6C6F93 to pass 4.5:1.
 source = "https://github.com/jolaleye/horizon-theme-vscode/blob/master/themes/horizon.json"
+variant = "dark"
 
 bg = "#1C1E26"
 panel = "#16161C"

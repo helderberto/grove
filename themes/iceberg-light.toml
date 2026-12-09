@@ -1,5 +1,6 @@
 # Muted darkens comment #8389A3 to pass 4.5:1. Match uses bright purple #6845AD, since orange is 3.51:1.
 source = "https://github.com/cocopon/iceberg.vim/blob/master/colors/iceberg.vim"
+variant = "light"
 
 bg = "#E8E9EC"
 panel = "#DCDFE7"

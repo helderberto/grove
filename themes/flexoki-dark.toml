@@ -1,4 +1,5 @@
 source = "https://github.com/kepano/flexoki/blob/main/README.md#colors"
+variant = "dark"
 
 bg = "#100F0F"
 panel = "#1C1B1A"

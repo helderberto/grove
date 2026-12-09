@@ -1,4 +1,5 @@
 source = "https://github.com/bluz71/vim-nightfly-colors/blob/master/lua/nightfly/init.lua"
+variant = "dark"
 
 bg = "#011627"
 panel = "#081E2F"

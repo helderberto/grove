@@ -1,5 +1,6 @@
 # Muted lightens comment #88846F to pass 4.5:1.
 source = "https://github.com/microsoft/vscode/blob/main/extensions/theme-monokai/themes/monokai-color-theme.json"
+variant = "dark"
 
 bg = "#272822"
 panel = "#1E1F1C"

@@ -1,4 +1,5 @@
 source = "https://unpkg.com/@primer/primitives/dist/docs/functional/themes/dark.json"
+variant = "dark"
 
 bg = "#0D1117"
 panel = "#010409"

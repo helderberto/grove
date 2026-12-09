@@ -1,5 +1,6 @@
 # Muted lightens mono-2 #828997 to pass 4.5:1.
 source = "https://github.com/atom/atom/blob/master/packages/one-dark-syntax/styles/colors.less"
+variant = "dark"
 
 bg = "#282C34"
 panel = "#21252B"

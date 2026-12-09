@@ -1,5 +1,6 @@
 # Muted lightens dragonAsh #737C73 to pass 4.5:1.
 source = "https://github.com/rebelot/kanagawa.nvim/blob/master/lua/kanagawa/colors.lua"
+variant = "dark"
 
 bg = "#181616"
 panel = "#12120F"

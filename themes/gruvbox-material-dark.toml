@@ -1,5 +1,6 @@
 # Muted lightens grey1 #928374 to pass 4.5:1.
 source = "https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim"
+variant = "dark"
 
 bg = "#282828"
 panel = "#1B1B1B"

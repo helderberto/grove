@@ -1,4 +1,5 @@
 source = "https://github.com/morhetz/gruvbox#palette"
+variant = "light"
 
 bg = "#FBF1C7"
 panel = "#F9F5D7"

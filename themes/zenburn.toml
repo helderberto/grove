@@ -1,5 +1,6 @@
 # Muted lightens comment #7F9F7F to pass 4.5:1.
 source = "https://github.com/jnurmine/Zenburn/blob/master/colors/zenburn.vim"
+variant = "dark"
 
 bg = "#3F3F3F"
 panel = "#262626"

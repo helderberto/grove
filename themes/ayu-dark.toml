@@ -1,5 +1,6 @@
 # Muted lightens comment #5C6773 to pass 4.5:1.
 source = "https://github.com/ayu-theme/ayu-vim/blob/master/colors/ayu.vim"
+variant = "dark"
 
 bg = "#0F1419"
 panel = "#14191F"

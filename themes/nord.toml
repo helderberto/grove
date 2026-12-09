@@ -1,5 +1,6 @@
 # Muted lightens nord3 #4C566A to pass 4.5:1.
 source = "https://www.nordtheme.com/docs/colors-and-palettes"
+variant = "dark"
 
 bg = "#2E3440"
 panel = "#3B4252"

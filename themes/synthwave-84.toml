@@ -1,4 +1,5 @@
 source = "https://github.com/robb0wen/synthwave-vscode/blob/master/themes/synthwave-color-theme.json"
+variant = "dark"
 
 bg = "#262335"
 panel = "#241B2F"

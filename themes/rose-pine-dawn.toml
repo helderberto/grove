@@ -1,5 +1,6 @@
 # Muted darkens subtle #797593 to pass 4.5:1. Only pine passes, so accent and match share it.
 source = "https://rosepinetheme.com/palette"
+variant = "light"
 
 bg = "#FAF4ED"
 panel = "#FFFAF3"

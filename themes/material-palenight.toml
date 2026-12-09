@@ -1,5 +1,6 @@
 # Muted lightens fg_dark #717CB4 to pass 4.5:1.
 source = "https://github.com/marko-cerovac/material.nvim/blob/main/lua/material/colors/init.lua"
+variant = "dark"
 
 bg = "#292D3E"
 panel = "#1B1E2B"

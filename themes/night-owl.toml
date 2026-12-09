@@ -1,5 +1,6 @@
 # Muted lightens input.border #5F7E97 to pass 4.5:1.
 source = "https://github.com/sdras/night-owl-vscode-theme/blob/main/themes/Night%20Owl-color-theme.json"
+variant = "dark"
 
 bg = "#011627"
 panel = "#01111D"

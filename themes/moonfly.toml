@@ -1,4 +1,5 @@
 source = "https://github.com/bluz71/vim-moonfly-colors/blob/master/lua/moonfly/init.lua"
+variant = "dark"
 
 bg = "#080808"
 panel = "#121212"

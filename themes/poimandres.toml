@@ -1,5 +1,6 @@
 # Muted lightens blueGray2 #767C9D to pass 4.5:1. The palette has no orange, so stale and claude use yellow.
 source = "https://github.com/olivercederborg/poimandres.nvim/blob/main/lua/poimandres/palette.lua"
+variant = "dark"
 
 bg = "#1B1E28"
 panel = "#171922"

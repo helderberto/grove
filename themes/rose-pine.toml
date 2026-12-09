@@ -1,4 +1,5 @@
 source = "https://rosepinetheme.com/palette"
+variant = "dark"
 
 bg = "#191724"
 panel = "#1F1D2E"

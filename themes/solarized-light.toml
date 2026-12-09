@@ -1,5 +1,6 @@
 # Muted darkens base00 #657B83 to pass 4.5:1. No accent hue passes, so accent and match use base02 and base03.
 source = "https://ethanschoonover.com/solarized/#the-values"
+variant = "light"
 
 bg = "#FDF6E3"
 panel = "#EEE8D5"
