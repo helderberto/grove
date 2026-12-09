@@ -8,6 +8,8 @@ import (
 
 	"github.com/helderberto/grove/internal/git"
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type dashHarness struct {
@@ -51,63 +53,45 @@ func TestDashTrees(t *testing.T) {
 	}
 	for _, c := range cases {
 		h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{gone, live}})
-		if code := Run(t.Context(), c.args, h.env); code != 0 {
-			t.Fatalf("%v: code %d: %s", c.args, code, h.errOut.String())
-		}
-		if got := strings.Join(treeIDs(h.trees), " "); got != c.want {
-			t.Errorf("%v: got %q want %q", c.args, got, c.want)
-		}
+		require.Equal(t, 0, Run(t.Context(), c.args, h.env), "%v: %s", c.args, h.errOut.String())
+		assert.Equal(t, c.want, strings.Join(treeIDs(h.trees), " "), "%v", c.args)
 	}
 }
 
 func TestDashResumesChosen(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	h.result.Session = &live
-	if code := Run(t.Context(), []string{"dash"}, h.env); code != 0 {
-		t.Fatalf("code %d: %s", code, h.errOut.String())
-	}
-	if want := "/w/grove claude --resume id-live"; strings.Join(h.resumed, " ") != want {
-		t.Errorf("resumed %v", h.resumed)
-	}
-	if h.picked.ran {
-		t.Error("picker should not run")
-	}
+	require.Equal(t, 0, Run(t.Context(), []string{"dash"}, h.env), h.errOut.String())
+	assert.Equal(t, "/w/grove claude --resume id-live", strings.Join(h.resumed, " "))
+	assert.False(t, h.picked.ran, "picker should not run")
 }
 
 func TestDashSearchOpensPicker(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{gone, live}})
 	h.result.Search = true
 	h.pick = &live
-	if code := Run(t.Context(), []string{"dash"}, h.env); code != 0 {
-		t.Fatalf("code %d: %s", code, h.errOut.String())
-	}
-	if !h.picked.ran || len(h.picked.list) != 2 {
-		t.Errorf("picker ran %v with %d", h.picked.ran, len(h.picked.list))
-	}
-	if want := "/w/grove claude --resume id-live"; strings.Join(h.resumed, " ") != want {
-		t.Errorf("resumed %v", h.resumed)
-	}
+	require.Equal(t, 0, Run(t.Context(), []string{"dash"}, h.env), h.errOut.String())
+	assert.True(t, h.picked.ran)
+	assert.Len(t, h.picked.list, 2)
+	assert.Equal(t, "/w/grove claude --resume id-live", strings.Join(h.resumed, " "))
 }
 
 func TestDashQuitDoesNotResume(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{live}})
-	if code := Run(t.Context(), []string{"dash"}, h.env); code != 0 || h.resumed != nil || h.picked.ran {
-		t.Errorf("code %d resumed %v", code, h.resumed)
-	}
+	assert.Equal(t, 0, Run(t.Context(), []string{"dash"}, h.env))
+	assert.Nil(t, h.resumed)
+	assert.False(t, h.picked.ran)
 }
 
 func TestDashError(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	h.err = errors.New("tty")
-	if code := Run(t.Context(), []string{"dash"}, h.env); code != 1 || !strings.Contains(h.errOut.String(), "tty") {
-		t.Errorf("code %d err %q", code, h.errOut.String())
-	}
+	assert.Equal(t, 1, Run(t.Context(), []string{"dash"}, h.env))
+	assert.Contains(t, h.errOut.String(), "tty")
 }
 
 func TestDashIcons(t *testing.T) {
 	h := newDashHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	Run(t.Context(), []string{"dash", "--icons"}, h.env)
-	if !h.opts.Icons {
-		t.Error("icons should pass through")
-	}
+	assert.True(t, h.opts.Icons, "icons should pass through")
 }

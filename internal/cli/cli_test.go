@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type fakeAgent struct {
@@ -59,73 +61,52 @@ func newHarness(agents ...fakeAgent) *harness {
 
 func TestLsHidesGoneByDefault(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{gone, live}})
-	if code := Run(t.Context(), []string{"ls"}, h.env); code != 0 {
-		t.Fatalf("code %d: %s", code, h.errOut.String())
-	}
+	require.Equal(t, 0, Run(t.Context(), []string{"ls"}, h.env), h.errOut.String())
 	lines := strings.Split(strings.TrimSpace(h.out.String()), "\n")
-	if len(lines) != 1 {
-		t.Fatalf("lines %v", lines)
-	}
+	require.Len(t, lines, 1)
 	want := strings.Join([]string{"id-live", "claude", "live", "2026-01-01T01:00:00Z", "grove", "wt", "main", "/w/grove", "hello there"}, "\t")
-	if lines[0] != want {
-		t.Errorf("got %q want %q", lines[0], want)
-	}
+	assert.Equal(t, want, lines[0])
 }
 
 func TestLsAllIncludesGoneSortedNewestFirst(t *testing.T) {
 	for _, args := range [][]string{{"ls", "--all"}, {"--all", "ls"}} {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{gone}}, fakeAgent{name: "codex", list: []session.Session{live}})
-		if code := Run(t.Context(), args, h.env); code != 0 {
-			t.Fatalf("%v: code %d", args, code)
-		}
+		require.Equal(t, 0, Run(t.Context(), args, h.env), "%v", args)
 		lines := strings.Split(strings.TrimSpace(h.out.String()), "\n")
-		if len(lines) != 2 || !strings.HasPrefix(lines[0], "id-live") || !strings.HasPrefix(lines[1], "id-gone") {
-			t.Errorf("%v: %v", args, lines)
-		}
+		require.Len(t, lines, 2, "%v", args)
+		assert.True(t, strings.HasPrefix(lines[0], "id-live"), "%v: %v", args, lines)
+		assert.True(t, strings.HasPrefix(lines[1], "id-gone"), "%v: %v", args, lines)
 	}
 }
 
 func TestVersionAndHelp(t *testing.T) {
 	h := newHarness()
-	if code := Run(t.Context(), []string{"--version"}, h.env); code != 0 || strings.TrimSpace(h.out.String()) != "grove v1.2.3" {
-		t.Errorf("version: %d %q", code, h.out.String())
-	}
+	assert.Equal(t, 0, Run(t.Context(), []string{"--version"}, h.env))
+	assert.Equal(t, "grove v1.2.3", strings.TrimSpace(h.out.String()))
 	h = newHarness()
-	if code := Run(t.Context(), []string{"--help"}, h.env); code != 0 || !strings.Contains(h.errOut.String()+h.out.String(), "Usage") {
-		t.Errorf("help: %d %q", code, h.errOut.String())
-	}
+	assert.Equal(t, 0, Run(t.Context(), []string{"--help"}, h.env))
+	assert.Contains(t, h.errOut.String()+h.out.String(), "Usage")
 }
 
 func TestUnknownCommand(t *testing.T) {
 	h := newHarness()
-	if code := Run(t.Context(), []string{"nope"}, h.env); code != 2 {
-		t.Errorf("code %d", code)
-	}
-	if code := Run(t.Context(), []string{"--bogus"}, h.env); code != 2 {
-		t.Errorf("flag code %d", code)
-	}
+	assert.Equal(t, 2, Run(t.Context(), []string{"nope"}, h.env))
+	assert.Equal(t, 2, Run(t.Context(), []string{"--bogus"}, h.env), "flag")
 }
 
 func TestPickerResumesChosen(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{gone, live}})
 	h.pick = &live
-	if code := Run(t.Context(), nil, h.env); code != 0 {
-		t.Fatalf("code %d: %s", code, h.errOut.String())
-	}
-	if len(h.picked.list) != 2 || h.picked.opts.ShowGone {
-		t.Errorf("picker got %d sessions showGone=%v", len(h.picked.list), h.picked.opts.ShowGone)
-	}
-	if want := "/w/grove claude --resume id-live"; strings.Join(h.resumed, " ") != want {
-		t.Errorf("resumed %v", h.resumed)
-	}
+	require.Equal(t, 0, Run(t.Context(), nil, h.env), h.errOut.String())
+	assert.Len(t, h.picked.list, 2)
+	assert.False(t, h.picked.opts.ShowGone)
+	assert.Equal(t, "/w/grove claude --resume id-live", strings.Join(h.resumed, " "))
 }
 
 func TestPickerAllFlagShowsGone(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 	Run(t.Context(), []string{"--all"}, h.env)
-	if !h.picked.opts.ShowGone {
-		t.Error("showGone should be true")
-	}
+	assert.True(t, h.picked.opts.ShowGone)
 }
 
 func TestPickerIcons(t *testing.T) {
@@ -145,23 +126,19 @@ func TestPickerIcons(t *testing.T) {
 			h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 			h.environ = c.environ
 			Run(t.Context(), c.args, h.env)
-			if h.picked.opts.Icons != c.want {
-				t.Errorf("icons %v", h.picked.opts.Icons)
-			}
+			assert.Equal(t, c.want, h.picked.opts.Icons)
 		})
 	}
 }
 
 func TestPickerCancelDoesNotResume(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
-	if code := Run(t.Context(), nil, h.env); code != 0 || h.resumed != nil {
-		t.Errorf("code %d resumed %v", code, h.resumed)
-	}
+	assert.Equal(t, 0, Run(t.Context(), nil, h.env))
+	assert.Nil(t, h.resumed)
 }
 
 func TestAgentErrorReported(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", err: errors.New("boom")})
-	if code := Run(t.Context(), []string{"ls"}, h.env); code != 1 || !strings.Contains(h.errOut.String(), "boom") {
-		t.Errorf("code %d err %q", code, h.errOut.String())
-	}
+	assert.Equal(t, 1, Run(t.Context(), []string{"ls"}, h.env))
+	assert.Contains(t, h.errOut.String(), "boom")
 }

@@ -2,8 +2,10 @@ package cli
 
 import (
 	"errors"
-	"reflect"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestLauncherResume(t *testing.T) {
@@ -17,12 +19,10 @@ func TestLauncherResume(t *testing.T) {
 			return nil
 		},
 	}
-	if err := l.Resume([]string{"claude", "--resume", "abc"}, "/w/x"); err != nil {
-		t.Fatal(err)
-	}
-	if gotDir != "/w/x" || gotPath != "/bin/claude" || !reflect.DeepEqual(gotArgv, []string{"claude", "--resume", "abc"}) {
-		t.Errorf("%q %q %v", gotDir, gotPath, gotArgv)
-	}
+	require.NoError(t, l.Resume([]string{"claude", "--resume", "abc"}, "/w/x"))
+	assert.Equal(t, "/w/x", gotDir)
+	assert.Equal(t, "/bin/claude", gotPath)
+	assert.Equal(t, []string{"claude", "--resume", "abc"}, gotArgv)
 }
 
 func TestLauncherResumeErrors(t *testing.T) {
@@ -37,11 +37,7 @@ func TestLauncherResumeErrors(t *testing.T) {
 	noBin := ok
 	noBin.LookPath = func(string) (string, error) { return "", boom }
 	for name, l := range map[string]Launcher{"chdir": noDir, "lookpath": noBin} {
-		if err := l.Resume([]string{"claude"}, "/w"); !errors.Is(err, boom) {
-			t.Errorf("%s: %v", name, err)
-		}
+		require.ErrorIs(t, l.Resume([]string{"claude"}, "/w"), boom, name)
 	}
-	if err := ok.Resume(nil, "/w"); err == nil {
-		t.Error("empty command should fail")
-	}
+	assert.Error(t, ok.Resume(nil, "/w"), "empty command should fail")
 }

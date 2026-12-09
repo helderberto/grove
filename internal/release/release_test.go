@@ -4,6 +4,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 const sample = `# Changelog
@@ -44,9 +47,8 @@ func TestNext(t *testing.T) {
 	}
 	for _, c := range cases {
 		got, err := Next(c.current, c.unreleased)
-		if err != nil || got != c.want {
-			t.Errorf("%s: got %q %v want %q", c.name, got, err, c.want)
-		}
+		require.NoError(t, err, c.name)
+		assert.Equal(t, c.want, got, c.name)
 	}
 }
 
@@ -56,36 +58,30 @@ func TestNextRejectsEmptyOrBadVersion(t *testing.T) {
 		"bad version":      {"x.y", "### Added\n\n- x\n"},
 	}
 	for name, c := range cases {
-		if _, err := Next(c[0], c[1]); err == nil {
-			t.Errorf("%s: want error", name)
-		}
+		_, err := Next(c[0], c[1])
+		assert.Error(t, err, name)
 	}
 }
 
 func TestCut(t *testing.T) {
 	day := time.Date(2026, 12, 10, 0, 0, 0, 0, time.UTC)
 	got, version, err := Cut(sample, day)
-	if err != nil || version != "0.3.0" {
-		t.Fatalf("version %q err %v", version, err)
-	}
+	require.NoError(t, err)
+	require.Equal(t, "0.3.0", version)
 	for _, want := range []string{
 		"## [Unreleased]\n\n## [0.3.0] - 2026-12-10\n\n### Added\n\n- New thing.\n\n### Fixed\n\n- Bug.\n\n## [0.2.0]",
 		"[Unreleased]: https://github.com/o/r/compare/v0.3.0...HEAD\n[0.3.0]: https://github.com/o/r/compare/v0.2.0...v0.3.0\n[0.2.0]:",
 	} {
-		if !strings.Contains(got, want) {
-			t.Errorf("missing %q in\n%s", want, got)
-		}
+		assert.Contains(t, got, want)
 	}
 }
 
 func TestNotes(t *testing.T) {
 	got, err := Notes(sample, "v0.2.0")
-	if err != nil || got != "### Added\n\n- Old thing.\n" {
-		t.Errorf("got %q %v", got, err)
-	}
-	if _, err := Notes(sample, "v9.9.9"); err == nil {
-		t.Error("want error for a missing version")
-	}
+	require.NoError(t, err)
+	assert.Equal(t, "### Added\n\n- Old thing.\n", got)
+	_, err = Notes(sample, "v9.9.9")
+	assert.Error(t, err, "missing version")
 }
 
 func TestCutErrors(t *testing.T) {
@@ -97,8 +93,7 @@ func TestCutErrors(t *testing.T) {
 		"no compare link":       strings.Replace(sample, "[Unreleased]: https://github.com/o/r/compare/v0.2.0...HEAD\n", "", 1),
 	}
 	for name, changelog := range cases {
-		if _, _, err := Cut(changelog, day); err == nil {
-			t.Errorf("%s: want error", name)
-		}
+		_, _, err := Cut(changelog, day)
+		assert.Error(t, err, name)
 	}
 }
