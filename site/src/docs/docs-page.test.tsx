@@ -5,6 +5,8 @@ const cliSurface = [
   'grove dash',
   'grove ls',
   'grove themes',
+  'grove themes NAME',
+  'grove settings',
   'grove config path',
   'grove config init',
   'grove --version',

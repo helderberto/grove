@@ -37,8 +37,21 @@ export function SectionsCustomize() {
       <h2 id="themes">Themes</h2>
       <p>
         {themes.length} built-in themes. Set <code>theme</code> in the config or pass{' '}
-        <code>--theme NAME</code>; <code>grove themes</code> prints each with a color sample. Every
-        theme keeps text, muted, accent and match at 4.5:1 contrast or more.
+        <code>--theme NAME</code>. Every theme keeps text, muted, accent and match at 4.5:1 contrast
+        or more.
+      </p>
+      <p>
+        <code>grove themes</code> opens a chooser under your prompt. Type to filter, move with the
+        arrow keys or <code>Ctrl-n</code> and <code>Ctrl-p</code> (<code>j</code> and <code>k</code>{' '}
+        with the vim keymap), and watch a sample of grove change colors. Enter saves it as your
+        default, comments kept; Esc leaves everything as it was. Exit code 0 after saving or
+        cancelling, 1 if the config can’t be written, 2 for a bad name or config.
+      </p>
+      <p>
+        <code>grove themes NAME</code> sets the default directly. Piped, <code>grove themes</code>{' '}
+        prints the plain list with color samples, so scripts keep working.{' '}
+        <code>grove settings</code> does the same for the whole settings popup, and prints{' '}
+        <code>key = value</code> lines when piped.
       </p>
       <ThemeGallery themes={themes} />
 
