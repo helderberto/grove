@@ -9,8 +9,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/helderberto/grove/internal/git"
 	"github.com/muesli/termenv"
+
+	"github.com/helderberto/grove/internal/git"
 )
 
 func gitDash(read func(string) (git.Status, error)) Dash {
@@ -80,10 +81,20 @@ func TestDashGitPreview(t *testing.T) {
 		want   []string
 		absent []string
 	}{
-		{"ahead behind", git.Status{Branch: "feat", Upstream: "origin/feat", Ahead: 3, Behind: 1}, nil,
-			[]string{"feat", live + "↑3", stale + "↓1"}, nil},
-		{"changes", git.Status{Branch: "main", Files: files}, nil,
-			[]string{stale + "M", "src/f00.go", "src/f09.go", "+2 more"}, []string{"src/f10.go", "↑", "↓"}},
+		{
+			"ahead behind",
+			git.Status{Branch: "feat", Upstream: "origin/feat", Ahead: 3, Behind: 1},
+			nil,
+			[]string{"feat", live + "↑3", stale + "↓1"},
+			nil,
+		},
+		{
+			"changes",
+			git.Status{Branch: "main", Files: files},
+			nil,
+			[]string{stale + "M", "src/f00.go", "src/f09.go", "+2 more"},
+			[]string{"src/f10.go", "↑", "↓"},
+		},
 		{"clean", git.Status{Branch: "main", Upstream: "origin/main"}, nil, []string{live + "clean"}, nil},
 		{"error", git.Status{}, errors.New("boom"), []string{"unavailable"}, nil},
 	}

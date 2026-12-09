@@ -7,8 +7,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/helderberto/grove/internal/session"
 	"go.yaml.in/yaml/v3"
+
+	"github.com/helderberto/grove/internal/session"
 )
 
 const (

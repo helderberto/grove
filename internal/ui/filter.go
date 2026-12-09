@@ -5,8 +5,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/helderberto/grove/internal/session"
 	"github.com/sahilm/fuzzy"
+
+	"github.com/helderberto/grove/internal/session"
 )
 
 type Item struct {

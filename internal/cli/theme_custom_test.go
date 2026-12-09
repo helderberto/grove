@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/lipgloss"
+
 	"github.com/helderberto/grove/internal/session"
 	"github.com/helderberto/grove/internal/ui"
 )
