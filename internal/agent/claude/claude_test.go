@@ -93,3 +93,10 @@ func TestResumeCmd(t *testing.T) {
 func TestName(t *testing.T) {
 	assert.Equal(t, "claude", New("x").Name())
 }
+
+func TestDefaultRoot(t *testing.T) {
+	t.Setenv("HOME", "/home/test")
+	got, err := DefaultRoot()
+	require.NoError(t, err)
+	assert.Equal(t, "/home/test/.claude/projects", got)
+}

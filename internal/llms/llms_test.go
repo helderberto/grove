@@ -2,6 +2,7 @@ package llms
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -32,4 +33,14 @@ func TestCommittedFilesAreCurrent(t *testing.T) {
 		require.NoError(t, err, path)
 		assert.Equal(t, want, string(got), "%s is stale: run make site-docs", path)
 	}
+}
+
+func TestReadMissingFiles(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	_, err := Read(root)
+	require.Error(t, err, "no README")
+	require.NoError(t, os.WriteFile(filepath.Join(root, "README.md"), []byte("x"), 0o600))
+	_, err = Read(root)
+	assert.Error(t, err, "no CONTRIBUTING")
 }

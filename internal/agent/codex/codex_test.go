@@ -78,3 +78,12 @@ func TestRootFrom(t *testing.T) {
 		assert.Equal(t, c.want, rootFrom(c.env, c.home), "case %+v", c)
 	}
 }
+
+func TestDefaultRoot(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("CODEX_HOME", "")
+	got, err := DefaultRoot()
+	require.NoError(t, err)
+	assert.Equal(t, filepath.Join(home, ".codex"), got)
+}

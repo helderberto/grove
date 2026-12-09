@@ -78,3 +78,5 @@ tool (
 	github.com/evilmartians/lefthook/v2
 	github.com/helderberto/coding-standards/go/cmd/standards
 )
+
+ignore ./site/node_modules
