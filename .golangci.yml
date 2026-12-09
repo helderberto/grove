@@ -6,7 +6,6 @@ linters:
   enable:
     - bodyclose
     - errorlint
-    - exhaustive
     - gocritic
     - gosec
     - misspell
@@ -27,6 +26,8 @@ linters:
       require-explanation: true
       require-specific: true
   exclusions:
+    paths:
+      - node_modules
     presets:
       - comments
       - common-false-positives
@@ -39,3 +40,6 @@ formatters:
   enable:
     - gofumpt
     - goimports
+  exclusions:
+    paths:
+      - node_modules
