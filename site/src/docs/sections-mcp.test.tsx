@@ -31,8 +31,8 @@ describe('SectionsMcp', () => {
   it('draws grove mcp on your machine and the learning loop', () => {
     render(<SectionsMcp />);
     expect(screen.getAllByRole('figure')).toHaveLength(2);
-    expect(screen.getByRole('img', { name: /grove mcp.*secrets masked/ })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /proposes AGENTS\.md lines/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: /grove mcp.*secrets masked/ })).toHaveLength(2);
+    expect(screen.getAllByRole('img', { name: /proposes AGENTS\.md lines/ })).toHaveLength(2);
   });
 
   it('lists paste-ready prompts under the learn heading', () => {

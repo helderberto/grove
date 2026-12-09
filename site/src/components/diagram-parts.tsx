@@ -10,6 +10,7 @@ interface BoxProps {
   title: string;
   lines: readonly string[];
   tone?: Tone;
+  compact?: boolean;
 }
 
 const titleLine = 24;
@@ -20,7 +21,16 @@ const boxClass = {
   dashed: `${styles.box} ${styles.boxDashed}`,
 } as const;
 
-export function Box({ x, y, width, height, title, lines, tone = 'plain' }: Readonly<BoxProps>) {
+export function Box({
+  x,
+  y,
+  width,
+  height,
+  title,
+  lines,
+  tone = 'plain',
+  compact = false,
+}: Readonly<BoxProps>) {
   const top = y + (height - titleLine - subLine * lines.length) / 2;
   const cx = x + width / 2;
   return (
@@ -31,7 +41,7 @@ export function Box({ x, y, width, height, title, lines, tone = 'plain' }: Reado
         y={top + titleLine / 2}
         textAnchor="middle"
         dominantBaseline="central"
-        className={styles.title}
+        className={compact ? `${styles.title} ${styles.titleSmall}` : styles.title}
       >
         {title}
       </text>
@@ -110,15 +120,25 @@ interface LabelProps {
   y: number;
   text: string;
   accent?: boolean;
+  anchor?: 'start' | 'middle';
+  rotate?: boolean;
 }
 
-export function Label({ x, y, text, accent = false }: Readonly<LabelProps>) {
+export function Label({
+  x,
+  y,
+  text,
+  accent = false,
+  anchor = 'middle',
+  rotate = false,
+}: Readonly<LabelProps>) {
   return (
     <text
       x={x}
       y={y}
-      textAnchor="middle"
+      textAnchor={anchor}
       dominantBaseline="central"
+      transform={rotate ? `rotate(-90 ${x} ${y})` : undefined}
       className={accent ? `${styles.label} ${styles.labelAccent}` : styles.label}
     >
       {text}
@@ -126,25 +146,33 @@ export function Label({ x, y, text, accent = false }: Readonly<LabelProps>) {
   );
 }
 
+interface DrawingProps {
+  label: string;
+  viewBox: string;
+  variant: 'wide' | 'stacked';
+  children: React.ReactNode;
+}
+
+export function Drawing({ label, viewBox, variant, children }: Readonly<DrawingProps>) {
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      viewBox={viewBox}
+      className={`${styles.svg} ${variant === 'wide' ? styles.wide : styles.stacked}`}
+    >
+      {children}
+    </svg>
+  );
+}
+
 export function Figure({
-  label,
   caption,
-  viewBox,
   children,
-}: Readonly<{ label: string; caption: string; viewBox: string; children: React.ReactNode }>) {
+}: Readonly<{ caption: string; children: React.ReactNode }>) {
   return (
     <figure className={styles.figure}>
-      <div
-        className={styles.scroll}
-        role="region"
-        aria-label="Diagram, scrolls sideways on small screens"
-        // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- keyboard users must scroll the wide drawing
-        tabIndex={0}
-      >
-        <svg role="img" aria-label={label} viewBox={viewBox} className={styles.svg}>
-          {children}
-        </svg>
-      </div>
+      {children}
       <figcaption className={styles.caption}>{caption}</figcaption>
     </figure>
   );

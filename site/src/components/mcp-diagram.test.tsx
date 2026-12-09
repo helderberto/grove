@@ -2,10 +2,10 @@ import { McpDiagram } from './mcp-diagram';
 import { render, screen } from '@/lib/testing-library';
 
 describe('McpDiagram', () => {
-  it('claims grove mcp stays on your machine', () => {
+  it('claims grove mcp stays on your machine, wide and stacked', () => {
     render(<McpDiagram />);
-    expect(screen.getByRole('img', { name: /grove mcp.*secrets masked/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: /grove mcp.*secrets masked/ })).toHaveLength(2);
     expect(screen.getByText(/grove opens no port/).tagName).toBe('FIGCAPTION');
-    expect(screen.getByText('answers, secrets masked')).toBeInTheDocument();
+    expect(screen.getAllByText('answers, secrets masked')).toHaveLength(2);
   });
 });

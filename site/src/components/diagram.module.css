@@ -1,18 +1,23 @@
 .figure {
   margin: var(--space-5) 0;
 }
-.scroll {
-  overflow-x: auto;
-  border: var(--hairline);
-  border-radius: var(--radius-m);
-  background: var(--bg-raised);
-  padding: var(--space-4);
-}
 .svg {
   display: block;
   width: 100%;
   height: auto;
-  min-width: 76rem;
+}
+.stacked {
+  display: none;
+  max-width: 24rem;
+  margin-inline: auto;
+}
+@media (max-width: 48rem) {
+  .wide {
+    display: none;
+  }
+  .stacked {
+    display: block;
+  }
 }
 .caption {
   margin: var(--space-3) 0 0;
@@ -41,6 +46,9 @@
 .title {
   fill: var(--text);
   font: 600 18px var(--font-sans);
+}
+.titleSmall {
+  font-size: 16px;
 }
 .sub {
   fill: var(--text-soft);
