@@ -29,7 +29,7 @@ func Trees(sessions []session.Session, list Lister) []Tree {
 	failed := map[string]bool{}
 	for _, s := range sessions {
 		cwd := filepath.Clean(s.Cwd)
-		if owner(worktrees, cwd) != "" || failed[cwd] {
+		if Owner(worktrees, cwd) != "" || failed[cwd] {
 			continue
 		}
 		found, err := list(cwd)

@@ -10,14 +10,14 @@ import (
 func GroupByWorktree(worktrees []Worktree, sessions []session.Session) map[string][]session.Session {
 	groups := map[string][]session.Session{}
 	for _, s := range sessions {
-		key := owner(worktrees, filepath.Clean(s.Cwd))
+		key := Owner(worktrees, filepath.Clean(s.Cwd))
 		groups[key] = append(groups[key], s)
 	}
 	return groups
 }
 
 // Linked worktrees can live inside the main one, so the deepest match wins.
-func owner(worktrees []Worktree, cwd string) string {
+func Owner(worktrees []Worktree, cwd string) string {
 	best := ""
 	for _, w := range worktrees {
 		if contains(w.Path, cwd) && len(w.Path) > len(best) {
