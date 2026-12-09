@@ -18,7 +18,7 @@ export const flags: readonly Row[] = [
     'Only sessions of the repo in the current directory, all its worktrees included. Outside git: sessions under the current directory',
   ],
   ['--all', 'Include sessions whose directory is gone. Overrides show_gone'],
-  ['--theme NAME', 'Color theme for this run. Overrides theme'],
+  ['--theme NAME', 'Color theme for this run, or auto to follow the terminal. Overrides theme'],
   ['--icons', 'Nerd Font icons. Also GROVE_ICONS=1'],
   ['--inline', 'Draw the picker under the prompt instead of full screen'],
   ['--height N', 'Inline height in lines, minimum 7, default 15. Implies --inline'],

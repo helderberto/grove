@@ -8,6 +8,7 @@ import (
 	"runtime/debug"
 	"syscall"
 
+	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/term"
 	"github.com/helderberto/grove/internal/agent"
 	"github.com/helderberto/grove/internal/agent/claude"
@@ -51,7 +52,7 @@ func main() {
 				return nil, err
 			}
 			m := ui.New(list, ui.Options{
-				ShowGone: o.ShowGone, GroupByRepo: o.GroupByRepo, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap, Theme: o.Theme, Save: cli.SaveSettings(cfgPath),
+				ShowGone: o.ShowGone, GroupByRepo: o.GroupByRepo, Inline: o.Inline, Height: o.Height, Icons: o.Icons, Keymap: o.Keymap, Theme: o.Theme, Auto: o.Auto, Save: cli.SaveSettings(cfgPath),
 				Favorites: favorites, SaveFavorites: func(ids []string) error { return config.WriteFavorites(favPath, ids) },
 			})
 			return ui.Pick(m, ui.ProgramOptions(o.Inline)...)
@@ -69,6 +70,9 @@ func main() {
 		},
 		ConfigPath: cfgPath,
 		IsTerminal: func() bool { return term.IsTerminal(os.Stdout.Fd()) },
+		DarkBackground: func() bool {
+			return !term.IsTerminal(os.Stdout.Fd()) || lipgloss.HasDarkBackground()
+		},
 		ChooseTheme: func(o ui.ChooserOptions) (string, bool, error) {
 			return ui.RunChooser(ui.NewChooser(o))
 		},

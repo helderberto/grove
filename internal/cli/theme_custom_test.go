@@ -70,7 +70,7 @@ func TestThemesListsCustomThemes(t *testing.T) {
 	withConfig(t, h, "[themes.zed]\naccent = \"#FF0000\"\n[themes.mine]\nbase = \"nord\"\n[themes.nord]\naccent = \"#FF0000\"\n")
 	require.Equal(t, 0, Run(t.Context(), []string{"themes"}, h.env), h.errOut.String())
 	lines := strings.Split(strings.TrimSuffix(h.out.String(), "\n"), "\n")
-	want := append(ui.ThemeNames(), "mine", "zed")
+	want := append([]string{"auto"}, append(ui.ThemeNames(), "mine", "zed")...)
 	require.Len(t, lines, len(want), h.out.String())
 	for i, name := range want {
 		fields := strings.Fields(lines[i])

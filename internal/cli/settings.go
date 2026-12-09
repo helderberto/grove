@@ -20,7 +20,10 @@ func runSettings(a cmdArgs, env Env) int {
 	}
 	cur := ui.Settings{Theme: cfg.Theme, Keymap: cfg.Keymap, ShowGone: cfg.ShowGone, GroupByRepo: cfg.GroupByRepo}
 	if env.IsTerminal == nil || !env.IsTerminal() {
-		for _, f := range settingFields(cur) {
+		fields := settingFields(cur)
+		fmt.Fprintln(env.Stdout, fields[0])
+		fmt.Fprintf(env.Stdout, "theme_dark = %q\ntheme_light = %q\n", cfg.ThemeDark, cfg.ThemeLight)
+		for _, f := range fields[1:] {
 			fmt.Fprintln(env.Stdout, f)
 		}
 		return 0
@@ -30,11 +33,15 @@ func runSettings(a cmdArgs, env Env) int {
 		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 2
 	}
-	frame, err := ui.Lookup(themes, cfg.Theme)
+	if err := checkAutoPair(themes, cfg); err != nil {
+		fmt.Fprintln(env.Stderr, "grove:", err)
+		return 2
+	}
+	frame, err := lookupTheme(themes, cfg, env)
 	if err != nil {
 		frame = ui.Branch
 	}
-	next, saved, err := env.EditSettings(cur, ui.SettingsOptions{Theme: frame, Height: a.height})
+	next, saved, err := env.EditSettings(cur, ui.SettingsOptions{Theme: frame, Height: a.height, Auto: autoFunc(themes, cfg, env)})
 	if err != nil {
 		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 1

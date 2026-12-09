@@ -20,6 +20,7 @@ type Options struct {
 	Theme       Theme
 	Now         func() time.Time
 	Save        func(Settings) error
+	Auto        func() Theme
 
 	Favorites     []string
 	SaveFavorites func([]string) error
@@ -53,6 +54,7 @@ type Model struct {
 	settings  settingsState
 	save      func(Settings) error
 	notice    string
+	auto      func() Theme
 
 	favorites     map[string]bool
 	saveFavorites func([]string) error
@@ -72,7 +74,7 @@ func New(list []session.Session, opts Options) Model {
 	if now == nil {
 		now = time.Now
 	}
-	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, group: opts.GroupByRepo, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons), theme: theme, save: opts.Save}
+	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, group: opts.GroupByRepo, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons), theme: theme, save: opts.Save, auto: opts.Auto}
 	m.favorites, m.saveFavorites = favoriteSet(opts.Favorites), opts.SaveFavorites
 	if opts.Keymap == "vim" {
 		m.vim, m.vimKeys = true, newVimKeyMap()

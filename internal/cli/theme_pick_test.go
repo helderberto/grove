@@ -37,7 +37,7 @@ func TestThemesOpensChooserOnTerminal(t *testing.T) {
 	assert.Equal(t, "dracula", call.opts.Theme.Name)
 	assert.Equal(t, "vim", call.opts.Keymap)
 	assert.Equal(t, defaultHeight, call.opts.Height)
-	assert.Len(t, call.opts.Themes, len(ui.ThemeNames()))
+	assert.Len(t, call.opts.Themes, len(ui.ThemeNames())+1)
 	assert.Equal(t, "theme = \"nord\" saved to "+h.env.ConfigPath+"\n", h.out.String())
 	body, err := os.ReadFile(h.env.ConfigPath)
 	require.NoError(t, err)
@@ -88,7 +88,7 @@ func TestThemesPlainListWhenNotTerminal(t *testing.T) {
 	h.env.IsTerminal = func() bool { return false }
 	require.Equal(t, 0, Run(t.Context(), []string{"themes"}, h.env))
 	assert.False(t, call.ran, "no picker when piped")
-	assert.Len(t, strings.Split(strings.TrimSpace(h.out.String()), "\n"), len(ui.ThemeNames()))
+	assert.Len(t, strings.Split(strings.TrimSpace(h.out.String()), "\n"), len(ui.ThemeNames())+1)
 }
 
 func TestThemesSetsNamedTheme(t *testing.T) {

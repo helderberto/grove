@@ -124,5 +124,7 @@ func TestSaveSettingsWritesConfig(t *testing.T) {
 	require.NoError(t, SaveSettings(h.env.ConfigPath)(ui.Settings{Theme: "nord", Keymap: "vim", ShowGone: true, GroupByRepo: true}))
 	got, err := config.Load(h.env.ConfigPath)
 	require.NoError(t, err)
-	assert.Equal(t, config.Config{Theme: "nord", Keymap: "vim", ShowGone: true, GroupByRepo: true}, got)
+	want := config.Default()
+	want.Theme, want.Keymap, want.ShowGone, want.GroupByRepo = "nord", "vim", true, true
+	assert.Equal(t, want, got)
 }

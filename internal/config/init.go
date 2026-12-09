@@ -11,7 +11,12 @@ import (
 const Template = `# grove settings. Delete a line to use its default.
 
 # Color theme. "grove themes" lists them. The --theme flag overrides it.
+# Use "auto" to follow the terminal's light or dark background.
 theme = "branch"
+
+# Themes "auto" picks for a dark and a light terminal.
+# theme_dark = "branch"
+# theme_light = "catppuccin-latte"
 
 # Picker key bindings. Allowed: "default", "vim".
 keymap = "default"

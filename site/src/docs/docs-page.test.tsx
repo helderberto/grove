@@ -24,6 +24,8 @@ const cliSurface = [
   'XDG_CONFIG_HOME',
   'brew update && brew upgrade grove',
   'group_by_repo = true',
+  'theme = "auto"',
+  'theme_dark',
 ];
 
 describe('DocsPage', () => {

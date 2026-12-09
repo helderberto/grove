@@ -14,6 +14,8 @@ type Theme struct {
 	AgentClaude, AgentCodex, AgentCopilot, AgentGemini, AgentGrok lipgloss.Color
 }
 
+const AutoTheme = "auto"
+
 var Branch = Theme{
 	Name: "branch", Bg: "#111111", Panel: "#1A1A1A", Border: "#2E2E2E", Selection: "#2A1A14",
 	Text: "#EDEDED", Muted: "#8A8A8A", Accent: "#FF6A3D", Match: "#FFD166",

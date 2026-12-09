@@ -26,6 +26,7 @@ type settingsState struct {
 	open     bool
 	field    settingsField
 	theme    int
+	themes   []Theme
 	vim      bool
 	showGone bool
 	group    bool
@@ -49,8 +50,8 @@ var settingsKeys = struct {
 }
 
 func (m *Model) openSettings() {
-	m.settings = settingsState{open: true, vim: m.vim, showGone: m.showGone, group: m.group, prev: m.theme}
-	for i, t := range Themes() {
+	m.settings = settingsState{open: true, vim: m.vim, showGone: m.showGone, group: m.group, prev: m.theme, themes: withAuto(Themes(), m.auto)}
+	for i, t := range m.settings.themes {
 		if t.Name == m.theme.Name {
 			m.settings.theme = i
 		}
@@ -84,8 +85,15 @@ func (m Model) handleSettingsKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 	return m, nil, true
 }
 
+func withAuto(themes []Theme, auto func() Theme) []Theme {
+	if auto == nil {
+		return themes
+	}
+	return append([]Theme{auto()}, themes...)
+}
+
 func (m *Model) moveTheme(msg tea.KeyMsg) {
-	k, themes, i := settingsKeys, Themes(), m.settings.theme
+	k, themes, i := settingsKeys, m.settings.themes, m.settings.theme
 	switch {
 	case key.Matches(msg, k.Up):
 		i--

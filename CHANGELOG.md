@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `theme = "auto"` (also `--theme auto`) follows the terminal's light or dark background. New `theme_dark` (default `branch`) and `theme_light` (default `catppuccin-latte`) keys pick the themes. `auto` shows first in `grove themes`, the chooser and the settings popup. Without a terminal it uses `theme_dark`.
 - Filter words also match the session transcript (user and assistant text, case-insensitive, every word must appear). Metadata matches rank first. The preview shows a snippet around the first hit. Claude, Codex and Gemini, first 16 KB of each session.
 - `file:<text>` filter and a "Files touched" preview section, from Claude edit tools and Codex patches.
 - `grove themes` opens an inline chooser with fuzzy filter and a live preview. `Enter` saves the default theme to the config. Piped output still prints the plain list.

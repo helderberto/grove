@@ -29,16 +29,23 @@ func runThemes(a cmdArgs, env Env) int {
 		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 2
 	}
+	if err := checkAutoPair(themes, cfg); err != nil {
+		fmt.Fprintln(env.Stderr, "grove:", err)
+		return 2
+	}
+	auto, _ := autoTheme(themes, cfg, env)
 	switch {
 	case len(a.rest) == 1:
-		if _, err := ui.Lookup(themes, a.rest[0]); err != nil {
+		if _, err := ui.Lookup(append([]ui.Theme{{Name: ui.AutoTheme}}, themes...), a.rest[0]); err != nil {
 			fmt.Fprintln(env.Stderr, "grove:", err)
 			return 2
 		}
 		return saveTheme(a.rest[0], cfg, env)
 	case env.IsTerminal != nil && env.IsTerminal():
-		return chooseTheme(themes, cfg, a.height, env)
+		return chooseTheme(append([]ui.Theme{auto}, themes...), cfg, a.height, env)
 	}
+	resolved, _ := resolveAuto(themes, cfg, env)
+	fmt.Fprintf(env.Stdout, "%-22s → %s\n", ui.AutoTheme, resolved.Name)
 	for _, t := range themes {
 		fmt.Fprintf(env.Stdout, "%-22s %s\n", t.Name, ui.Swatch(t))
 	}
@@ -47,6 +54,9 @@ func runThemes(a cmdArgs, env Env) int {
 
 func chooseTheme(themes []ui.Theme, cfg config.Config, height int, env Env) int {
 	current, err := ui.Lookup(themes, cfg.Theme)
+	if cfg.Theme == ui.AutoTheme {
+		current, err = themes[0], nil
+	}
 	if err != nil {
 		current = ui.Branch
 	}

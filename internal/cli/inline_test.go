@@ -24,6 +24,8 @@ func TestInlineFlags(t *testing.T) {
 		h := newHarness(fakeAgent{name: "claude", list: []session.Session{live}})
 		require.Equal(t, 0, Run(t.Context(), c.args, h.env), "%v: %s", c.args, h.errOut.String())
 		c.want.Theme = ui.Branch
+		require.NotNil(t, h.picked.opts.Auto)
+		h.picked.opts.Auto = nil
 		assert.Equal(t, c.want, h.picked.opts, "%v", c.args)
 	}
 }

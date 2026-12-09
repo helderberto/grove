@@ -8,6 +8,7 @@ import (
 type SettingsOptions struct {
 	Theme  Theme
 	Height int
+	Auto   func() Theme
 }
 
 type SettingsApp struct {
@@ -17,12 +18,12 @@ type SettingsApp struct {
 
 func NewSettingsApp(cur Settings, opts SettingsOptions) SettingsApp {
 	theme := opts.Theme
-	for _, t := range Themes() {
+	for _, t := range withAuto(Themes(), opts.Auto) {
 		if t.Name == cur.Theme {
 			theme = t
 		}
 	}
-	m := New(nil, Options{ShowGone: cur.ShowGone, GroupByRepo: cur.GroupByRepo, Keymap: cur.Keymap, Theme: theme, Inline: true, Height: opts.Height})
+	m := New(nil, Options{Auto: opts.Auto, ShowGone: cur.ShowGone, GroupByRepo: cur.GroupByRepo, Keymap: cur.Keymap, Theme: theme, Inline: true, Height: opts.Height})
 	m.openSettings()
 	return SettingsApp{m: m}
 }

@@ -63,7 +63,7 @@ func TestSave(t *testing.T) {
 			assert.Equal(t, c.want, string(got))
 			loaded, err := Load(path)
 			require.NoError(t, err)
-			assert.Equal(t, c.cfg, loaded)
+			assert.Equal(t, withDefaultPair(c.cfg), loaded)
 		})
 	}
 }
@@ -74,7 +74,7 @@ func TestSaveCreatesMissingFile(t *testing.T) {
 	require.NoError(t, Save(path, want))
 	got, err := Load(path)
 	require.NoError(t, err)
-	assert.Equal(t, want, got)
+	assert.Equal(t, withDefaultPair(want), got)
 	body, err := os.ReadFile(path)
 	require.NoError(t, err)
 	assert.True(t, strings.HasPrefix(string(body), "# grove settings"), "want template comments")

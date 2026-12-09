@@ -74,7 +74,7 @@ grove --here   # only this repo's sessions, its worktrees included (also: grove 
 grove --all    # include gone sessions (also: grove ls --all)
 grove --icons  # Nerd Font icons (also: GROVE_ICONS=1)
 grove --inline # draw under the prompt, 15 lines tall (no full screen)
-grove --theme nord  # pick a color theme for this run
+grove --theme nord  # pick a color theme for this run ("auto" follows the terminal)
 grove themes   # pick the default theme with a live preview (a plain list when piped)
 grove themes nord  # set the default theme directly
 grove settings # edit settings in an inline popup (key = value lines when piped)
@@ -206,7 +206,12 @@ Full example, with the defaults:
 # grove settings. Delete a line to use its default.
 
 # Color theme. "grove themes" lists them. The --theme flag overrides it.
+# Use "auto" to follow the terminal's light or dark background.
 theme = "branch"
+
+# Themes "auto" picks for a dark and a light terminal.
+# theme_dark = "branch"
+# theme_light = "catppuccin-latte"
 
 # Picker key bindings. Allowed: "default", "vim".
 keymap = "default"
@@ -226,11 +231,13 @@ Set `theme` in the file or pass `--theme <name>`. An unknown name exits with cod
 
 `grove themes` opens an inline chooser, like fzf. Type to filter, move with `↑`/`↓` or `Ctrl-n`/`Ctrl-p` (`j`/`k` too with the vim keymap), and watch a sample of grove change colors as you go. `Enter` saves the highlighted theme as `theme` in the config, keeping comments, and prints `theme = "nord" saved to <path>`. `Esc` or `Ctrl-c` leaves the file alone. The current default is marked with `●`.
 
+`auto` comes first in the list. It follows your terminal: `theme_light` (default `catppuccin-latte`) on a light background, `theme_dark` (default `branch`) on a dark one. Set `theme = "auto"`, pass `--theme auto`, or pick it in the chooser or the settings popup, where the preview shows the theme it resolves to. Both keys take any built-in or custom theme, and a bad name exits with code 2 naming the key. When grove can't read the background, for example when stdout is not a terminal, it uses `theme_dark`. Plain `grove themes` shows it as `auto → <theme>`.
+
 `grove themes NAME` sets the default without the chooser. When stdout is not a terminal, `grove themes` prints the plain list with color samples instead, so scripts keep working.
 
 Exit codes: 0 after saving or cancelling, 1 if the config can't be written or the terminal fails, 2 for an unknown theme name, extra arguments or an invalid config.
 
-`grove settings` opens the settings popup on its own, under your prompt, without loading sessions. `Enter` writes the changed keys and prints them, such as `keymap = "vim" saved to <path>`; `Esc` cancels. When stdout is not a terminal it prints `theme`, `keymap`, `show_gone` and `group_by_repo` as `key = value` lines. It uses the same exit codes.
+`grove settings` opens the settings popup on its own, under your prompt, without loading sessions. `Enter` writes the changed keys and prints them, such as `keymap = "vim" saved to <path>`; `Esc` cancels. When stdout is not a terminal it prints `theme`, `theme_dark`, `theme_light`, `keymap`, `show_gone` and `group_by_repo` as `key = value` lines. It uses the same exit codes.
 
 | Theme | Family |
 | --- | --- |

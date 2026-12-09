@@ -18,7 +18,18 @@ export function SectionsCustomize() {
         <span className={styles.comment}>
           # Color theme. "grove themes" lists them. The --theme flag overrides it.
         </span>
+        <span className={styles.comment}>
+          # Use "auto" to follow the terminal's light or dark background.
+        </span>
         {'\ntheme = "branch"\n\n'}
+        <span className={styles.comment}>
+          # Themes "auto" picks for a dark and a light terminal.
+        </span>
+        {'\n'}
+        <span className={styles.comment}># theme_dark = "branch"</span>
+        {'\n'}
+        <span className={styles.comment}># theme_light = "catppuccin-latte"</span>
+        {'\n\n'}
         <span className={styles.comment}># Picker key bindings. Allowed: "default", "vim".</span>
         {'\nkeymap = "default"\n\n'}
         <span className={styles.comment}>
@@ -52,6 +63,15 @@ export function SectionsCustomize() {
         prints the plain list with color samples, so scripts keep working.{' '}
         <code>grove settings</code> does the same for the whole settings popup, and prints{' '}
         <code>key = value</code> lines when piped.
+      </p>
+      <p>
+        Set <code>theme = "auto"</code> (or pass <code>--theme auto</code>) and grove follows your
+        terminal. On a light background it uses <code>theme_light</code>, default{' '}
+        <code>catppuccin-latte</code>. On a dark one it uses <code>theme_dark</code>, default{' '}
+        <code>branch</code>. Both keys take any built-in or custom theme. <code>auto</code> comes
+        first in <code>grove themes</code> and in the settings popup, and the preview shows the
+        theme it picks. If grove can’t read the background, such as when output is piped, it uses{' '}
+        <code>theme_dark</code>.
       </p>
       <ThemeGallery themes={themes} />
 
