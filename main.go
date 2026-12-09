@@ -38,6 +38,7 @@ func main() {
 		Agents:  agents,
 		Version: versionFrom(version, info),
 		Getenv:  os.Getenv,
+		Getwd:   os.Getwd,
 		Pick: func(list []session.Session, o cli.PickOptions) (*session.Session, error) {
 			favPath := config.FavoritesPath(cfgPath)
 			favorites, err := config.ReadFavorites(favPath)
