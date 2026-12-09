@@ -18,7 +18,7 @@ describe('SectionsMcp', () => {
 
   it('shows the setup for each app', () => {
     render(<SectionsMcp />);
-    expect(screen.getByText(/claude mcp add grove -- grove mcp/)).toBeInTheDocument();
+    expect(screen.getByText(/claude mcp add --scope user grove -- grove mcp/)).toBeInTheDocument();
     expect(screen.getByText(/claude_desktop_config.json/)).toBeInTheDocument();
     expect(screen.getByText(/\.cursor\/mcp\.json/)).toBeInTheDocument();
   });

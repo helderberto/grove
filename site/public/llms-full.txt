@@ -323,7 +323,7 @@ Run `grove mcp --help` for these steps in your terminal.
 Claude Code:
 
 ```sh
-claude mcp add grove -- grove mcp
+claude mcp add --scope user grove -- grove mcp
 ```
 
 Claude Desktop, in `claude_desktop_config.json`. Use the full path from `which grove` if the app can't find it:
