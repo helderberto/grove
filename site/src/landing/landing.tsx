@@ -6,6 +6,7 @@ import { links } from '@/data/links';
 import { Picker } from '@/demo/picker';
 import layout from '@/styles/layout.module.css';
 import styles from './landing.module.css';
+import { LearnFromSessions } from './learn-from-sessions';
 import { LocalFirst } from './local-first';
 import { steps } from './steps';
 
@@ -70,15 +71,12 @@ export function Landing() {
               changes.
             </p>
             <AgentsTable />
-            <p>
-              Using an AI app? <code>grove mcp</code> lets Claude Code, Claude Desktop or Cursor
-              search and read your sessions. Read-only, local, and grove never calls a model.{' '}
-              <a href="/docs/#mcp">Set it up</a>
-            </p>
           </div>
         </section>
 
         <LocalFirst />
+
+        <LearnFromSessions />
 
         <section aria-labelledby="install-h" className={layout.band}>
           <div className={`${layout.wrap} ${styles.section} ${styles.split}`}>

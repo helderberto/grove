@@ -1,6 +1,16 @@
+import { LearningDiagram } from '@/components/learning-diagram';
+import { McpDiagram } from '@/components/mcp-diagram';
 import { mcpTools } from '@/data/reference';
 import styles from './docs.module.css';
 import { KeyTable } from './key-table';
+
+const prompts = [
+  'Use grove to read my last 20 sessions in this repo and propose AGENTS.md rules for things I corrected more than once.',
+  'Which files did my sessions touch most this month? Suggest what to refactor or document.',
+  'Find the session where we fixed the Vercel deploy and summarize the fix as a gotcha.',
+  'Search my sessions for decisions about releases and write them up as an ADR.',
+  'What do my sessions across all repos say about how I like tests written?',
+] as const;
 
 const entry = '{\n  "mcpServers": {\n    "grove": { "command": "grove", "args": ["mcp"] }\n  }\n}';
 
@@ -14,6 +24,7 @@ export function SectionsMcp() {
         reading and thinking. Ask it to read your recent sessions in a repo and add what it learns
         to <code>AGENTS.md</code>, or to find the files that keep coming up.
       </p>
+      <McpDiagram />
       <KeyTable head={['Tool', 'What it does']} rows={mcpTools} />
       <p>
         Transcripts exist for Claude, Codex and Gemini. Other agents return their metadata and a
@@ -41,6 +52,24 @@ export function SectionsMcp() {
         <span className={styles.comment}># Cursor: .cursor/mcp.json, or ~/.cursor/mcp.json</span>
         {'\n' + entry}
       </pre>
+      <h3 id="learn">Learn from your sessions</h3>
+      <p>
+        Your sessions hold what you decided, what you corrected and what broke. Once the app is
+        connected, ask it to dig that out and write it down.
+      </p>
+      <LearningDiagram />
+      <p>Paste any of these into your AI app:</p>
+      <ul>
+        {prompts.map((prompt) => (
+          <li key={prompt}>
+            <code>{prompt}</code>
+          </li>
+        ))}
+      </ul>
+      <p>
+        The app proposes and you review the diff before anything lands. grove stores nothing new: no
+        index, no notes and no account. It only reads your session files.
+      </p>
     </>
   );
 }

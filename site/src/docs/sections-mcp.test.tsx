@@ -13,7 +13,7 @@ describe('SectionsMcp', () => {
 
   it.each(mcpTools.map(([name]) => name))('documents the %s tool', (name) => {
     render(<SectionsMcp />);
-    expect(screen.getByText(name)).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name })).toBeInTheDocument();
   });
 
   it('shows the setup for each app', () => {
@@ -26,5 +26,25 @@ describe('SectionsMcp', () => {
   it('says remote MCP apps are unsupported', () => {
     render(<SectionsMcp />);
     expect(screen.getByText(/ChatGPT connectors, are not supported/)).toBeInTheDocument();
+  });
+
+  it('draws grove mcp on your machine and the learning loop', () => {
+    render(<SectionsMcp />);
+    expect(screen.getAllByRole('figure')).toHaveLength(2);
+    expect(screen.getAllByRole('img', { name: /grove mcp.*secrets masked/ })).toHaveLength(2);
+    expect(screen.getAllByRole('img', { name: /proposes AGENTS\.md lines/ })).toHaveLength(2);
+  });
+
+  it('lists paste-ready prompts under the learn heading', () => {
+    render(<SectionsMcp />);
+    expect(screen.getByRole('heading', { name: 'Learn from your sessions' })).toHaveAttribute(
+      'id',
+      'learn',
+    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.getByText(/propose AGENTS\.md rules for things I corrected/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/you review the diff before anything lands/, { exact: false }),
+    ).toBeInTheDocument();
   });
 });
