@@ -89,8 +89,17 @@ CI checks, and where they run:
 | `lint`: gofmt, go vet, golangci-lint at the `.tool-versions` version | Ubuntu | Ubuntu |
 | `test`: `go test -race` and a build | Ubuntu | Ubuntu and macOS |
 | `ci`: passes only when `lint` and `test` pass | Ubuntu | Ubuntu |
+| `release`: GoReleaser, after `lint` and `test` | | `v*` tags only |
 
-`ci` is the one check to require in branch protection. A new push to a branch cancels its running CI. Pushing a `v*` tag runs GoReleaser, which publishes binaries for macOS and Linux to a GitHub release.
+`ci` is the one check to require in branch protection. A new push to a branch cancels its running CI. On a `v*` tag, a `release` job runs after `lint` and `test` pass: GoReleaser publishes the binaries to a GitHub release, with notes from `CHANGELOG.md`, and updates the Homebrew cask.
+
+To release, on an up-to-date `main` with entries under `## [Unreleased]`:
+
+```bash
+make release
+```
+
+It picks the next version from the entries (SemVer per Keep a Changelog: `Removed` is a major bump from 1.0, `Added`, `Changed` and `Deprecated` a minor one, `Fixed` and `Security` alone a patch), moves them under that version, commits `chore(release): vX.Y.Z`, tags and pushes. CI does the rest.
 
 Agents working through `agent-ready` issues: see [docs/agent-workflows.md](docs/agent-workflows.md).
 
