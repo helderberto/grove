@@ -27,13 +27,33 @@ func (m Model) renderRow(it Item, selected bool, width int) string {
 		base, muted = base.Background(m.theme.Selection), muted.Background(m.theme.Selection)
 		marker = lipgloss.NewStyle().Background(m.theme.Selection).Foreground(m.theme.Accent).Render("▌")
 	}
-	dot := base.Foreground(m.theme.statusColor(it.Session.Status)).Render(m.icons.Status(it.Session.Status))
+	icon := m.icons.Status(it.Session.Status)
+	if m.favorites[it.Session.ID] {
+		icon = "★"
+	}
+	dot := base.Foreground(m.theme.statusColor(it.Session.Status)).Render(icon)
 	age := muted.Render(relativeTime(m.now(), it.Session.LastActive))
 	label, idx := rowLabel(it)
 	room := max(width-lipgloss.Width(age)-5, 1)
 	label = truncate(label, room)
-	pad := base.Render(strings.Repeat(" ", max(room-len([]rune(label)), 0)))
-	return marker + base.Render(" ") + dot + base.Render(" ") + m.theme.highlight(label, idx, &base) + pad + base.Render(" ") + age
+	text := m.theme.highlight(label, idx, &base)
+	used := len([]rune(label))
+	if rest := room - used - 1; rest > 0 && it.Session.FirstPrompt != "" {
+		prompt := truncate(oneLine(it.Session.FirstPrompt), rest)
+		text += base.Render(" ") + m.theme.highlight(prompt, it.Prompt, &muted)
+		used += 1 + len([]rune(prompt))
+	}
+	pad := base.Render(strings.Repeat(" ", max(room-used, 0)))
+	return marker + base.Render(" ") + dot + base.Render(" ") + text + pad + base.Render(" ") + age
+}
+
+func oneLine(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r == '\n' || r == '\r' || r == '\t' {
+			return ' '
+		}
+		return r
+	}, s)
 }
 
 func rowLabel(it Item) (string, []int) {

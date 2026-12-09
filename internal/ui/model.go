@@ -19,6 +19,9 @@ type Options struct {
 	Theme    Theme
 	Now      func() time.Time
 	Save     func(Settings) error
+
+	Favorites     []string
+	SaveFavorites func([]string) error
 }
 
 type Model struct {
@@ -48,6 +51,9 @@ type Model struct {
 	settings  settingsState
 	save      func(Settings) error
 	notice    string
+
+	favorites     map[string]bool
+	saveFavorites func([]string) error
 }
 
 func New(list []session.Session, opts Options) Model {
@@ -65,6 +71,7 @@ func New(list []session.Session, opts Options) Model {
 		now = time.Now
 	}
 	m := Model{sessions: list, input: in, keys: newKeyMap(), showGone: opts.ShowGone, now: now, inline: opts.Inline, inlineH: opts.Height, icons: IconSet(opts.Icons), theme: theme, save: opts.Save}
+	m.favorites, m.saveFavorites = favoriteSet(opts.Favorites), opts.SaveFavorites
 	if opts.Keymap == "vim" {
 		m.vim, m.vimKeys = true, newVimKeyMap()
 		m.input.Blur()
@@ -90,6 +97,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case settingsSavedMsg:
 		if msg.err != nil {
 			m.notice = "settings not saved: " + msg.err.Error()
+		}
+		return m, nil
+	case favoritesSavedMsg:
+		if msg.err != nil {
+			m.notice = "favorites not saved: " + msg.err.Error()
 		}
 		return m, nil
 	case tea.KeyMsg:
@@ -142,6 +154,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (Model, tea.Cmd, bool) {
 	case key.Matches(msg, m.keys.Down):
 		m.move(1)
 		return m, nil, true
+	case key.Matches(msg, m.keys.ToggleFavorite):
+		return m.toggleFavorite()
 	case key.Matches(msg, m.keys.ToggleGone):
 		m.showGone = !m.showGone
 		m.refilter()
@@ -163,35 +177,7 @@ func (m *Model) refilter() {
 			m.visible = append(m.visible, s)
 		}
 	}
-	m.items = Filter(m.visible, m.input.Value())
+	m.items = Filter(m.favoritesFirst(m.visible), m.input.Value())
 	m.cursor, m.offset = 0, 0
 	m.resetPreview()
-}
-
-func (m *Model) move(delta int) {
-	before := m.cursor
-	m.cursor += delta
-	if m.cursor < 0 {
-		m.cursor = 0
-	}
-	if m.cursor > len(m.items)-1 {
-		m.cursor = max(len(m.items)-1, 0)
-	}
-	m.scroll()
-	if m.cursor != before {
-		m.resetPreview()
-	}
-}
-
-func (m *Model) scroll() {
-	h := m.layout().listH
-	if h < 1 {
-		return
-	}
-	if m.cursor < m.offset {
-		m.offset = m.cursor
-	}
-	if m.cursor >= m.offset+h {
-		m.offset = m.cursor - h + 1
-	}
 }

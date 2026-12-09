@@ -62,6 +62,7 @@ asdf install
 grove          # open the picker
 grove dash     # lazygit-style dashboard: trees, sessions, preview
 grove ls       # tab-separated list, for scripts
+grove --here   # only this repo's sessions, its worktrees included (also: grove ls --here)
 grove --all    # include gone sessions (also: grove ls --all)
 grove --icons  # Nerd Font icons (also: GROVE_ICONS=1)
 grove --inline # draw under the prompt, 15 lines tall (no full screen)
@@ -79,11 +80,21 @@ Enter does `cd` to the session's directory, then replaces grove with the agent's
 | type                 | Filter sessions         |
 | `↑` / `↓`, `Ctrl-p` / `Ctrl-n` | Move selection |
 | `Enter`              | Resume the session      |
+| `Ctrl-f`             | Favorite the session, pinned on top |
 | `Ctrl-a`             | Toggle gone sessions    |
 | `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
 | `?`                  | Toggle help (typed into the filter when it has text) |
 | `,`                  | Open settings (typed into the filter when it has text) |
 | `Esc`, `Ctrl-c`      | Quit                    |
+
+The filter fuzzy-matches repo, worktree, branch, first and last prompt. Narrow it with field terms, matched as case-insensitive substrings:
+
+```
+repo:sandwright fix     # sandwright sessions matching "fix"
+agent:codex branch:189  # codex sessions on a branch containing 189
+```
+
+Favorites are stored in `~/.config/grove/favorites`, one session ID per line.
 
 #### Vim keymap
 
@@ -97,6 +108,7 @@ Normal mode:
 | `gg` / `G`           | Jump to top / bottom    |
 | `Enter`              | Resume the session      |
 | `/`, `i`             | Enter filter mode       |
+| `Ctrl-f`             | Favorite the session, pinned on top |
 | `Ctrl-a`             | Toggle gone sessions    |
 | `Ctrl-d` / `Ctrl-u`  | Scroll preview half a page |
 | `q`, `Esc`, `Ctrl-c` | Quit                    |

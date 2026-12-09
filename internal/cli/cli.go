@@ -29,6 +29,7 @@ type Env struct {
 	Agents         []agent.Agent
 	Version        string
 	Getenv         func(key string) string
+	Getwd          func() (string, error)
 	Pick           func(list []session.Session, opts PickOptions) (*session.Session, error)
 	Resume         func(cmd []string, cwd string) error
 	Worktrees      git.Lister
@@ -39,6 +40,7 @@ type Env struct {
 const usage = `Usage:
   grove [--all] [--icons] [--theme NAME]
                            open the session picker
+  grove --here             only sessions of the repo in the current directory
   grove --inline [--height N]
                            open the picker under the prompt, N lines tall
   grove dash [--all]       open the lazygit-style dashboard
@@ -52,7 +54,7 @@ Flags:
 `
 
 func Run(args []string, env Env) int {
-	var all, icons, version, inline bool
+	var all, icons, version, inline, inRepo bool
 	var height int
 	fs := flag.NewFlagSet("grove", flag.ContinueOnError)
 	fs.SetOutput(env.Stderr)
@@ -66,6 +68,7 @@ func Run(args []string, env Env) int {
 	fs.BoolVar(&inline, "inline", false, "draw the picker under the prompt instead of full screen")
 	fs.IntVar(&height, "height", defaultHeight, "inline picker height in lines, implies --inline")
 	fs.String("theme", "", "color theme, see grove themes")
+	fs.BoolVar(&inRepo, "here", false, "only sessions of the repo in the current directory, all its worktrees included")
 
 	cmd, err := parse(fs, args)
 	if errors.Is(err, flag.ErrHelp) {
@@ -102,6 +105,14 @@ func Run(args []string, env Env) int {
 	if err != nil {
 		fmt.Fprintln(env.Stderr, "grove:", err)
 		return 1
+	}
+	if inRepo {
+		cwd, err := env.Getwd()
+		if err != nil {
+			fmt.Fprintln(env.Stderr, "grove:", err)
+			return 1
+		}
+		list = here(list, hereEnv{cwd: cwd, worktrees: env.Worktrees})
 	}
 	if cmd == "ls" {
 		writeLs(env.Stdout, filterGone(list, s.showGone))

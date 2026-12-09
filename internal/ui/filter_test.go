@@ -65,3 +65,14 @@ func TestFilterIgnoresSpacesAndMisses(t *testing.T) {
 		t.Errorf("got %v", ids(got))
 	}
 }
+
+func TestFilterMatchesLastPrompt(t *testing.T) {
+	list := append([]session.Session{{ID: "4", Repo: "api", FirstPrompt: "start", LastPrompt: "rotate tokens"}}, fixtures...)
+	items := Filter(list, "rotate")
+	if got := ids(items); !reflect.DeepEqual(got, []string{"4"}) {
+		t.Fatalf("got %v", got)
+	}
+	if len(items[0].Prompt) != 0 {
+		t.Errorf("first prompt idx %v", items[0].Prompt)
+	}
+}

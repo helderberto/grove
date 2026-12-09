@@ -14,6 +14,7 @@ type Item struct {
 	Worktree []int
 	Branch   []int
 	Prompt   []int
+	Last     []int
 }
 
 type haystack []session.Session
@@ -22,11 +23,20 @@ func (h haystack) Len() int { return len(h) }
 
 func (h haystack) String(i int) string {
 	s := h[i]
-	return strings.Join([]string{s.Repo, s.Worktree, s.Branch, s.FirstPrompt}, " ")
+	return strings.Join([]string{s.Repo, s.Worktree, s.Branch, s.FirstPrompt, s.LastPrompt}, " ")
 }
 
 func Filter(list []session.Session, query string) []Item {
-	pattern := strings.Join(strings.Fields(query), "")
+	terms, pattern := parseQuery(query)
+	if len(terms) > 0 {
+		var kept []session.Session
+		for _, s := range list {
+			if matchesTerms(s, terms) {
+				kept = append(kept, s)
+			}
+		}
+		list = kept
+	}
 	if pattern == "" {
 		items := make([]Item, len(list))
 		for i, s := range list {
@@ -55,7 +65,7 @@ func split(s session.Session, m fuzzy.Match) Item {
 	fields := []struct {
 		text string
 		dst  *[]int
-	}{{s.Repo, &it.Repo}, {s.Worktree, &it.Worktree}, {s.Branch, &it.Branch}, {s.FirstPrompt, &it.Prompt}}
+	}{{s.Repo, &it.Repo}, {s.Worktree, &it.Worktree}, {s.Branch, &it.Branch}, {s.FirstPrompt, &it.Prompt}, {s.LastPrompt, &it.Last}}
 	start := 0
 	for _, f := range fields {
 		end := start + utf8.RuneCountInString(f.text)
