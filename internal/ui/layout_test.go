@@ -1,6 +1,10 @@
 package ui
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
 
 func TestLayoutFor(t *testing.T) {
 	tests := []struct {
@@ -17,9 +21,7 @@ func TestLayoutFor(t *testing.T) {
 		{60, 20, vertical},
 	}
 	for _, tt := range tests {
-		if got := layoutFor(tt.width, tt.height); got != tt.want {
-			t.Errorf("layoutFor(%d, %d) = %v, want %v", tt.width, tt.height, got, tt.want)
-		}
+		assert.Equal(t, tt.want, layoutFor(tt.width, tt.height), "layoutFor(%d, %d)", tt.width, tt.height)
 	}
 }
 
@@ -35,9 +37,7 @@ func TestLayoutSizes(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := (Model{width: tt.width, height: tt.height}).layout(); got != tt.want {
-				t.Errorf("got %+v, want %+v", got, tt.want)
-			}
+			assert.Equal(t, tt.want, (Model{width: tt.width, height: tt.height}).layout())
 		})
 	}
 }

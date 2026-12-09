@@ -3,12 +3,12 @@ package ui
 import (
 	"math"
 	"reflect"
-	"slices"
 	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var wantThemes = []string{
@@ -26,15 +26,11 @@ func TestBranchKeepsDefaultValues(t *testing.T) {
 		Live: "#4CC38A", Stale: "#F2A93B", Gone: "#8A8A8A",
 		AgentClaude: "#D99A6C", AgentCodex: "#7FA8D9", AgentCopilot: "#6CC4C0", AgentGemini: "#D98BB8", AgentGrok: "#A99BD9",
 	}
-	if Branch != want {
-		t.Errorf("got %+v", Branch)
-	}
+	assert.Equal(t, want, Branch)
 }
 
 func TestThemeNames(t *testing.T) {
-	if got := ThemeNames(); !slices.Equal(got, wantThemes) {
-		t.Errorf("got %v", got)
-	}
+	assert.Equal(t, wantThemes, ThemeNames())
 }
 
 func TestEveryThemeSetsEveryRole(t *testing.T) {
@@ -43,11 +39,9 @@ func TestEveryThemeSetsEveryRole(t *testing.T) {
 		for i := range v.NumField() {
 			s := v.Field(i).String()
 			name := v.Type().Field(i).Name
-			if s == "" {
-				t.Errorf("%s: %s empty", th.Name, name)
-			}
-			if name != "Name" && hexRGB(t, s) == nil {
-				t.Errorf("%s: %s %q not #RRGGBB", th.Name, name, s)
+			assert.NotEmpty(t, s, "%s: %s", th.Name, name)
+			if name != "Name" {
+				assert.NotNil(t, hexRGB(t, s), "%s: %s %q not #RRGGBB", th.Name, name, s)
 			}
 		}
 	}
@@ -57,9 +51,7 @@ func TestThemeContrast(t *testing.T) {
 	for _, th := range Themes() {
 		roles := map[string]lipgloss.Color{"text": th.Text, "muted": th.Muted, "accent": th.Accent, "match": th.Match}
 		for role, c := range roles {
-			if r := contrast(t, c, th.Bg); r < 4.5 {
-				t.Errorf("%s: %s %s on %s is %.2f:1", th.Name, role, c, th.Bg, r)
-			}
+			assert.GreaterOrEqual(t, contrast(t, c, th.Bg), 4.5, "%s: %s %s on %s", th.Name, role, c, th.Bg)
 		}
 	}
 }
@@ -76,14 +68,11 @@ func TestThemeByName(t *testing.T) {
 	for _, c := range cases {
 		th, err := ThemeByName(c.name)
 		if c.errHas != "" {
-			if err == nil || !strings.Contains(err.Error(), c.errHas) {
-				t.Errorf("%q: err %v", c.name, err)
-			}
+			require.ErrorContains(t, err, c.errHas, "name %q", c.name)
 			continue
 		}
-		if err != nil || th.Name != c.want {
-			t.Errorf("%q: got %q err %v", c.name, th.Name, err)
-		}
+		require.NoError(t, err, "name %q", c.name)
+		assert.Equal(t, c.want, th.Name, "name %q", c.name)
 	}
 }
 
@@ -106,9 +95,7 @@ func hexRGB(t *testing.T, hex string) []float64 {
 func luminance(t *testing.T, c lipgloss.Color) float64 {
 	t.Helper()
 	rgb := hexRGB(t, string(c))
-	if rgb == nil {
-		t.Fatalf("bad color %q", c)
-	}
+	require.NotNil(t, rgb, "bad color %q", c)
 	for i, v := range rgb {
 		if v <= 0.03928 {
 			rgb[i] = v / 12.92

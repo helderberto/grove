@@ -5,6 +5,7 @@ import (
 
 	"github.com/charmbracelet/bubbles/key"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestKeyMapMatches(t *testing.T) {
@@ -25,13 +26,9 @@ func TestKeyMapMatches(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			for _, kt := range c.keys {
-				if !key.Matches(tea.KeyMsg{Type: kt}, c.binding) {
-					t.Errorf("%v does not match", kt)
-				}
+				assert.True(t, key.Matches(tea.KeyMsg{Type: kt}, c.binding), "%v does not match", kt)
 			}
-			if c.binding.Help().Desc == "" {
-				t.Error("missing help text")
-			}
+			assert.NotEmpty(t, c.binding.Help().Desc, "missing help text")
 		})
 	}
 }
@@ -55,20 +52,15 @@ func TestVimKeyMapMatches(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			for _, msg := range c.keys {
-				if !key.Matches(msg, c.binding) {
-					t.Errorf("%v does not match", msg)
-				}
+				assert.True(t, key.Matches(msg, c.binding), "%v does not match", msg)
 			}
-			if c.binding.Help().Desc == "" {
-				t.Error("missing help text")
-			}
+			assert.NotEmpty(t, c.binding.Help().Desc, "missing help text")
 		})
 	}
 }
 
 func TestKeyMapHelp(t *testing.T) {
 	k := newKeyMap()
-	if !key.Matches(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("?")}, k.Help) || k.Help.Help() != (key.Help{Key: "?", Desc: "help"}) {
-		t.Errorf("help binding %+v", k.Help.Help())
-	}
+	assert.True(t, key.Matches(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("?")}, k.Help))
+	assert.Equal(t, key.Help{Key: "?", Desc: "help"}, k.Help.Help())
 }

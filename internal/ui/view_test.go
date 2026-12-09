@@ -8,19 +8,16 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestViewRenders(t *testing.T) {
 	m := newModel(Options{Now: func() time.Time { return time.Date(2026, 1, 3, 3, 0, 0, 0, time.UTC) }})
 	out := m.View()
 	for _, want := range []string{"╭", "╯", "> ", "2/2", "grove", "dotfiles", "3h", "●", "Repo", "Branch", "Path", "Agent", "Session", "Last active", "First prompt", "Last prompt", "fix parser", "id-1", "ctrl+d", "ctrl+u"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("view missing %q\n%s", want, out)
-		}
+		assert.Contains(t, out, want)
 	}
-	if strings.Contains(out, "ancient") {
-		t.Error("gone session must be hidden")
-	}
+	assert.NotContains(t, out, "ancient", "gone session must be hidden")
 }
 
 func TestViewUsesTheme(t *testing.T) {
@@ -40,31 +37,27 @@ func TestViewUsesTheme(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			want := termenv.TrueColor.Color(string(c.want.Accent)).Sequence(false)
 			out := newModel(Options{Theme: c.theme}).View()
-			if !strings.Contains(out, want) {
-				t.Errorf("accent %s missing\n%q", want, out)
-			}
+			assert.Contains(t, out, want, "accent missing")
 		})
 	}
 }
 
 func TestViewMatchCountAfterFilter(t *testing.T) {
 	m, _ := press(newModel(Options{ShowGone: true}), typed("old"))
-	if out := m.View(); !strings.Contains(out, "1/3") || !strings.Contains(out, "ancient") {
-		t.Errorf("view:\n%s", out)
-	}
+	out := m.View()
+	assert.Contains(t, out, "1/3")
+	assert.Contains(t, out, "ancient")
 }
 
 func TestViewEmptyResults(t *testing.T) {
 	m, _ := press(newModel(Options{}), typed("zzzzz"))
-	if out := m.View(); !strings.Contains(out, "0/2") || !strings.Contains(out, "no matches") {
-		t.Errorf("view:\n%s", out)
-	}
+	out := m.View()
+	assert.Contains(t, out, "0/2")
+	assert.Contains(t, out, "no matches")
 }
 
 func TestViewBeforeSizeIsEmpty(t *testing.T) {
-	if out := New(sample(), Options{}).View(); out != "" {
-		t.Errorf("got %q", out)
-	}
+	assert.Empty(t, New(sample(), Options{}).View())
 }
 
 func TestViewFitsWindow(t *testing.T) {
@@ -72,13 +65,9 @@ func TestViewFitsWindow(t *testing.T) {
 	next, _ := m.Update(tea.WindowSizeMsg{Width: 60, Height: 14})
 	out := next.(Model).View()
 	lines := strings.Split(out, "\n")
-	if len(lines) > 14 {
-		t.Errorf("height %d", len(lines))
-	}
+	assert.LessOrEqual(t, len(lines), 14)
 	for _, l := range lines {
-		if w := len([]rune(l)); w > 60 {
-			t.Errorf("width %d: %q", w, l)
-		}
+		assert.LessOrEqual(t, len([]rune(l)), 60, l)
 	}
 }
 
@@ -98,9 +87,7 @@ func TestViewPreviewByLayout(t *testing.T) {
 	}
 	for _, tt := range tests {
 		out := sized(tt.w, tt.h).View()
-		if got := strings.Contains(out, "Last active"); got != tt.want {
-			t.Errorf("%dx%d preview=%v\n%s", tt.w, tt.h, got, out)
-		}
+		assert.Equal(t, tt.want, strings.Contains(out, "Last active"), "%dx%d preview\n%s", tt.w, tt.h, out)
 	}
 }
 
@@ -108,13 +95,9 @@ func TestViewLinesWithinWidth(t *testing.T) {
 	for _, w := range []int{60, 80, 120} {
 		for _, h := range []int{15, 30, 40} {
 			lines := strings.Split(sized(w, h).View(), "\n")
-			if len(lines) > h {
-				t.Errorf("%dx%d height %d", w, h, len(lines))
-			}
+			assert.LessOrEqual(t, len(lines), h, "%dx%d height", w, h)
 			for _, l := range lines {
-				if lw := lipgloss.Width(l); lw > w {
-					t.Errorf("%dx%d width %d: %q", w, h, lw, l)
-				}
+				assert.LessOrEqual(t, lipgloss.Width(l), w, "%dx%d: %q", w, h, l)
 			}
 		}
 	}
@@ -128,8 +111,6 @@ func TestViewFitsNinetyPercentHeight(t *testing.T) {
 				rows++
 			}
 		}
-		if rows > h*9/10 {
-			t.Errorf("height %d: %d rows", h, rows)
-		}
+		assert.LessOrEqual(t, rows, h*9/10, "height %d", h)
 	}
 }

@@ -1,13 +1,14 @@
 package ui
 
 import (
-	"reflect"
 	"strings"
 	"testing"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var ctrlG = tea.KeyMsg{Type: tea.KeyCtrlG}
@@ -57,9 +58,7 @@ func TestGroupLayout(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			m, _ := press(groupModel(c.opts), c.msgs...)
-			if got := layoutOf(m); !reflect.DeepEqual(got, c.want) {
-				t.Errorf("got %v want %v", got, c.want)
-			}
+			assert.Equal(t, c.want, layoutOf(m))
 		})
 	}
 }
@@ -68,8 +67,8 @@ func TestGroupHeaderCounts(t *testing.T) {
 	m := groupModel(Options{})
 	want := map[string]int{"alpha": 2, "beta": 2, "gamma": 1}
 	for _, it := range m.items {
-		if it.Header && it.Count != want[it.Group] {
-			t.Errorf("%s count %d", it.Group, it.Count)
+		if it.Header {
+			assert.Equal(t, want[it.Group], it.Count, it.Group)
 		}
 	}
 }
@@ -79,25 +78,19 @@ func TestCtrlGToggles(t *testing.T) {
 		m := New(groupSample(), Options{Keymap: keymap})
 		next, _ := m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
 		m, _ = press(next.(Model), ctrlG)
-		if !m.group || len(m.items) != 8 {
-			t.Errorf("%q on: group %v items %d", keymap, m.group, len(m.items))
-		}
+		assert.True(t, m.group, "%q on", keymap)
+		assert.Len(t, m.items, 8, "%q on", keymap)
 		m, _ = press(m, ctrlG)
-		if m.group || len(m.items) != 5 {
-			t.Errorf("%q off: group %v items %d", keymap, m.group, len(m.items))
-		}
+		assert.False(t, m.group, "%q off", keymap)
+		assert.Len(t, m.items, 5, "%q off", keymap)
 	}
 }
 
 func TestToggleGroupKeepsSelection(t *testing.T) {
 	m, _ := press(groupModel(Options{}), down, down)
-	if m.items[m.cursor].Session.ID != "b1" {
-		t.Fatalf("on %s", m.items[m.cursor].Session.ID)
-	}
+	require.Equal(t, "b1", m.items[m.cursor].Session.ID)
 	m, _ = press(m, ctrlG)
-	if m.items[m.cursor].Session.ID != "b1" {
-		t.Errorf("after toggle %s", m.items[m.cursor].Session.ID)
-	}
+	assert.Equal(t, "b1", m.items[m.cursor].Session.ID, "after toggle")
 }
 
 func TestCursorSkipsHeaders(t *testing.T) {
@@ -121,9 +114,9 @@ func TestCursorSkipsHeaders(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			m, _ := press(groupModel(Options{Keymap: c.keymap}), c.msgs...)
-			if it := m.items[m.cursor]; it.Header || it.Session.ID != c.want {
-				t.Errorf("on %+v want %s", it, c.want)
-			}
+			it := m.items[m.cursor]
+			assert.False(t, it.Header)
+			assert.Equal(t, c.want, it.Session.ID)
 		})
 	}
 }
@@ -132,12 +125,11 @@ func TestEnterNeverResumesHeader(t *testing.T) {
 	m := groupModel(Options{})
 	m.cursor = 0
 	m, cmd := press(m, tea.KeyMsg{Type: tea.KeyEnter})
-	if m.Chosen() != nil || isQuit(cmd) {
-		t.Errorf("chosen %v", m.Chosen())
-	}
+	assert.Nil(t, m.Chosen())
+	assert.False(t, isQuit(cmd))
 	m, _ = press(groupModel(Options{}), tea.KeyMsg{Type: tea.KeyEnter})
-	if c := m.Chosen(); c == nil || c.ID != "a1" {
-		t.Errorf("chosen %v", c)
+	if c := m.Chosen(); assert.NotNil(t, c) {
+		assert.Equal(t, "a1", c.ID)
 	}
 }
 
@@ -145,44 +137,35 @@ func TestHeaderScrollsIntoView(t *testing.T) {
 	m := groupModel(Options{})
 	m.height = 8
 	m, _ = press(m, down, down, down, down, down, up, up)
-	if m.items[m.cursor].Session.ID != "b1" || m.offset > m.cursor-1 {
-		t.Errorf("cursor %d offset %d", m.cursor, m.offset)
-	}
+	assert.Equal(t, "b1", m.items[m.cursor].Session.ID)
+	assert.LessOrEqual(t, m.offset, m.cursor-1)
 }
 
 func TestHeaderRow(t *testing.T) {
 	m := groupModel(Options{})
-	if row := m.renderRow(m.items[0], false, 40); !strings.Contains(row, "alpha") || !strings.Contains(row, "2") {
-		t.Errorf("row %q", row)
-	}
+	row := m.renderRow(m.items[0], false, 40)
+	assert.Contains(t, row, "alpha")
+	assert.Contains(t, row, "2")
 }
 
 func TestPromptCountSkipsHeaders(t *testing.T) {
-	if out := groupModel(Options{}).promptLine(60); !strings.Contains(out, "5/5") {
-		t.Errorf("prompt %q", out)
-	}
+	assert.Contains(t, groupModel(Options{}).promptLine(60), "5/5")
 }
 
 func TestGroupKeyDiscoverable(t *testing.T) {
 	for _, keymap := range []string{"", "vim"} {
 		m := New(groupSample(), Options{Keymap: keymap})
-		if out := m.footer(300); !strings.Contains(out, "ctrl+g group") {
-			t.Errorf("%q footer %q", keymap, out)
-		}
+		assert.Contains(t, m.footer(300), "ctrl+g group", "%q", keymap)
 		var help []string
 		for _, g := range m.helpGroups() {
 			for _, b := range g.bindings {
 				help = append(help, b.Help().Key)
 			}
 		}
-		if !strings.Contains(strings.Join(help, " "), "ctrl+g") {
-			t.Errorf("%q help %v", keymap, help)
-		}
+		assert.Contains(t, strings.Join(help, " "), "ctrl+g", "%q", keymap)
 	}
 	m := groupModel(Options{})
-	if out := m.footer(300); !strings.Contains(out, "ctrl+g ungroup") {
-		t.Errorf("footer %q", out)
-	}
+	assert.Contains(t, m.footer(300), "ctrl+g ungroup")
 }
 
 func TestSettingsGroupField(t *testing.T) {
@@ -190,13 +173,10 @@ func TestSettingsGroupField(t *testing.T) {
 	save := func(s Settings) error { got = &s; return nil }
 	m, cmd := press(newModel(Options{Save: save}), comma, tab, tab, tab, space, enter)
 	cmd()
-	if got == nil || !got.GroupByRepo || got.ShowGone {
-		t.Errorf("saved %+v", got)
-	}
-	if !m.group || !m.items[0].Header {
-		t.Errorf("group %v", m.group)
-	}
-	if out := m.settingsOverlay(); !strings.Contains(out, "Group by repo") {
-		t.Errorf("overlay %q", out)
-	}
+	require.NotNil(t, got)
+	assert.True(t, got.GroupByRepo)
+	assert.False(t, got.ShowGone)
+	assert.True(t, m.group)
+	assert.True(t, m.items[0].Header)
+	assert.Contains(t, m.settingsOverlay(), "Group by repo")
 }

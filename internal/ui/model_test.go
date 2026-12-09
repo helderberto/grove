@@ -6,6 +6,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func sample() []session.Session {
@@ -44,54 +46,42 @@ func isQuit(cmd tea.Cmd) bool {
 
 func TestGoneHiddenByDefault(t *testing.T) {
 	m := newModel(Options{})
-	if len(m.items) != 2 {
-		t.Errorf("items %d", len(m.items))
-	}
-	if m := newModel(Options{ShowGone: true}); len(m.items) != 3 {
-		t.Errorf("showGone items %d", len(m.items))
-	}
+	assert.Len(t, m.items, 2)
+	assert.Len(t, newModel(Options{ShowGone: true}).items, 3)
 }
 
 func TestCtrlAToggles(t *testing.T) {
 	m, _ := press(newModel(Options{}), tea.KeyMsg{Type: tea.KeyCtrlA})
-	if len(m.items) != 3 {
-		t.Fatalf("on: %d", len(m.items))
-	}
+	require.Len(t, m.items, 3)
 	m, _ = press(m, tea.KeyMsg{Type: tea.KeyCtrlA})
-	if len(m.items) != 2 {
-		t.Errorf("off: %d", len(m.items))
-	}
+	assert.Len(t, m.items, 2)
 }
 
 func TestTypingFiltersAndResetsCursor(t *testing.T) {
 	m, _ := press(newModel(Options{}), tea.KeyMsg{Type: tea.KeyDown}, typed("dot"))
-	if len(m.items) != 1 || m.items[0].Session.ID != "id-2" || m.cursor != 0 {
-		t.Errorf("items %d cursor %d", len(m.items), m.cursor)
-	}
+	require.Len(t, m.items, 1)
+	assert.Equal(t, "id-2", m.items[0].Session.ID)
+	assert.Equal(t, 0, m.cursor)
 }
 
 func TestEnterChoosesSelected(t *testing.T) {
 	m, cmd := press(newModel(Options{}), tea.KeyMsg{Type: tea.KeyDown}, tea.KeyMsg{Type: tea.KeyEnter})
-	if c := m.Chosen(); c == nil || c.ID != "id-2" {
-		t.Errorf("chosen %+v", c)
-	}
-	if !isQuit(cmd) {
-		t.Error("enter should quit")
-	}
+	c := m.Chosen()
+	require.NotNil(t, c)
+	assert.Equal(t, "id-2", c.ID)
+	assert.True(t, isQuit(cmd), "enter should quit")
 }
 
 func TestEnterWithNoMatchesDoesNothing(t *testing.T) {
 	m, cmd := press(newModel(Options{}), typed("zzzzz"), tea.KeyMsg{Type: tea.KeyEnter})
-	if m.Chosen() != nil || isQuit(cmd) {
-		t.Error("enter on empty list must be a no-op")
-	}
+	assert.Nil(t, m.Chosen(), "enter on empty list must be a no-op")
+	assert.False(t, isQuit(cmd), "enter on empty list must be a no-op")
 }
 
 func TestQuitKeys(t *testing.T) {
 	for _, k := range []tea.KeyType{tea.KeyEsc, tea.KeyCtrlC} {
 		m, cmd := press(newModel(Options{}), tea.KeyMsg{Type: k})
-		if m.Chosen() != nil || !isQuit(cmd) {
-			t.Errorf("key %v", k)
-		}
+		assert.Nil(t, m.Chosen(), "key %v", k)
+		assert.True(t, isQuit(cmd), "key %v", k)
 	}
 }

@@ -7,41 +7,32 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestDashViewRenders(t *testing.T) {
 	out := newDash().View()
 	for _, want := range []string{"1 Trees", "2 Sessions", "Preview", "grove", "grove/feat", "empty", "fix parser", "tune prompt", "Repo", "First prompt", "id-1", "resume"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("view missing %q\n%s", want, out)
-		}
+		assert.Contains(t, out, want)
 	}
 	lines := strings.Split(out, "\n")
-	if len(lines) != 40 {
-		t.Errorf("height %d", len(lines))
-	}
+	assert.Len(t, lines, 40)
 	for _, l := range lines {
-		if w := lipgloss.Width(l); w > 120 {
-			t.Errorf("width %d: %q", w, l)
-		}
+		assert.LessOrEqual(t, lipgloss.Width(l), 120, "line %q", l)
 	}
 }
 
 func TestDashViewPreviewFollowsSelection(t *testing.T) {
 	d, _ := pressDash(newDash(), typed("j"))
-	if out := d.View(); !strings.Contains(out, "id-4") || strings.Contains(out, "id-1") {
-		t.Errorf("view:\n%s", out)
-	}
+	out := d.View()
+	assert.Contains(t, out, "id-4")
+	assert.NotContains(t, out, "id-1")
 }
 
 func TestDashViewTooSmallOrQuitting(t *testing.T) {
-	if out := NewDash(sampleTrees(), DashOptions{}).View(); out != "" {
-		t.Errorf("unsized: %q", out)
-	}
+	assert.Empty(t, NewDash(sampleTrees(), DashOptions{}).View(), "unsized")
 	d, _ := pressDash(newDash(), typed("q"))
-	if out := d.View(); out != "" {
-		t.Errorf("quitting: %q", out)
-	}
+	assert.Empty(t, d.View(), "quitting")
 }
 
 func TestDashViewFocusedBorderColor(t *testing.T) {
@@ -62,12 +53,10 @@ func TestDashViewFocusedBorderColor(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			d, _ := pressDash(newDash(), c.keys...)
 			out := d.View()
-			if got := borderBefore(out, c.focused); !strings.Contains(got, accent) {
-				t.Errorf("%s border %q lacks accent", c.focused, got)
-			}
-			if got := borderBefore(out, c.idle); !strings.Contains(got, inactive) || strings.Contains(got, accent) {
-				t.Errorf("%s border %q not inactive", c.idle, got)
-			}
+			assert.Contains(t, borderBefore(out, c.focused), accent, "%s border lacks accent", c.focused)
+			idle := borderBefore(out, c.idle)
+			assert.Contains(t, idle, inactive, "%s border not inactive", c.idle)
+			assert.NotContains(t, idle, accent, "%s border not inactive", c.idle)
 		})
 	}
 }
@@ -81,9 +70,7 @@ func TestDashViewUsesTheme(t *testing.T) {
 			d := NewDash(sampleTrees(), DashOptions{Theme: th})
 			next, _ := d.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
 			accent := termenv.TrueColor.Color(string(th.Accent)).Sequence(false)
-			if out := next.(Dash).View(); !strings.Contains(out, accent) {
-				t.Errorf("view lacks %s accent", th.Name)
-			}
+			assert.Contains(t, next.(Dash).View(), accent, "view lacks %s accent", th.Name)
 		})
 	}
 }

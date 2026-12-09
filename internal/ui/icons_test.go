@@ -1,11 +1,10 @@
 package ui
 
 import (
-	"fmt"
-	"strings"
 	"testing"
 
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
 )
 
 func hasPUA(s string) bool {
@@ -31,15 +30,14 @@ func TestIconSet(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			i := IconSet(c.nerd)
-			if i.Live != c.live || i.Gone != c.gone {
-				t.Errorf("status %q %q", i.Live, i.Gone)
-			}
+			assert.Equal(t, c.live, i.Live)
+			assert.Equal(t, c.gone, i.Gone)
 			all := i.Live + i.Gone + i.Worktree + i.Branch + i.Agent
-			if hasPUA(all) != c.wantPUA {
-				t.Errorf("PUA %v in %q", !c.wantPUA, all)
-			}
-			if c.nerd && (i.Worktree == "" || i.Branch == "" || i.Agent == "") {
-				t.Errorf("missing nerd glyph %+v", i)
+			assert.Equal(t, c.wantPUA, hasPUA(all), "PUA in %q", all)
+			if c.nerd {
+				assert.NotEmpty(t, i.Worktree)
+				assert.NotEmpty(t, i.Branch)
+				assert.NotEmpty(t, i.Agent)
 			}
 		})
 	}
@@ -47,9 +45,8 @@ func TestIconSet(t *testing.T) {
 
 func TestIconsStatus(t *testing.T) {
 	i := IconSet(false)
-	if i.Status(session.StatusLive) != "●" || i.Status(session.StatusGone) != "○" {
-		t.Error("status icons")
-	}
+	assert.Equal(t, "●", i.Status(session.StatusLive))
+	assert.Equal(t, "○", i.Status(session.StatusGone))
 }
 
 func TestIconsPrefix(t *testing.T) {
@@ -58,9 +55,7 @@ func TestIconsPrefix(t *testing.T) {
 		{"\ue725", "main", "\ue725 main"},
 	}
 	for _, c := range cases {
-		if got := prefix(c.icon, c.value); got != c.want {
-			t.Errorf("got %q want %q", got, c.want)
-		}
+		assert.Equal(t, c.want, prefix(c.icon, c.value))
 	}
 }
 
@@ -75,9 +70,7 @@ func TestIconsShift(t *testing.T) {
 		{"", nil, nil},
 	}
 	for _, c := range cases {
-		if got := shift(c.idx, c.icon); fmt.Sprint(got) != fmt.Sprint(c.want) {
-			t.Errorf("%q: got %v want %v", c.icon, got, c.want)
-		}
+		assert.Equal(t, c.want, shift(c.idx, c.icon), "icon %q", c.icon)
 	}
 }
 
@@ -93,11 +86,9 @@ func TestViewIcons(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			out := newModel(Options{ShowGone: true, Icons: c.icons}).View()
-			if hasPUA(out) != c.wantPUA {
-				t.Errorf("PUA %v:\n%s", !c.wantPUA, out)
-			}
-			if c.icons && !strings.Contains(out, IconSet(true).Branch+" main") {
-				t.Errorf("branch icon missing:\n%s", out)
+			assert.Equal(t, c.wantPUA, hasPUA(out), out)
+			if c.icons {
+				assert.Contains(t, out, IconSet(true).Branch+" main")
 			}
 		})
 	}

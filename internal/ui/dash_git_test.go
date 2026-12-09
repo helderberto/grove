@@ -3,14 +3,14 @@ package ui
 import (
 	"errors"
 	"fmt"
-	"reflect"
-	"strings"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/helderberto/grove/internal/git"
 	"github.com/muesli/termenv"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func gitDash(read func(string) (git.Status, error)) Dash {
@@ -26,41 +26,29 @@ func echoStatus(dir string) (git.Status, error) {
 func TestDashLoadsStatusForSelectedTree(t *testing.T) {
 	d := gitDash(echoStatus)
 	msg := d.Init()()
-	if want := (statusMsg{path: "/w/grove", status: git.Status{Branch: "/w/grove"}}); !reflect.DeepEqual(msg, want) {
-		t.Fatalf("init msg %+v", msg)
-	}
+	assert.Equal(t, statusMsg{path: "/w/grove", status: git.Status{Branch: "/w/grove"}}, msg)
 	d, cmd := pressDash(d, typed("j"))
-	if cmd == nil {
-		t.Fatal("moving tree returns no cmd")
-	}
-	if msg := cmd().(statusMsg); msg.path != "/w/grove/.claude/worktrees/feat" {
-		t.Errorf("move msg %+v", msg)
-	}
-	if _, cmd := pressDash(d, typed("j"), typed("j")); cmd != nil {
-		t.Error("staying on last tree reloads")
-	}
+	require.NotNil(t, cmd, "moving tree returns no cmd")
+	assert.Equal(t, "/w/grove/.claude/worktrees/feat", cmd().(statusMsg).path)
+	_, cmd = pressDash(d, typed("j"), typed("j"))
+	assert.Nil(t, cmd, "staying on last tree reloads")
 }
 
 func TestDashWithoutStatusReader(t *testing.T) {
 	d := newDash()
-	if d.Init() != nil {
-		t.Error("init cmd without reader")
-	}
-	if strings.Contains(d.View(), "Git") {
-		t.Error("git section without reader")
-	}
+	assert.Nil(t, d.Init(), "init cmd without reader")
+	assert.NotContains(t, d.View(), "Git", "git section without reader")
 }
 
 func TestDashDiscardsStaleStatus(t *testing.T) {
 	d, _ := pressDash(gitDash(echoStatus), typed("j"), statusMsg{path: "/w/grove", status: git.Status{Branch: "stale-branch"}})
 	out := d.View()
-	if strings.Contains(out, "stale-branch") || !strings.Contains(out, "loading…") {
-		t.Errorf("view:\n%s", out)
-	}
+	assert.NotContains(t, out, "stale-branch")
+	assert.Contains(t, out, "loading…")
 	d, _ = pressDash(d, statusMsg{path: "/w/grove/.claude/worktrees/feat", status: git.Status{Branch: "fresh-branch"}})
-	if out := d.View(); !strings.Contains(out, "fresh-branch") || strings.Contains(out, "loading…") {
-		t.Errorf("view:\n%s", out)
-	}
+	out = d.View()
+	assert.Contains(t, out, "fresh-branch")
+	assert.NotContains(t, out, "loading…")
 }
 
 func TestDashGitPreview(t *testing.T) {
@@ -102,14 +90,10 @@ func TestDashGitPreview(t *testing.T) {
 			d, _ := pressDash(gitDash(echoStatus), statusMsg{path: "/w/grove", status: c.status, err: c.err})
 			out := d.View()
 			for _, w := range append([]string{"Git", "Repo"}, c.want...) {
-				if !strings.Contains(out, w) {
-					t.Errorf("missing %q\n%s", w, out)
-				}
+				assert.Contains(t, out, w)
 			}
 			for _, a := range c.absent {
-				if strings.Contains(out, a) {
-					t.Errorf("unexpected %q", a)
-				}
+				assert.NotContains(t, out, a)
 			}
 		})
 	}

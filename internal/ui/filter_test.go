@@ -1,10 +1,11 @@
 package ui
 
 import (
-	"reflect"
 	"testing"
 
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var fixtures = []session.Session{
@@ -22,57 +23,39 @@ func ids(items []Item) []string {
 }
 
 func TestFilterEmptyKeepsOrder(t *testing.T) {
-	if got := ids(Filter(fixtures, FilterOptions{Query: ""})); !reflect.DeepEqual(got, []string{"1", "2", "3"}) {
-		t.Errorf("got %v", got)
-	}
+	assert.Equal(t, []string{"1", "2", "3"}, ids(Filter(fixtures, FilterOptions{Query: ""})))
 }
 
 func TestFilterRepoHighlight(t *testing.T) {
 	items := Filter(fixtures, FilterOptions{Query: "gro"})
-	if got := ids(items); !reflect.DeepEqual(got, []string{"1", "3"}) {
-		t.Fatalf("got %v", got)
-	}
-	if want := []int{0, 1, 2}; !reflect.DeepEqual(items[0].Repo, want) {
-		t.Errorf("repo idx %v", items[0].Repo)
-	}
+	require.Equal(t, []string{"1", "3"}, ids(items))
+	assert.Equal(t, []int{0, 1, 2}, items[0].Repo)
 }
 
 func TestFilterMatchesEachField(t *testing.T) {
 	cases := map[string]string{"feat": "1", "zsh": "2", "release": "3", "tune": "2"}
 	for q, want := range cases {
 		items := Filter(fixtures, FilterOptions{Query: q})
-		if len(items) == 0 || items[0].Session.ID != want {
-			t.Errorf("%q: got %v want first %s", q, ids(items), want)
+		if assert.NotEmpty(t, items, "%q", q) {
+			assert.Equal(t, want, items[0].Session.ID, "%q: got %v", q, ids(items))
 		}
 	}
 }
 
 func TestFilterPromptHighlightRuneIndexes(t *testing.T) {
 	items := Filter(fixtures, FilterOptions{Query: "docs"})
-	if len(items) != 1 {
-		t.Fatalf("got %v", ids(items))
-	}
-	if want := []int{7, 8, 9, 10}; !reflect.DeepEqual(items[0].Prompt, want) {
-		t.Errorf("prompt idx %v want %v", items[0].Prompt, want)
-	}
+	require.Len(t, items, 1, ids(items))
+	assert.Equal(t, []int{7, 8, 9, 10}, items[0].Prompt)
 }
 
 func TestFilterIgnoresSpacesAndMisses(t *testing.T) {
-	if got := ids(Filter(fixtures, FilterOptions{Query: "grove main"})); !reflect.DeepEqual(got, []string{"1"}) {
-		t.Errorf("got %v", got)
-	}
-	if got := Filter(fixtures, FilterOptions{Query: "qqqq"}); len(got) != 0 {
-		t.Errorf("got %v", ids(got))
-	}
+	assert.Equal(t, []string{"1"}, ids(Filter(fixtures, FilterOptions{Query: "grove main"})))
+	assert.Empty(t, Filter(fixtures, FilterOptions{Query: "qqqq"}))
 }
 
 func TestFilterMatchesLastPrompt(t *testing.T) {
 	list := append([]session.Session{{ID: "4", Repo: "api", FirstPrompt: "start", LastPrompt: "rotate tokens"}}, fixtures...)
 	items := Filter(list, FilterOptions{Query: "rotate"})
-	if got := ids(items); !reflect.DeepEqual(got, []string{"4"}) {
-		t.Fatalf("got %v", got)
-	}
-	if len(items[0].Prompt) != 0 {
-		t.Errorf("first prompt idx %v", items[0].Prompt)
-	}
+	require.Equal(t, []string{"4"}, ids(items))
+	assert.Empty(t, items[0].Prompt)
 }

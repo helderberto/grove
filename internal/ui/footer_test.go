@@ -6,6 +6,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestFooterReflectsState(t *testing.T) {
@@ -24,14 +25,10 @@ func TestFooterReflectsState(t *testing.T) {
 			m, _ := press(newModel(Options{}), c.msgs...)
 			out := m.footer(200)
 			for _, w := range c.want {
-				if !strings.Contains(out, w) {
-					t.Errorf("missing %q in %q", w, out)
-				}
+				assert.Contains(t, out, w)
 			}
 			for _, w := range c.notWant {
-				if strings.Contains(out, w) {
-					t.Errorf("unexpected %q in %q", w, out)
-				}
+				assert.NotContains(t, out, w)
 			}
 		})
 	}
@@ -41,19 +38,14 @@ func TestFooterTruncates(t *testing.T) {
 	m := newModel(Options{})
 	for _, width := range []int{96, 60, 30, 12} {
 		out := m.footer(width)
-		if w := lipgloss.Width(out); w > width || strings.Contains(out, "\n") {
-			t.Errorf("width %d: got %d %q", width, w, out)
-		}
+		assert.LessOrEqual(t, lipgloss.Width(out), width, "width %d: %q", width, out)
+		assert.NotContains(t, out, "\n", "width %d", width)
 	}
-	if out := m.footer(30); !strings.HasSuffix(out, "…") {
-		t.Errorf("want ellipsis: %q", out)
-	}
+	assert.True(t, strings.HasSuffix(m.footer(30), "…"), "want ellipsis")
 }
 
 func TestViewShowsFooter(t *testing.T) {
 	m := New(sample(), Options{})
 	next, _ := m.Update(tea.WindowSizeMsg{Width: 60, Height: 14})
-	if out := next.(Model).View(); !strings.Contains(out, "⏎ resume") {
-		t.Errorf("view:\n%s", out)
-	}
+	assert.Contains(t, next.(Model).View(), "⏎ resume")
 }

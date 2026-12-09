@@ -9,6 +9,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/helderberto/grove/internal/git"
 	"github.com/muesli/termenv"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type fakeGit struct {
@@ -50,9 +52,7 @@ func TestDashRemoveOpensPopup(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			f := &fakeGit{}
 			d, _ := pressDash(f.dash(), c.keys...)
-			if (d.confirm != nil) != c.want {
-				t.Errorf("confirm %+v", d.confirm)
-			}
+			assert.Equal(t, c.want, d.confirm != nil, "confirm %+v", d.confirm)
 		})
 	}
 }
@@ -61,42 +61,40 @@ func TestDashRemoveCancel(t *testing.T) {
 	for _, k := range []tea.Msg{typed("n"), typed("N"), tea.KeyMsg{Type: tea.KeyEsc}} {
 		f := &fakeGit{}
 		d, cmd := pressDash(f.dash(), typed("j"), typed("d"), k)
-		if d.confirm != nil || cmd != nil || d.quitting {
-			t.Errorf("%v: confirm %+v", k, d.confirm)
-		}
+		assert.Nil(t, d.confirm, "%v", k)
+		assert.Nil(t, cmd, "%v", k)
+		assert.False(t, d.quitting, "%v", k)
 	}
 }
 
 func TestDashRemoveIgnoresOtherKeys(t *testing.T) {
 	f := &fakeGit{}
 	d, cmd := pressDash(f.dash(), typed("j"), typed("d"), typed("q"), typed("j"))
-	if d.confirm == nil || cmd != nil || d.tree != 1 {
-		t.Errorf("confirm %+v tree %d", d.confirm, d.tree)
-	}
+	assert.NotNil(t, d.confirm)
+	assert.Nil(t, cmd)
+	assert.Equal(t, 1, d.tree)
 }
 
 func TestDashRemoveYes(t *testing.T) {
 	f := &fakeGit{}
 	d, cmd := pressDash(f.dash(), typed("j"), typed("d"), typed("y"))
-	if cmd == nil || len(f.removed) != 0 {
-		t.Fatalf("want deferred remove cmd, removed %v", f.removed)
-	}
+	require.NotNil(t, cmd, "want deferred remove cmd")
+	require.Empty(t, f.removed)
 	d = run(d, cmd)
-	if want := "/w/grove/.claude/worktrees/feat"; len(f.removed) != 1 || f.removed[0] != want {
-		t.Errorf("removed %v", f.removed)
-	}
-	if d.confirm != nil || len(d.trees) != 2 || d.trees[1].Repo != "empty" || d.tree != 1 {
-		t.Errorf("confirm %+v trees %+v tree %d", d.confirm, d.trees, d.tree)
-	}
+	assert.Equal(t, []string{"/w/grove/.claude/worktrees/feat"}, f.removed)
+	assert.Nil(t, d.confirm)
+	require.Len(t, d.trees, 2)
+	assert.Equal(t, "empty", d.trees[1].Repo)
+	assert.Equal(t, 1, d.tree)
 }
 
 func TestDashRemoveError(t *testing.T) {
 	f := &fakeGit{err: errors.New("contains modified or untracked files")}
 	d, cmd := pressDash(f.dash(), typed("j"), typed("d"), typed("y"))
 	d = run(d, cmd)
-	if d.confirm == nil || d.confirm.err == nil || len(d.trees) != 3 {
-		t.Fatalf("confirm %+v trees %d", d.confirm, len(d.trees))
-	}
+	require.NotNil(t, d.confirm)
+	require.Error(t, d.confirm.err)
+	require.Len(t, d.trees, 3)
 	prev := lipgloss.ColorProfile()
 	lipgloss.SetColorProfile(termenv.TrueColor)
 	t.Cleanup(func() { lipgloss.SetColorProfile(prev) })
@@ -104,9 +102,8 @@ func TestDashRemoveError(t *testing.T) {
 	gone := termenv.TrueColor.Color(string(d.theme.Gone)).Sequence(false)
 	out := d.View()
 	before, _, ok := strings.Cut(out, "untracked")
-	if !ok || !strings.Contains(before, gone) {
-		t.Errorf("error not in gone color:\n%s", out)
-	}
+	assert.True(t, ok, out)
+	assert.Contains(t, before, gone, "error not in gone color")
 }
 
 func TestDashRemovePopupView(t *testing.T) {
@@ -122,9 +119,7 @@ func TestDashRemovePopupView(t *testing.T) {
 		d, _ := pressDash(f.dash(), typed("j"), typed("d"))
 		out := d.View()
 		for _, want := range []string{"Remove worktree feat? (y/N)", "branch feat", c.want} {
-			if !strings.Contains(out, want) {
-				t.Errorf("view missing %q:\n%s", want, out)
-			}
+			assert.Contains(t, out, want)
 		}
 	}
 }
