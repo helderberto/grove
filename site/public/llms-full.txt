@@ -160,7 +160,7 @@ Filter mode:
 | `Tab` / `Shift-Tab`  | Cycle panel focus              |
 | `j` / `k`, `↑` / `↓` | Move within the panel          |
 | `Enter`              | On a tree: focus Sessions. On a session: resume it |
-| `d`                  | On a `.claude/worktrees/` tree: remove it (`git worktree remove`, after `y/N` confirm) |
+| `d`                  | On a linked worktree: remove it (`git worktree remove`, after `y/N` confirm). The main checkout stays |
 | `/`                  | Open the fuzzy picker          |
 | `q`, `Esc`, `Ctrl-c` | Quit                           |
 
@@ -256,8 +256,8 @@ Custom themes show in `grove themes` after the built-ins. A custom theme named l
 
 ## How it works
 
-1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl`, `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`) and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes worktrees created by `claude --worktree <name>` at `<repo>/.claude/worktrees/<name>`.
-2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`.
+1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl`, `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`) and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes every linked git worktree. grove finds the nearest `.git` above the session's directory. A `.git` folder is the main checkout. A `.git` file points at the main checkout, so the session joins that repo as a worktree named after its folder. This covers `git worktree add`, `claude --worktree <name>` and tools like sandwright, wherever the worktree lives.
+2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`. With the folder deleted, grove can no longer ask git, so it recognizes worktrees only under `.claude/worktrees/<name>` and `.sandcastle/worktrees/<name>`.
 3. **Resume.** grove changes to the session's directory and replaces itself with the agent's resume command through `exec`. No wrapper process stays behind.
 
 ---

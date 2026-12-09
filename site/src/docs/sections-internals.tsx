@@ -17,14 +17,19 @@ export function SectionsInternals() {
 
       <h2 id="how-it-works">How it works</h2>
       <p>
-        <strong>Discovery.</strong> grove reads each agent’s session files and recognizes worktrees
-        made by <code>claude --worktree &lt;name&gt;</code> at{' '}
-        <code>&lt;repo&gt;/.claude/worktrees/&lt;name&gt;</code>. <code>--here</code> asks git for
-        the current repo’s worktrees, wherever they live.
+        <strong>Discovery.</strong> grove reads each agent’s session files and recognizes every
+        linked git worktree. It looks for the nearest <code>.git</code> above the session’s
+        directory. A folder is the main checkout. A file points at the main checkout, so the session
+        joins that repo as a worktree named after its folder. That covers{' '}
+        <code>git worktree add</code>, <code>claude --worktree</code> and tools like sandwright,
+        wherever they put it. <code>--here</code> asks git for the current repo’s worktrees.
       </p>
       <p>
         <strong>Live or gone.</strong> A session is live while its directory exists, gone after.
-        Gone sessions stay hidden until <code>--all</code> or <code>Ctrl-a</code>.
+        Gone sessions stay hidden until <code>--all</code> or <code>Ctrl-a</code>. With the folder
+        deleted, git can’t be asked, so grove only recognizes worktrees under{' '}
+        <code>.claude/worktrees/&lt;name&gt;</code> and{' '}
+        <code>.sandcastle/worktrees/&lt;name&gt;</code>.
       </p>
       <p>
         <strong>Resume.</strong> grove changes to the session’s directory and execs the resume
