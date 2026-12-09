@@ -1,6 +1,10 @@
 package gemini
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
 
 func TestContentText(t *testing.T) {
 	cases := map[string]string{
@@ -12,9 +16,7 @@ func TestContentText(t *testing.T) {
 		``:                            "",
 	}
 	for in, want := range cases {
-		if got := contentText([]byte(in)); got != want {
-			t.Errorf("%s: got %q want %q", in, got, want)
-		}
+		assert.Equal(t, want, contentText([]byte(in)), "input %s", in)
 	}
 }
 
@@ -27,8 +29,6 @@ func TestIgnoredUserContent(t *testing.T) {
 		"fix the bug":                              false,
 	}
 	for in, want := range cases {
-		if got := ignoredUserContent(in); got != want {
-			t.Errorf("%q: got %v want %v", in, got, want)
-		}
+		assert.Equal(t, want, ignoredUserContent(in), "input %q", in)
 	}
 }

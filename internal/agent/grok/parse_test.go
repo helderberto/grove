@@ -5,6 +5,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestListable(t *testing.T) {
@@ -25,9 +28,7 @@ func TestListable(t *testing.T) {
 		{"", &yes, false},
 	}
 	for _, c := range cases {
-		if got := listable(summary{Kind: c.kind, Hidden: c.hidden}); got != c.want {
-			t.Errorf("%q %v: got %v", c.kind, c.hidden, got)
-		}
+		assert.Equal(t, c.want, listable(summary{Kind: c.kind, Hidden: c.hidden}), "kind %q hidden %v", c.kind, c.hidden)
 	}
 }
 
@@ -35,16 +36,10 @@ func TestFirstPromptHugeLine(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "updates.jsonl")
 	huge := `{"params":{"update":{"sessionUpdate":"agent_message_chunk","blob":"` + strings.Repeat("x", 5<<20) + `"}}}`
 	user := `{"params":{"update":{"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"hi"}}}}`
-	if err := os.WriteFile(path, []byte(huge+"\n"+user+"\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if got := firstPrompt(path); got != "hi" {
-		t.Errorf("got %q", got)
-	}
+	require.NoError(t, os.WriteFile(path, []byte(huge+"\n"+user+"\n"), 0o600))
+	assert.Equal(t, "hi", firstPrompt(path))
 }
 
 func TestFirstPromptMissingFile(t *testing.T) {
-	if got := firstPrompt(filepath.Join(t.TempDir(), "nope")); got != "" {
-		t.Errorf("got %q", got)
-	}
+	assert.Empty(t, firstPrompt(filepath.Join(t.TempDir(), "nope")))
 }

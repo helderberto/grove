@@ -4,6 +4,9 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestFirstPrompt(t *testing.T) {
@@ -16,17 +19,11 @@ func TestFirstPrompt(t *testing.T) {
 	want := map[string]string{"normal": "hi", "malformed": "after bad", "other": "", "empty": "next"}
 	for name, body := range cases {
 		path := filepath.Join(t.TempDir(), "events.jsonl")
-		if err := os.WriteFile(path, []byte(body+"\n"), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		if got := firstPrompt(path); got != want[name] {
-			t.Errorf("%s: got %q want %q", name, got, want[name])
-		}
+		require.NoError(t, os.WriteFile(path, []byte(body+"\n"), 0o600))
+		assert.Equal(t, want[name], firstPrompt(path), "case %s", name)
 	}
 }
 
 func TestFirstPromptMissingFile(t *testing.T) {
-	if got := firstPrompt(filepath.Join(t.TempDir(), "none")); got != "" {
-		t.Errorf("got %q", got)
-	}
+	assert.Empty(t, firstPrompt(filepath.Join(t.TempDir(), "none")))
 }

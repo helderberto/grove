@@ -1,6 +1,10 @@
 package claude
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
 
 func TestContentText(t *testing.T) {
 	cases := map[string]string{
@@ -12,8 +16,6 @@ func TestContentText(t *testing.T) {
 		``:                                                        "",
 	}
 	for in, want := range cases {
-		if got := contentText([]byte(in)); got != want {
-			t.Errorf("%s: got %q want %q", in, got, want)
-		}
+		assert.Equal(t, want, contentText([]byte(in)), "input %s", in)
 	}
 }

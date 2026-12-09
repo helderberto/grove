@@ -8,19 +8,17 @@ import (
 	"time"
 
 	"github.com/helderberto/grove/internal/session"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func writeSession(tb testing.TB, root, id string) string {
 	tb.Helper()
 	dir := filepath.Join(root, "p")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		tb.Fatal(err)
-	}
+	require.NoError(tb, os.MkdirAll(dir, 0o755))
 	path := filepath.Join(dir, id+".jsonl")
 	line := `{"type":"user","cwd":"/synthetic/` + id + `","sessionId":"` + id + `","timestamp":"2026-01-01T00:00:00Z","message":{"content":"hi ` + id + `"}}` + "\n"
-	if err := os.WriteFile(path, []byte(line), 0o600); err != nil {
-		tb.Fatal(err)
-	}
+	require.NoError(tb, os.WriteFile(path, []byte(line), 0o600))
 	return path
 }
 
@@ -43,9 +41,7 @@ func (c counted) run(t *testing.T) (int, int) {
 	t.Helper()
 	c.n.Store(0)
 	list, err := c.Sessions()
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 	return len(list), int(c.n.Load())
 }
 
@@ -55,9 +51,7 @@ func TestSessionsCache(t *testing.T) {
 	touched := writeSession(t, root, "a")
 	writeSession(t, root, "b")
 	deleted := writeSession(t, root, "c")
-	if err := os.WriteFile(filepath.Join(root, "p", "empty.jsonl"), []byte("{}\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, os.WriteFile(filepath.Join(root, "p", "empty.jsonl"), []byte("{}\n"), 0o600))
 	c := newCounted(root, cachePath)
 
 	steps := []struct {
@@ -69,27 +63,21 @@ func TestSessionsCache(t *testing.T) {
 		{"cold parses all", func() {}, 3, 4},
 		{"warm parses none", func() {}, 3, 0},
 		{"touched reparses only it", func() {
-			if err := os.Chtimes(touched, time.Now(), time.Now().Add(time.Hour)); err != nil {
-				t.Fatal(err)
-			}
+			require.NoError(t, os.Chtimes(touched, time.Now(), time.Now().Add(time.Hour)))
 		}, 3, 1},
 		{"deleted is dropped", func() {
-			if err := os.Remove(deleted); err != nil {
-				t.Fatal(err)
-			}
+			require.NoError(t, os.Remove(deleted))
 		}, 2, 0},
 	}
 	for _, s := range steps {
 		s.change()
 		n, parsed := c.run(t)
-		if n != s.sessions || parsed != s.wantParsed {
-			t.Errorf("%s: sessions %d parsed %d, want %d %d", s.name, n, parsed, s.sessions, s.wantParsed)
-		}
+		assert.Equal(t, s.sessions, n, "%s: sessions", s.name)
+		assert.Equal(t, s.wantParsed, parsed, "%s: parsed", s.name)
 	}
 	entries := loadCache(cachePath)
-	if _, ok := entries[deleted]; ok || len(entries) != 3 {
-		t.Errorf("cache entries: %v", entries)
-	}
+	assert.NotContains(t, entries, deleted)
+	assert.Len(t, entries, 3)
 }
 
 func TestSessionsCorruptCache(t *testing.T) {
@@ -103,13 +91,10 @@ func TestSessionsCorruptCache(t *testing.T) {
 			root := t.TempDir()
 			writeSession(t, root, "a")
 			cachePath := filepath.Join(t.TempDir(), "sessions.json")
-			if err := corrupt(cachePath); err != nil {
-				t.Fatal(err)
-			}
+			require.NoError(t, corrupt(cachePath))
 			n, parsed := newCounted(root, cachePath).run(t)
-			if n != 1 || parsed != 1 {
-				t.Errorf("sessions %d parsed %d", n, parsed)
-			}
+			assert.Equal(t, 1, n, "sessions")
+			assert.Equal(t, 1, parsed, "parsed")
 		})
 	}
 }
@@ -118,38 +103,29 @@ func TestSessionsCacheRebuildsAfterCorrupt(t *testing.T) {
 	root := t.TempDir()
 	writeSession(t, root, "a")
 	cachePath := filepath.Join(t.TempDir(), "sessions.json")
-	if err := os.WriteFile(cachePath, []byte("garbage"), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, os.WriteFile(cachePath, []byte("garbage"), 0o600))
 	c := newCounted(root, cachePath)
 	c.run(t)
-	if n, parsed := c.run(t); n != 1 || parsed != 0 {
-		t.Errorf("sessions %d parsed %d", n, parsed)
-	}
+	n, parsed := c.run(t)
+	assert.Equal(t, 1, n, "sessions")
+	assert.Equal(t, 0, parsed, "parsed")
 }
 
 func TestSessionsCacheRecomputesStatus(t *testing.T) {
 	root := t.TempDir()
 	live := t.TempDir()
 	dir := filepath.Join(root, "p")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, os.MkdirAll(dir, 0o755))
 	line := `{"type":"user","cwd":"` + live + `","sessionId":"s","timestamp":"2026-01-01T00:00:00Z","message":{"content":"hi"}}` + "\n"
-	if err := os.WriteFile(filepath.Join(dir, "s.jsonl"), []byte(line), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "s.jsonl"), []byte(line), 0o600))
 	c := New(root).WithCache(filepath.Join(t.TempDir(), "sessions.json"))
-	if _, err := c.Sessions(); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Remove(live); err != nil {
-		t.Fatal(err)
-	}
+	_, err := c.Sessions()
+	require.NoError(t, err)
+	require.NoError(t, os.Remove(live))
 	list, err := c.Sessions()
-	if err != nil || len(list) != 1 || list[0].Status != session.StatusGone {
-		t.Errorf("got %+v %v", list, err)
-	}
+	require.NoError(t, err)
+	require.Len(t, list, 1)
+	assert.Equal(t, session.StatusGone, list[0].Status)
 }
 
 func TestDefaultCachePath(t *testing.T) {
@@ -164,9 +140,8 @@ func TestDefaultCachePath(t *testing.T) {
 			t.Setenv("XDG_CACHE_HOME", tc.xdg)
 			t.Setenv("HOME", tc.home)
 			got, err := DefaultCachePath()
-			if err != nil || got != tc.want {
-				t.Errorf("got %q %v", got, err)
-			}
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
 		})
 	}
 }
@@ -176,11 +151,7 @@ func TestSaveCacheKeepsFilesPrivate(t *testing.T) {
 	saveCache(path, entries{})
 	for p, want := range map[string]os.FileMode{filepath.Dir(path): 0o700, path: 0o600} {
 		info, err := os.Stat(p)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got := info.Mode().Perm(); got != want {
-			t.Errorf("%s mode %o, want %o", p, got, want)
-		}
+		require.NoError(t, err)
+		assert.Equal(t, want, info.Mode().Perm(), "path %s", p)
 	}
 }
