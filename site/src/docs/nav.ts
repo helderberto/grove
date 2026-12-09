@@ -32,6 +32,7 @@ export const nav: readonly NavGroup[] = [
       ['config', 'Configuration'],
       ['themes', 'Themes'],
       ['custom-themes', 'Custom themes'],
+      ['add-a-theme', 'Add a theme'],
     ],
   },
   {

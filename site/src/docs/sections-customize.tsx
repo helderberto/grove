@@ -1,5 +1,7 @@
-import { themeRoles, themes } from '@/data/reference';
+import { themeRoles } from '@/data/reference';
+import { themes } from '@/data/themes';
 import styles from './docs.module.css';
+import { ThemeGallery } from './theme-gallery';
 
 export function SectionsCustomize() {
   return (
@@ -38,13 +40,7 @@ export function SectionsCustomize() {
         <code>--theme NAME</code>; <code>grove themes</code> prints each with a color sample. Every
         theme keeps text, muted, accent and match at 4.5:1 contrast or more.
       </p>
-      <ul className={styles.chips}>
-        {themes.map((t) => (
-          <li key={t}>
-            <code>{t}</code>
-          </li>
-        ))}
-      </ul>
+      <ThemeGallery themes={themes} />
 
       <h3 id="custom-themes">Custom themes</h3>
       <pre>
@@ -63,6 +59,18 @@ export function SectionsCustomize() {
         ))}
       </ul>
       <p>A custom theme named like a built-in replaces it, with a warning on stderr.</p>
+
+      <h3 id="add-a-theme">Add a theme</h3>
+      <p>
+        Want your favorite palette built in? Each theme is one file,{' '}
+        <code>themes/&lt;name&gt;.toml</code>, with a <code>source</code> link to the upstream
+        palette and every role above. No Go code. The tests check every file for valid colors and
+        4.5:1 contrast, so <code>make test</code> tells you when it&apos;s ready. Steps are in{' '}
+        <a href="https://github.com/helderberto/grove/blob/main/CONTRIBUTING.md#adding-a-theme">
+          Adding a theme
+        </a>
+        .
+      </p>
     </>
   );
 }
