@@ -105,10 +105,12 @@ func TestSessionsCacheRebuildsAfterCorrupt(t *testing.T) {
 	cachePath := filepath.Join(t.TempDir(), "sessions.json")
 	require.NoError(t, os.WriteFile(cachePath, []byte("garbage"), 0o600))
 	c := newCounted(root, cachePath)
-	c.run(t)
 	n, parsed := c.run(t)
-	assert.Equal(t, 1, n, "sessions")
-	assert.Equal(t, 0, parsed, "parsed")
+	assert.Equal(t, 1, n, "sessions after corrupt cache")
+	assert.Equal(t, 1, parsed, "parsed after corrupt cache")
+	n, parsed = c.run(t)
+	assert.Equal(t, 1, n, "sessions from rebuilt cache")
+	assert.Equal(t, 0, parsed, "parsed from rebuilt cache")
 }
 
 func TestSessionsCacheRecomputesStatus(t *testing.T) {
