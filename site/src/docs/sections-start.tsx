@@ -14,11 +14,23 @@ export function SectionsStart() {
       <h2 id="install">Install</h2>
       <pre>
         <span className={styles.comment}># Homebrew, macOS and Linux</span>
-        {'\nbrew install helderberto/tap/grove\n\n'}
+        {'\n'}
+        <code>brew install helderberto/tap/grove</code>
+        {'\n\n'}
+        <span className={styles.comment}># Update to the latest release</span>
+        {'\n'}
+        <code>brew update &amp;&amp; brew upgrade grove</code>
+        {'\n\n'}
         <span className={styles.comment}># Go 1.27 or newer</span>
-        {'\ngo install github.com/helderberto/grove@latest\n\n'}
+        {'\n'}
+        <code>go install github.com/helderberto/grove@latest</code>
+        {'\n\n'}
         <span className={styles.comment}># From source</span>
-        {'\ngit clone https://github.com/helderberto/grove.git && cd grove && make install'}
+        {'\n'}
+        <code>
+          git clone https://github.com/helderberto/grove.git &amp;&amp; cd grove &amp;&amp; make
+          install
+        </code>
       </pre>
       <p>
         Prebuilt archives for darwin and linux, amd64 and arm64, are on each{' '}
