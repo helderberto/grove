@@ -246,12 +246,33 @@ Exit codes: 0 after saving or cancelling, 1 if the config can't be written or th
 | `nord` | [Nord](https://www.nordtheme.com) |
 | `dracula` | [Dracula](https://draculatheme.com) |
 | `gruvbox-dark`, `gruvbox-light` | [Gruvbox](https://github.com/morhetz/gruvbox) |
-| `tokyo-night` | [Tokyo Night](https://github.com/folke/tokyonight.nvim) |
+| `tokyo-night`, `tokyo-night-storm`, `tokyo-night-day` | [Tokyo Night](https://github.com/folke/tokyonight.nvim) |
 | `rose-pine`, `rose-pine-dawn` | [Rosé Pine](https://rosepinetheme.com) |
 | `solarized-dark`, `solarized-light` | [Solarized](https://ethanschoonover.com/solarized) |
 | `everforest-dark` | [Everforest](https://github.com/sainnhe/everforest) |
-| `kanagawa` | [Kanagawa](https://github.com/rebelot/kanagawa.nvim) |
-| `one-dark` | [One Dark](https://github.com/atom/atom/tree/master/packages/one-dark-syntax) |
+| `gruvbox-material-dark` | [Gruvbox Material](https://github.com/sainnhe/gruvbox-material) |
+| `sonokai` | [Sonokai](https://github.com/sainnhe/sonokai) |
+| `kanagawa`, `kanagawa-dragon`, `kanagawa-lotus` | [Kanagawa](https://github.com/rebelot/kanagawa.nvim) |
+| `one-dark`, `one-light` | [One Dark](https://github.com/atom/atom/tree/master/packages/one-dark-syntax) |
+| `monokai`, `monokai-pro` | [Monokai](https://monokai.pro) |
+| `github-dark`, `github-dark-dimmed`, `github-light` | [GitHub](https://github.com/primer/github-vscode-theme) |
+| `ayu-dark`, `ayu-mirage` | [Ayu](https://github.com/ayu-theme/ayu-vim) |
+| `night-owl`, `light-owl` | [Night Owl](https://github.com/sdras/night-owl-vscode-theme) |
+| `material-palenight`, `material-oceanic`, `material-darker` | [Material](https://github.com/marko-cerovac/material.nvim) |
+| `nightfox`, `carbonfox`, `dayfox` | [Nightfox](https://github.com/EdenEast/nightfox.nvim) |
+| `nightfly` | [Nightfly](https://github.com/bluz71/vim-nightfly-colors) |
+| `moonfly` | [Moonfly](https://github.com/bluz71/vim-moonfly-colors) |
+| `iceberg-dark`, `iceberg-light` | [Iceberg](https://github.com/cocopon/iceberg.vim) |
+| `flexoki-dark`, `flexoki-light` | [Flexoki](https://stephango.com/flexoki) |
+| `tomorrow-night` | [Tomorrow](https://github.com/chriskempson/tomorrow-theme) |
+| `zenburn` | [Zenburn](https://github.com/jnurmine/Zenburn) |
+| `cobalt2` | [Cobalt2](https://github.com/wesbos/cobalt2) |
+| `synthwave-84` | [SynthWave '84](https://github.com/robb0wen/synthwave-vscode) |
+| `horizon` | [Horizon](https://github.com/jolaleye/horizon-theme-vscode) |
+| `poimandres` | [Poimandres](https://github.com/drcmda/poimandres-theme) |
+| `oxocarbon` | [Oxocarbon](https://github.com/nyoom-engineering/oxocarbon) |
+| `vesper` | [Vesper](https://github.com/raunofreiberg/vesper) |
+| `doom-one` | [Doom One](https://github.com/doomemacs/themes) |
 
 Every theme keeps text, muted, accent and match at 4.5:1 contrast or more on its background. Where an upstream palette falls short, only the muted color is adjusted.
 

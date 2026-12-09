@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `grove themes` opens an inline chooser with fuzzy filter and a live preview. `Enter` saves the default theme to the config. Piped output still prints the plain list.
 - `grove themes NAME` sets the default theme directly.
 - `grove settings` opens the settings popup on its own and saves changed keys. Piped output prints `key = value` lines.
+- 37 new built-in themes: Monokai, GitHub, One Light, Ayu, Tokyo Night Storm and Day, Night Owl, Material, Nightfox, Gruvbox Material, Kanagawa Dragon and Lotus, Cobalt2, SynthWave '84, Horizon, Poimandres, Oxocarbon, Iceberg, Zenburn, Tomorrow Night, Nightfly, Moonfly, Sonokai, Flexoki, Vesper and Doom One.
 
 ### Changed
 
