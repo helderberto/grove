@@ -2,6 +2,7 @@ package ui
 
 import (
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/helderberto/grove/internal/session"
@@ -26,8 +27,13 @@ func (h haystack) String(i int) string {
 	return strings.Join([]string{s.Repo, s.Worktree, s.Branch, s.FirstPrompt, s.LastPrompt}, " ")
 }
 
-func Filter(list []session.Session, query string) []Item {
-	terms, pattern := parseQuery(query)
+type FilterOptions struct {
+	Query string
+	Now   time.Time
+}
+
+func Filter(list []session.Session, opts FilterOptions) []Item {
+	terms, pattern := parseQuery(opts.Query, opts.Now)
 	if len(terms) > 0 {
 		var kept []session.Session
 		for _, s := range list {

@@ -59,6 +59,8 @@ export const fieldTerms: readonly Row[] = [
   ['repo:<text>', 'Repo name contains the text'],
   ['agent:<text>', 'Agent is claude, codex, gemini, copilot or grok'],
   ['branch:<text>', 'Branch name contains the text'],
+  ['age:<N[mhdw]', 'Last active less than N minutes, hours, days or weeks ago'],
+  ['age:>N[mhdw]', 'Last active more than N minutes, hours, days or weeks ago'],
 ];
 
 export const settingsKeys: readonly Row[] = [
