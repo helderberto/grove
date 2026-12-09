@@ -73,7 +73,9 @@ grove --all    # include gone sessions (also: grove ls --all)
 grove --icons  # Nerd Font icons (also: GROVE_ICONS=1)
 grove --inline # draw under the prompt, 15 lines tall (no full screen)
 grove --theme nord  # pick a color theme for this run
-grove themes   # list themes, each with a color sample
+grove themes   # pick the default theme with a live preview (a plain list when piped)
+grove themes nord  # set the default theme directly
+grove settings # edit settings in an inline popup (key = value lines when piped)
 grove --height 25  # inline, 25 lines tall
 grove --version
 grove --help
@@ -220,6 +222,14 @@ CLI flags win over the file, and the file wins over defaults. Saving from the se
 
 Set `theme` in the file or pass `--theme <name>`. An unknown name exits with code 2 and lists the available ones.
 
+`grove themes` opens an inline chooser, like fzf. Type to filter, move with `↑`/`↓` or `Ctrl-n`/`Ctrl-p` (`j`/`k` too with the vim keymap), and watch a sample of grove change colors as you go. `Enter` saves the highlighted theme as `theme` in the config, keeping comments, and prints `theme = "nord" saved to <path>`. `Esc` or `Ctrl-c` leaves the file alone. The current default is marked with `●`.
+
+`grove themes NAME` sets the default without the chooser. When stdout is not a terminal, `grove themes` prints the plain list with color samples instead, so scripts keep working.
+
+Exit codes: 0 after saving or cancelling, 1 if the config can't be written or the terminal fails, 2 for an unknown theme name, extra arguments or an invalid config.
+
+`grove settings` opens the settings popup on its own, under your prompt, without loading sessions. `Enter` writes the changed keys and prints them, such as `keymap = "vim" saved to <path>`; `Esc` cancels. When stdout is not a terminal it prints `theme`, `keymap`, `show_gone` and `group_by_repo` as `key = value` lines. It uses the same exit codes.
+
 | Theme | Family |
 | --- | --- |
 | `branch` | grove default |
@@ -357,7 +367,7 @@ A theme is one file. No Go code changes.
 2. **Set `source`** to an https link to the upstream palette.
 3. **Set every color role** as `#RRGGBB`: `bg`, `panel`, `border`, `selection`, `text`, `muted`, `accent`, `match`, `live`, `stale`, `gone`, `agent_claude`, `agent_codex`, `agent_copilot`, `agent_gemini`, `agent_grok`.
 4. **Keep it readable.** `text`, `muted`, `accent` and `match` need 4.5:1 contrast on `bg`. If the upstream palette falls short, adjust only `muted` and say so in a comment at the top of the file.
-5. **Try it:** `go run . --theme <name>`, and `go run . themes` for the sample.
+5. **Try it:** `go run . --theme <name>`, or `go run . themes` to compare it with the others in the chooser.
 6. **Run `make test`.** It checks every theme file: name, `source`, all roles, valid hex and contrast.
 7. **Add a row** to the Themes table in `README.md`, run `make site-docs`, and add a line under `## [Unreleased]` in `CHANGELOG.md`.
 

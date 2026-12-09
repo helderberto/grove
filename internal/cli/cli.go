@@ -37,6 +37,9 @@ type Env struct {
 	Worktrees      git.Lister
 	Dash           func(trees []git.Tree, opts PickOptions) (DashResult, error)
 	ConfigPath     string
+	IsTerminal     func() bool
+	ChooseTheme    func(opts ui.ChooserOptions) (string, bool, error)
+	EditSettings   func(cur ui.Settings, opts ui.SettingsOptions) (ui.Settings, bool, error)
 }
 
 const usage = `Usage:
@@ -49,7 +52,9 @@ const usage = `Usage:
   grove ls [--all]         print sessions as tab-separated rows
   grove config path        print the settings file path
   grove config init        write a default settings file
-  grove themes             list color themes with a sample
+  grove themes             pick the default color theme, or list them when piped
+  grove themes NAME        set the default color theme
+  grove settings           edit settings, or print them when piped
   grove --version
 
 Flags:
@@ -91,7 +96,10 @@ func Run(ctx context.Context, args []string, env Env) int {
 		return runConfig(fs.Arg(0), env)
 	}
 	if cmd == "themes" {
-		return runThemes(env)
+		return runThemes(cmdArgs{rest: fs.Args(), height: height}, env)
+	}
+	if cmd == "settings" {
+		return runSettings(cmdArgs{rest: fs.Args(), height: height}, env)
 	}
 	if cmd != "" && cmd != "ls" && cmd != "dash" {
 		fmt.Fprintf(env.Stderr, "unknown command %q\n", cmd)

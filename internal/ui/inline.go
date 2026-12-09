@@ -1,5 +1,7 @@
 package ui
 
+import tea "github.com/charmbracelet/bubbletea"
+
 const inlineChrome = 6
 
 func (m Model) inlineLayout() layout {
@@ -13,4 +15,17 @@ func (m Model) inlineLayout() layout {
 		l.listH = max(bodyH-1-l.previewH, 0)
 	}
 	return l
+}
+
+func runInline(m tea.Model) (tea.Model, error) {
+	return tea.NewProgram(m, ProgramOptions(true)...).Run()
+}
+
+func RunChooser(c Chooser) (string, bool, error) {
+	final, err := runInline(c)
+	if err != nil {
+		return "", false, err
+	}
+	name, ok := final.(Chooser).Chosen()
+	return name, ok, nil
 }
