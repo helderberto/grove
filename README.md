@@ -26,6 +26,14 @@ Resuming the right session in the right worktree is painful. `claude --resume` o
 
 ## Install
 
+Homebrew (macOS and Linux):
+
+```bash
+brew install helderberto/tap/grove
+```
+
+With Go:
+
 ```bash
 go install github.com/helderberto/grove@latest
 ```
@@ -45,8 +53,6 @@ asdf plugin add golang
 asdf plugin add golangci-lint
 asdf install
 ```
-
-Homebrew: coming soon.
 
 ---
 
