@@ -73,7 +73,9 @@ func TestThemesListsCustomThemes(t *testing.T) {
 	want := append(ui.ThemeNames(), "mine", "zed")
 	require.Len(t, lines, len(want), h.out.String())
 	for i, name := range want {
-		assert.Equal(t, name, strings.Fields(lines[i])[0], "line %d: %q", i, lines[i])
+		fields := strings.Fields(lines[i])
+		require.NotEmpty(t, fields, "line %d: %q", i, lines[i])
+		assert.Equal(t, name, fields[0], "line %d: %q", i, lines[i])
 	}
 	assert.Contains(t, h.errOut.String(), "\"nord\" overrides")
 }

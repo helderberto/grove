@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -67,11 +68,10 @@ func TestSettingsPreviewsThemes(t *testing.T) {
 func TestSettingsStartsAtCurrentTheme(t *testing.T) {
 	m, _ := press(newModel(Options{Theme: nord}), comma, down)
 	themes := Themes()
-	for i, th := range themes {
-		if th.Name == "nord" {
-			assert.Equal(t, themes[i+1].Name, m.theme.Name)
-		}
-	}
+	i := slices.IndexFunc(themes, func(th Theme) bool { return th.Name == "nord" })
+	require.NotEqual(t, -1, i, "nord missing from Themes()")
+	require.Less(t, i+1, len(themes), "nord is the last theme")
+	assert.Equal(t, themes[i+1].Name, m.theme.Name)
 }
 
 func TestSettingsSwallowsKeys(t *testing.T) {

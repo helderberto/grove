@@ -2,6 +2,7 @@ package ui
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -101,9 +102,11 @@ func TestDashRemoveError(t *testing.T) {
 	d.theme.Gone = "#123456"
 	gone := termenv.TrueColor.Color(string(d.theme.Gone)).Sequence(false)
 	out := d.View()
-	before, _, ok := strings.Cut(out, "untracked")
-	assert.True(t, ok, out)
-	assert.Contains(t, before, gone, "error not in gone color")
+	lines := strings.Split(out, "\n")
+	i := slices.IndexFunc(lines, func(line string) bool { return strings.Contains(line, "untracked") })
+	require.NotEqual(t, -1, i, out)
+	before, _, _ := strings.Cut(lines[i], "untracked")
+	assert.Contains(t, before, gone, "error line not in gone color")
 }
 
 func TestDashRemovePopupView(t *testing.T) {

@@ -81,6 +81,8 @@ func TestSessionsHugeLine(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, list, 1)
 	assert.Equal(t, session.StatusLive, list[0].Status)
+	assert.Equal(t, "s1", list[0].ID)
+	assert.Equal(t, "hi", list[0].FirstPrompt)
 }
 
 func TestResumeCmd(t *testing.T) {

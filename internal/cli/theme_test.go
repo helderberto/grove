@@ -61,7 +61,7 @@ func TestThemesListsEveryTheme(t *testing.T) {
 	require.Len(t, lines, len(names), h.out.String())
 	for i, name := range names {
 		fields := strings.Fields(lines[i])
+		require.GreaterOrEqual(t, len(fields), 2, "line %d: %q", i, lines[i])
 		assert.Equal(t, name, fields[0], "line %d: %q", i, lines[i])
-		assert.GreaterOrEqual(t, len(fields), 2, "line %d: %q", i, lines[i])
 	}
 }
