@@ -10,16 +10,16 @@ import (
 	"github.com/helderberto/grove/internal/session"
 )
 
-func writeSession(t testing.TB, root, id string) string {
-	t.Helper()
+func writeSession(tb testing.TB, root, id string) string {
+	tb.Helper()
 	dir := filepath.Join(root, "p")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 	path := filepath.Join(dir, id+".jsonl")
 	line := `{"type":"user","cwd":"/synthetic/` + id + `","sessionId":"` + id + `","timestamp":"2026-01-01T00:00:00Z","message":{"content":"hi ` + id + `"}}` + "\n"
 	if err := os.WriteFile(path, []byte(line), 0o600); err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 	return path
 }

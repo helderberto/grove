@@ -57,10 +57,10 @@ func SortByRecent(list []Session) {
 	})
 }
 
-func CollapseText(s string, max int) string {
+func CollapseText(s string, limit int) string {
 	r := []rune(strings.Join(strings.Fields(s), " "))
-	if len(r) > max {
-		r = r[:max]
+	if len(r) > limit {
+		r = r[:limit]
 	}
 	return string(r)
 }

@@ -22,7 +22,7 @@ func ReadFavorites(path string) ([]string, error) {
 		return nil, err
 	}
 	var ids []string
-	for _, line := range strings.Split(string(body), "\n") {
+	for line := range strings.SplitSeq(string(body), "\n") {
 		if id := strings.TrimSpace(line); id != "" {
 			ids = append(ids, id)
 		}

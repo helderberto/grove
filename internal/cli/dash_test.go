@@ -19,7 +19,7 @@ type dashHarness struct {
 
 func newDashHarness(agents ...fakeAgent) *dashHarness {
 	d := &dashHarness{harness: newHarness(agents...)}
-	d.env.Worktrees = func(dir string) ([]git.Worktree, error) {
+	d.env.Worktrees = func(string) ([]git.Worktree, error) {
 		return nil, errors.New("not a git repository")
 	}
 	d.env.Dash = func(trees []git.Tree, opts PickOptions) (DashResult, error) {
