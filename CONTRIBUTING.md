@@ -106,7 +106,7 @@ CI checks, and where they run:
 | --- | --- | --- |
 | `lint`: gofmt, go vet, golangci-lint at the `.tool-versions` version | Ubuntu | Ubuntu |
 | `test`: `make cover` and a build | Ubuntu | Ubuntu |
-| `test-macos`: `go test -race` and a build, never blocks | | macOS |
+| `macos` workflow: `go test -race` and a build, never blocks | | macOS |
 | `ci`: passes only when `lint` and `test` pass | Ubuntu | Ubuntu |
 | `release`: after `lint` and `test`, when `## [Unreleased]` has entries | | Ubuntu |
 
