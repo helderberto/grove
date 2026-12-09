@@ -57,7 +57,7 @@ func TestThemesListsEveryTheme(t *testing.T) {
 	h := newHarness()
 	require.Equal(t, 0, Run(t.Context(), []string{"themes"}, h.env), h.errOut.String())
 	lines := strings.Split(strings.TrimSuffix(h.out.String(), "\n"), "\n")
-	names := ui.ThemeNames()
+	names := append([]string{"auto"}, ui.ThemeNames()...)
 	require.Len(t, lines, len(names), h.out.String())
 	for i, name := range names {
 		fields := strings.Fields(lines[i])

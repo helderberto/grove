@@ -30,6 +30,7 @@ type settings struct {
 	groupByRepo bool
 	keymap      string
 	theme       ui.Theme
+	auto        func() ui.Theme
 }
 
 func loadSettings(fs *flag.FlagSet, env Env) (settings, error) {
@@ -49,8 +50,11 @@ func loadSettings(fs *flag.FlagSet, env Env) (settings, error) {
 	if err != nil {
 		return settings{}, err
 	}
-	theme, err := ui.Lookup(themes, cfg.Theme)
-	return settings{showGone: cfg.ShowGone, groupByRepo: cfg.GroupByRepo, keymap: cfg.Keymap, theme: theme}, err
+	if err := checkAutoPair(themes, cfg); err != nil {
+		return settings{}, err
+	}
+	theme, err := lookupTheme(themes, cfg, env)
+	return settings{showGone: cfg.ShowGone, groupByRepo: cfg.GroupByRepo, keymap: cfg.Keymap, theme: theme, auto: autoFunc(themes, cfg, env)}, err
 }
 
 func SaveSettings(path string) func(ui.Settings) error {

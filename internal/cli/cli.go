@@ -19,6 +19,7 @@ type PickOptions struct {
 	Height                  int
 	Keymap                  string
 	Theme                   ui.Theme
+	Auto                    func() ui.Theme
 }
 
 const (
@@ -38,6 +39,7 @@ type Env struct {
 	Dash           func(trees []git.Tree, opts PickOptions) (DashResult, error)
 	ConfigPath     string
 	IsTerminal     func() bool
+	DarkBackground func() bool
 	ChooseTheme    func(opts ui.ChooserOptions) (string, bool, error)
 	EditSettings   func(cur ui.Settings, opts ui.SettingsOptions) (ui.Settings, bool, error)
 }
@@ -52,7 +54,7 @@ const usage = `Usage:
   grove ls [--all]         print sessions as tab-separated rows
   grove config path        print the settings file path
   grove config init        write a default settings file
-  grove themes             pick the default color theme, or list them when piped
+  grove themes             pick the default color theme (or "auto"), or list them when piped
   grove themes NAME        set the default color theme
   grove settings           edit settings, or print them when piped
   grove --version
@@ -128,7 +130,7 @@ func Run(ctx context.Context, args []string, env Env) int {
 		writeLs(env.Stdout, filterGone(list, s.showGone))
 		return 0
 	}
-	opts := PickOptions{ShowGone: s.showGone, GroupByRepo: s.groupByRepo, Keymap: s.keymap, Theme: s.theme, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
+	opts := PickOptions{ShowGone: s.showGone, GroupByRepo: s.groupByRepo, Keymap: s.keymap, Theme: s.theme, Auto: s.auto, Icons: icons || env.Getenv("GROVE_ICONS") == "1", Inline: inline || isSet(fs, "height"), Height: height}
 	if cmd == "dash" {
 		return dash(ctx, list, opts, env)
 	}

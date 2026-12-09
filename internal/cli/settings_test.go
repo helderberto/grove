@@ -31,8 +31,9 @@ func settingsHarness(t *testing.T, body string, out ui.Settings, saved bool, err
 
 func TestSettingsPrintsKeyValuesWhenNotTerminal(t *testing.T) {
 	cases := []struct{ name, body, want string }{
-		{"defaults", "", "theme = \"branch\"\nkeymap = \"default\"\nshow_gone = false\ngroup_by_repo = false\n"},
-		{"custom", "theme = \"nord\"\nkeymap = \"vim\"\nshow_gone = true\ngroup_by_repo = true\n", "theme = \"nord\"\nkeymap = \"vim\"\nshow_gone = true\ngroup_by_repo = true\n"},
+		{"defaults", "", "theme = \"branch\"\ntheme_dark = \"branch\"\ntheme_light = \"catppuccin-latte\"\nkeymap = \"default\"\nshow_gone = false\ngroup_by_repo = false\n"},
+		{"auto pair", "theme = \"auto\"\ntheme_dark = \"nord\"\ntheme_light = \"gruvbox-light\"\n", "theme = \"auto\"\ntheme_dark = \"nord\"\ntheme_light = \"gruvbox-light\"\nkeymap = \"default\"\nshow_gone = false\ngroup_by_repo = false\n"},
+		{"custom", "theme = \"nord\"\nkeymap = \"vim\"\nshow_gone = true\ngroup_by_repo = true\n", "theme = \"nord\"\ntheme_dark = \"branch\"\ntheme_light = \"catppuccin-latte\"\nkeymap = \"vim\"\nshow_gone = true\ngroup_by_repo = true\n"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
