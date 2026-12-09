@@ -29,6 +29,7 @@ export const pickerKeys: readonly Row[] = [
   ['Enter', 'Resume the session'],
   ['Ctrl-f', 'Favorite the session, pinned on top'],
   ['Ctrl-a', 'Toggle gone sessions'],
+  ['Ctrl-g', 'Group sessions by repo'],
   ['Ctrl-d Ctrl-u', 'Scroll the preview half a page'],
   ['?', 'Toggle help, when the filter is empty'],
   [',', 'Open settings, when the filter is empty'],
@@ -42,6 +43,7 @@ export const vimNormalKeys: readonly Row[] = [
   ['/ i', 'Enter filter mode'],
   ['Ctrl-f', 'Favorite the session'],
   ['Ctrl-a', 'Toggle gone sessions'],
+  ['Ctrl-g', 'Group sessions by repo'],
   ['Ctrl-d Ctrl-u', 'Scroll the preview'],
   ['? ,', 'Help, settings'],
   ['q, Esc, Ctrl-c', 'Quit'],
@@ -66,7 +68,7 @@ export const fieldTerms: readonly Row[] = [
 export const settingsKeys: readonly Row[] = [
   ['Tab Shift-Tab', 'Next or previous field'],
   ['↑ ↓, j k', 'Pick a theme, or toggle the field'],
-  ['Space, ← →', 'Toggle keymap or gone sessions'],
+  ['Space, ← →', 'Toggle keymap, gone sessions or grouping'],
   ['Enter', 'Apply and save to the config'],
   ['Esc', 'Cancel and restore the previous theme'],
 ];
