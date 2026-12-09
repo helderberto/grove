@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -42,7 +43,8 @@ func TestRunCut(t *testing.T) {
 	e, out := setup(t)
 	require.NoError(t, run([]string{"cut"}, e))
 	assert.Equal(t, "0.2.1\n", out.String())
-	body, _ := os.ReadFile(filepath.Join(e.Dir, "CHANGELOG.md"))
+	body, err := os.ReadFile(filepath.Join(e.Dir, "CHANGELOG.md"))
+	require.NoError(t, err)
 	assert.Contains(t, string(body), "## [0.2.1] - 2026-12-10\n\n### Fixed")
 }
 
@@ -53,27 +55,31 @@ func TestRunNotes(t *testing.T) {
 }
 
 func TestRunErrors(t *testing.T) {
-	cases := map[string][]string{
-		"no command":      nil,
-		"unknown command": {"ship"},
-		"notes no tag":    {"notes"},
-		"missing version": {"notes", "v9.9.9"},
+	const usage = "usage: release cut | release notes <tag>"
+	cases := map[string]struct {
+		args []string
+		want string
+	}{
+		"no command":      {nil, usage},
+		"unknown command": {[]string{"ship"}, usage},
+		"notes no tag":    {[]string{"notes"}, usage},
+		"missing version": {[]string{"notes", "v9.9.9"}, "9.9.9"},
 	}
-	for name, args := range cases {
+	for name, c := range cases {
 		e, _ := setup(t)
-		assert.Error(t, run(args, e), name)
+		assert.ErrorContains(t, run(c.args, e), c.want, name)
 	}
 }
 
 func TestRunMissingChangelog(t *testing.T) {
 	e, _ := setup(t)
 	e.Dir = t.TempDir()
-	assert.Error(t, run([]string{"cut"}, e))
+	assert.ErrorIs(t, run([]string{"cut"}, e), fs.ErrNotExist)
 }
 
 func TestRunCutNothingToRelease(t *testing.T) {
 	e, _ := setup(t)
 	empty := strings.Replace(changelogFixture, "### Fixed\n\n- Bug.\n\n", "", 1)
 	require.NoError(t, os.WriteFile(filepath.Join(e.Dir, "CHANGELOG.md"), []byte(empty), 0o644))
-	assert.Error(t, run([]string{"cut"}, e))
+	assert.ErrorContains(t, run([]string{"cut"}, e), "nothing under [Unreleased]")
 }
