@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
 ### Added
 
 - `theme = "auto"` (also `--theme auto`) follows the terminal's light or dark background. New `theme_dark` (default `branch`) and `theme_light` (default `catppuccin-latte`) keys pick the themes. `auto` shows first in `grove themes`, the chooser and the settings popup. Without a terminal it uses `theme_dark`.
@@ -73,7 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Built-in themes with live preview, and custom themes.
 - Optional vim keymap, Nerd Font icons and a help overlay.
 
-[Unreleased]: https://github.com/helderberto/grove/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/helderberto/grove/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/helderberto/grove/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/helderberto/grove/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/helderberto/grove/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/helderberto/grove/compare/v0.1.1...v0.2.0
