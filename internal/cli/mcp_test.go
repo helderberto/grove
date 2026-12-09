@@ -3,7 +3,10 @@ package cli
 import (
 	"context"
 	"errors"
+	"os"
 	"testing"
+
+	"github.com/charmbracelet/x/term"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -105,5 +108,24 @@ func assertSetupSteps(t *testing.T, got string) {
 		"https://grove-cli.vercel.app/docs/#mcp",
 	} {
 		assert.Contains(t, got, want)
+	}
+}
+
+func TestStdinIsTerminal(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name string
+		env  Env
+		want bool
+	}{
+		{"injected true", Env{StdinIsTerminal: func() bool { return true }}, true},
+		{"injected false", Env{StdinIsTerminal: func() bool { return false }}, false},
+		{"defaults to the real stdin", Env{}, term.IsTerminal(os.Stdin.Fd())},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, c.want, stdinIsTerminal(c.env))
+		})
 	}
 }

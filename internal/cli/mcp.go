@@ -3,10 +3,13 @@ package cli
 import (
 	"context"
 	"fmt"
+	"os"
+
+	"github.com/charmbracelet/x/term"
 )
 
 func runMCP(ctx context.Context, env Env) int {
-	if env.StdinIsTerminal != nil && env.StdinIsTerminal() {
+	if stdinIsTerminal(env) {
 		fmt.Fprint(env.Stderr, mcpSetup)
 		return 0
 	}
@@ -19,4 +22,11 @@ func runMCP(ctx context.Context, env Env) int {
 		return 1
 	}
 	return 0
+}
+
+func stdinIsTerminal(env Env) bool {
+	if env.StdinIsTerminal != nil {
+		return env.StdinIsTerminal()
+	}
+	return term.IsTerminal(os.Stdin.Fd())
 }
