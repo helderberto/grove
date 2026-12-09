@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 interface NavigatorWithData {
   userAgentData?: { platform?: string };
   platform?: string;
@@ -13,4 +15,14 @@ export function isApplePlatform(nav: NavigatorWithData = navigator): boolean {
 
 export function shortcutLabel(nav?: NavigatorWithData): string {
   return isApplePlatform(nav) ? '⌘K' : 'Ctrl K';
+}
+
+const noSubscribe = () => () => {};
+
+export function useShortcutLabel(): string {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => shortcutLabel(),
+    () => 'Ctrl K',
+  );
 }

@@ -23,3 +23,22 @@ describe('SearchButton', () => {
     expect(screen.getByRole('button', { name: `Search ${label}` })).toBeInTheDocument();
   });
 });
+
+describe('SearchButton hydration', () => {
+  it('starts from the server label and switches to the platform one without a mismatch', async () => {
+    const { renderToString } = await import('react-dom/server');
+    const { hydrateRoot } = await import('react-dom/client');
+    const { act } = await import('react');
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(<SearchButton onClick={() => {}} />);
+    document.body.append(container);
+    vi.stubGlobal('navigator', { platform: 'MacIntel' });
+    const onRecoverableError = vi.fn();
+    await act(async () => {
+      hydrateRoot(container, <SearchButton onClick={() => {}} />, { onRecoverableError });
+    });
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Search ⌘K' })).toBeInTheDocument();
+    container.remove();
+  });
+});

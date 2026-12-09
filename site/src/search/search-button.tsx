@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { SearchIcon } from '@/components/icons';
-import { shortcutLabel } from '@/lib/platform';
+import { useShortcutLabel } from '@/lib/platform';
 import styles from './search-button.module.css';
 
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function SearchButton({ onClick, ref }: Readonly<Props>) {
-  const shortcut = shortcutLabel();
+  const shortcut = useShortcutLabel();
   return (
     <button
       ref={ref}
