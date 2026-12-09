@@ -21,7 +21,7 @@ export const steps: readonly Step[] = [
   {
     cmd: 'repo:api age:>30d rotate',
     node: Node.branch,
-    body: 'Narrow by repo, agent, branch or age, then type anything you remember from the first or last prompt.',
+    body: 'Narrow by repo, agent, branch, file or age, then type anything you remember from the conversation.',
   },
   {
     cmd: 'ctrl+g',

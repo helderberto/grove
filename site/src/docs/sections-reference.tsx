@@ -51,9 +51,22 @@ export function SectionsReference() {
         <span className={styles.comment}># shop sessions that mention checkout</span>
         {'\nagent:codex branch:189   '}
         <span className={styles.comment}># codex sessions on a branch containing 189</span>
+        {'\nfile:auth.go            '}
+        <span className={styles.comment}># sessions that edited a path containing auth.go</span>
         {'\nrepo:api age:>30d rotate '}
         <span className={styles.comment}># api sessions idle over 30 days, matching rotate</span>
       </pre>
+      <p>
+        grove also looks inside the conversation. Every word you type must appear somewhere in the
+        session's messages, in any order and ignoring case. Sessions that match on repo, branch or
+        prompts come first, and sessions that match only in the conversation follow. The preview
+        shows a short snippet around the first hit. grove reads the first 16 KB of each
+        conversation, for Claude, Codex and Gemini sessions.
+      </p>
+      <p>
+        The preview also lists the files a session edited, relative to its folder, with a{' '}
+        <code>+N more</code> when the list is long. Claude and Codex sessions have it.
+      </p>
       <p>
         An unknown field, such as <code>foo:bar</code>, is treated as plain text. So is a malformed
         age, such as <code>age:abc</code>, <code>age:7d</code> or <code>age:&lt;</code>.

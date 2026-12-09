@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Filter words also match the session transcript (user and assistant text, case-insensitive, every word must appear). Metadata matches rank first. The preview shows a snippet around the first hit. Claude, Codex and Gemini, first 16 KB of each session.
+- `file:<text>` filter and a "Files touched" preview section, from Claude edit tools and Codex patches.
+
 ### Changed
 
 - Sessions in any linked git worktree group with their repo, not only those under `.claude/worktrees/`. This covers `git worktree add` and tools like sandwright. Sessions whose folder is gone still use the `.claude/worktrees/` and `.sandcastle/worktrees/` paths.

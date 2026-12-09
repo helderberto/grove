@@ -59,3 +59,39 @@ func TestFilterMatchesLastPrompt(t *testing.T) {
 	require.Equal(t, []string{"4"}, ids(items))
 	assert.Empty(t, items[0].Prompt)
 }
+
+func TestFilterTranscript(t *testing.T) {
+	t.Parallel()
+	list := []session.Session{
+		{ID: "1", Repo: "api", FirstPrompt: "start", Text: "we rotated the vault token"},
+		{ID: "2", Repo: "vault", FirstPrompt: "unrelated", Text: "nothing"},
+		{ID: "3", Repo: "web", FirstPrompt: "css", Text: "vault and token rotation"},
+	}
+	cases := []struct {
+		name  string
+		query string
+		want  []string
+	}{
+		{"transcript only", "rotated", []string{"1"}},
+		{"case insensitive", "ROTATED", []string{"1"}},
+		{"every word must appear", "vault token", []string{"1", "3"}},
+		{"words in any order", "token vault", []string{"1", "3"}},
+		{"metadata ranks first", "vault", []string{"2", "1", "3"}},
+		{"missing word", "vault zzz", nil},
+		{"field term narrows", "repo:web vault", []string{"3"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, c.want, ids(Filter(list, FilterOptions{Query: c.query})))
+		})
+	}
+}
+
+func TestFilterTranscriptWords(t *testing.T) {
+	t.Parallel()
+	list := []session.Session{{ID: "1", Repo: "api", FirstPrompt: "start", Text: "rotate vault"}}
+	items := Filter(list, FilterOptions{Query: "Vault rotate"})
+	require.Len(t, items, 1)
+	assert.Equal(t, []string{"vault", "rotate"}, items[0].Words)
+}

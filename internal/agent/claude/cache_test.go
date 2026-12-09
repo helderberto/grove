@@ -3,6 +3,7 @@ package claude
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -156,4 +157,16 @@ func TestSaveCacheKeepsFilesPrivate(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, want, info.Mode().Perm(), "path %s", p)
 	}
+}
+
+func TestSessionsCacheDiscardsOldVersion(t *testing.T) {
+	root := t.TempDir()
+	path := writeSession(t, root, "a")
+	info, err := os.Stat(path)
+	require.NoError(t, err)
+	cachePath := filepath.Join(t.TempDir(), "sessions.json")
+	old := `{"` + path + `":{"size":` + strconv.FormatInt(info.Size(), 10) + `,"mtime":` + strconv.FormatInt(info.ModTime().UnixNano(), 10) + `,"session":{"ID":"a","Cwd":"/synthetic/a","FirstPrompt":"hi a"}}}`
+	require.NoError(t, os.WriteFile(cachePath, []byte(old), 0o600))
+	_, parsed := newCounted(root, cachePath).run(t)
+	assert.Equal(t, 1, parsed)
 }

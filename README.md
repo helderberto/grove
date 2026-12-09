@@ -96,15 +96,18 @@ Enter does `cd` to the session's directory, then replaces grove with the agent's
 | `,`                  | Open settings (typed into the filter when it has text) |
 | `Esc`, `Ctrl-c`      | Quit                    |
 
-The filter fuzzy-matches repo, worktree, branch, first and last prompt. Narrow it with field terms, matched as case-insensitive substrings:
+The filter fuzzy-matches repo, worktree, branch, first and last prompt. Every word you type must also appear in the session's messages (user and assistant text, case-insensitive), so you can find a session by something said in it. Metadata matches rank first, transcript-only matches after, and the preview shows a snippet around the first hit. Narrow it with field terms, matched as case-insensitive substrings:
 
 ```
 repo:sandwright fix     # sandwright sessions matching "fix"
 agent:codex branch:189  # codex sessions on a branch containing 189
+file:auth.go            # sessions that edited a path containing auth.go
 repo:api age:>30d rotate  # api sessions idle over 30 days matching "rotate"
 ```
 
 `age:<2h` keeps sessions active less than 2 hours ago, `age:>4w` keeps those idle for more than 4 weeks. Units: `m` minutes, `h` hours, `d` days, `w` weeks. A malformed value (`age:abc`, `age:7d`, `age:<`) is treated as plain text, like an unknown field.
+
+`file:<text>` keeps sessions that edited a file whose path contains the text. The preview lists those files (relative to the session folder, first 8, then `+N more`) for Claude and Codex sessions. Transcript search covers the first 16 KB of each conversation for Claude, Codex and Gemini sessions; Copilot and Grok match on metadata only.
 
 Favorites are stored in `~/.config/grove/favorites`, one session ID per line.
 

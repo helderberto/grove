@@ -27,6 +27,7 @@ func TestSessions(t *testing.T) {
 		FirstPrompt: "fix the parser please",
 		Repo:        "repo-one",
 		Status:      session.StatusGone,
+		Text:        "fix the parser please second prompt ignored ok",
 	}
 	assert.WithinDuration(t, want.LastActive, s.LastActive, 0)
 	s.LastActive = want.LastActive

@@ -16,6 +16,13 @@ type entry struct {
 
 type entries map[string]entry
 
+const cacheVersion = 2
+
+type cacheFile struct {
+	Version int     `json:"version"`
+	Entries entries `json:"entries"`
+}
+
 func DefaultCachePath() (string, error) {
 	dir := os.Getenv("XDG_CACHE_HOME")
 	if dir == "" {
@@ -42,14 +49,15 @@ func loadCache(path string) entries {
 		return out
 	}
 	data, err := os.ReadFile(path)
-	if err != nil || json.Unmarshal(data, &out) != nil || out == nil {
-		return entries{}
+	var f cacheFile
+	if err != nil || json.Unmarshal(data, &f) != nil || f.Version != cacheVersion || f.Entries == nil {
+		return out
 	}
-	return out
+	return f.Entries
 }
 
 func saveCache(path string, e entries) {
-	data, err := json.Marshal(e)
+	data, err := json.Marshal(cacheFile{Version: cacheVersion, Entries: e})
 	if err != nil {
 		return
 	}

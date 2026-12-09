@@ -16,6 +16,7 @@ type Item struct {
 	Branch   []int
 	Prompt   []int
 	Last     []int
+	Words    []string
 	Header   bool
 	Group    string
 	Count    int
@@ -36,7 +37,7 @@ type FilterOptions struct {
 }
 
 func Filter(list []session.Session, opts FilterOptions) []Item {
-	terms, pattern := parseQuery(opts.Query, opts.Now)
+	terms, words := parseQuery(opts.Query, opts.Now)
 	if len(terms) > 0 {
 		var kept []session.Session
 		for _, s := range list {
@@ -46,25 +47,43 @@ func Filter(list []session.Session, opts FilterOptions) []Item {
 		}
 		list = kept
 	}
-	if pattern == "" {
+	if len(words) == 0 {
 		items := make([]Item, len(list))
 		for i, s := range list {
 			items[i] = Item{Session: s}
 		}
 		return items
 	}
-	matches := fuzzy.FindFrom(pattern, haystack(list))
+	for i, w := range words {
+		words[i] = strings.ToLower(w)
+	}
+	matches := fuzzy.FindFrom(strings.Join(words, ""), haystack(list))
 	hit := make(map[int]fuzzy.Match, len(matches))
 	for _, m := range matches {
 		hit[m.Index] = m
 	}
-	var items []Item
+	var items, transcript []Item
 	for i, s := range list {
 		if m, ok := hit[i]; ok {
 			items = append(items, split(s, m))
+		} else if inTranscript(s, words) {
+			transcript = append(transcript, Item{Session: s})
 		}
 	}
+	items = append(items, transcript...)
+	for i := range items {
+		items[i].Words = words
+	}
 	return items
+}
+
+func inTranscript(s session.Session, words []string) bool {
+	for _, w := range words {
+		if !strings.Contains(s.Text, w) {
+			return false
+		}
+	}
+	return true
 }
 
 func split(s session.Session, m fuzzy.Match) Item {
