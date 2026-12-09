@@ -3,7 +3,6 @@ name: ci
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -11,7 +10,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # On main, a release commit pushed by CI must not cancel the run still publishing.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
@@ -61,7 +61,7 @@ jobs:
           test "${{ needs.test.result }}" = success
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [lint, test]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -71,12 +71,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # The deploy key may bypass the main ruleset's required ci check.
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - name: Release notes from CHANGELOG.md
-        run: go run ./tools/release notes "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
-      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+      # No-op when [Unreleased] is empty, which also ends the run its own release commit starts.
+      - name: Cut a release from CHANGELOG.md
+        id: cut
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          go tool release cut
+      - name: Push the release commit and tag
+        if: steps.cut.outputs.released == 'true'
+        run: git push origin HEAD:main "${{ steps.cut.outputs.tag }}"
+      - name: Release notes
+        if: steps.cut.outputs.released == 'true'
+        run: go tool release notes "${{ steps.cut.outputs.tag }}" > "$RUNNER_TEMP/notes.md"
+      - if: steps.cut.outputs.released == 'true'
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: "~> v2"
           args: release --clean --release-notes=${{ runner.temp }}/notes.md
