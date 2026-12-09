@@ -41,3 +41,37 @@ func TestLauncherResumeErrors(t *testing.T) {
 	}
 	assert.Error(t, ok.Resume(nil, "/w"), "empty command should fail")
 }
+
+func TestResumeOutcomes(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name, agent, stderr string
+		fail                error
+		code                int
+	}{
+		{name: "resumes with the session's agent", agent: "claude"},
+		{name: "reports a failed resume", agent: "claude", fail: errors.New("boom"), code: 1, stderr: "grove: boom"},
+		{name: "reports an unknown agent", agent: "nope", code: 1, stderr: `grove: no agent "nope"`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			h := newHarness(fakeAgent{name: "claude"})
+			h.env.Resume = func([]string, string) error { return c.fail }
+			chosen := live
+			chosen.Agent = c.agent
+			assert.Equal(t, c.code, resume(chosen, h.env))
+			assert.Contains(t, h.errOut.String(), c.stderr)
+		})
+	}
+}
+
+func TestDefaultLauncherUsesTheOS(t *testing.T) {
+	t.Parallel()
+	l := DefaultLauncher()
+	require.NotNil(t, l.Chdir)
+	require.NotNil(t, l.LookPath)
+	require.NotNil(t, l.Exec)
+	_, err := l.LookPath("go")
+	assert.NoError(t, err)
+}
