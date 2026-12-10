@@ -2,6 +2,7 @@ package claude
 
 import (
 	"bufio"
+	"cmp"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -24,6 +25,8 @@ type line struct {
 	Timestamp string `json:"timestamp"`
 	Sidechain bool   `json:"isSidechain"`
 	Meta      bool   `json:"isMeta"`
+	AITitle   string `json:"aiTitle"`
+	AgentName string `json:"agentName"`
 	Message   struct {
 		Content json.RawMessage `json:"content"`
 	} `json:"message"`
@@ -42,16 +45,27 @@ func parseFile(path string) (session.Session, bool) {
 	}
 	defer func() { _ = f.Close() }()
 
-	var s session.Session
+	var (
+		s                  session.Session
+		aiTitle, agentName string
+	)
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 0, 256<<10), maxLine)
 	for sc.Scan() {
 		var l line
-		if json.Unmarshal(sc.Bytes(), &l) != nil || !carriesContext(l.Type) {
+		if json.Unmarshal(sc.Bytes(), &l) != nil {
 			continue
 		}
-		apply(&s, l)
+		switch {
+		case l.Type == "ai-title":
+			aiTitle = cmp.Or(l.AITitle, aiTitle)
+		case l.Type == "agent-name":
+			agentName = cmp.Or(l.AgentName, agentName)
+		case carriesContext(l.Type):
+			apply(&s, l)
+		}
 	}
+	s.Title = cmp.Or(agentName, aiTitle)
 	if s.FirstPrompt == "" || s.Cwd == "" {
 		return session.Session{}, false
 	}

@@ -62,9 +62,9 @@ func newHarness(agents ...fakeAgent) *harness {
 func TestLsHidesGoneByDefault(t *testing.T) {
 	h := newHarness(fakeAgent{name: "claude", list: []session.Session{gone, live}})
 	require.Equal(t, 0, Run(t.Context(), []string{"ls"}, h.env), h.errOut.String())
-	lines := strings.Split(strings.TrimSpace(h.out.String()), "\n")
+	lines := strings.Split(strings.TrimRight(h.out.String(), "\n"), "\n")
 	require.Len(t, lines, 1)
-	want := strings.Join([]string{"id-live", "claude", "live", "2026-01-01T01:00:00Z", "grove", "wt", "main", "/w/grove", "hello there"}, "\t")
+	want := strings.Join([]string{"id-live", "claude", "live", "2026-01-01T01:00:00Z", "grove", "wt", "main", "/w/grove", "hello there", "", ""}, "\t")
 	assert.Equal(t, want, lines[0])
 }
 
@@ -77,6 +77,17 @@ func TestLsAllIncludesGoneSortedNewestFirst(t *testing.T) {
 		assert.True(t, strings.HasPrefix(lines[0], "id-live"), "%v: %v", args, lines)
 		assert.True(t, strings.HasPrefix(lines[1], "id-gone"), "%v: %v", args, lines)
 	}
+}
+
+func TestLsTitleAndRun(t *testing.T) {
+	titled := live
+	titled.Title = "PR\t#259"
+	titled.Run = "background, done"
+	h := newHarness(fakeAgent{name: "claude", list: []session.Session{titled}})
+	require.Equal(t, 0, Run(t.Context(), []string{"ls"}, h.env), h.errOut.String())
+	cols := strings.Split(strings.TrimRight(h.out.String(), "\n"), "\t")
+	require.Len(t, cols, 11)
+	assert.Equal(t, []string{"PR #259", "background, done"}, cols[9:])
 }
 
 func TestVersionAndHelp(t *testing.T) {

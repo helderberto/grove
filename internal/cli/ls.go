@@ -14,6 +14,7 @@ func writeLs(w io.Writer, list []session.Session) {
 		fmt.Fprintln(w, strings.Join([]string{
 			s.ID, s.Agent, string(s.Status), s.LastActive.UTC().Format(time.RFC3339),
 			s.Repo, s.Worktree, s.Branch, s.Cwd, s.FirstPrompt,
+			strings.Join(strings.Fields(s.Title), " "), s.Run,
 		}, "\t"))
 	}
 }

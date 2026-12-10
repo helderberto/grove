@@ -41,9 +41,13 @@ func (m Model) renderRow(it Item, selected bool, width int) string {
 	label = truncate(label, room)
 	text := m.theme.highlight(label, idx, &base)
 	used := len([]rune(label))
-	if rest := room - used - 1; rest > 0 && it.Session.FirstPrompt != "" {
-		prompt := truncate(oneLine(it.Session.FirstPrompt), rest)
-		text += base.Render(" ") + m.theme.highlight(prompt, it.Prompt, &muted)
+	desc, descIdx := it.Session.FirstPrompt, it.Prompt
+	if it.Session.Title != "" && (len(it.Title) > 0 || len(it.Prompt) == 0) {
+		desc, descIdx = it.Session.Title, it.Title
+	}
+	if rest := room - used - 1; rest > 0 && desc != "" {
+		prompt := truncate(oneLine(desc), rest)
+		text += base.Render(" ") + m.theme.highlight(prompt, descIdx, &muted)
 		used += 1 + len([]rune(prompt))
 	}
 	pad := base.Render(strings.Repeat(" ", max(room-used, 0)))

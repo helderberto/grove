@@ -95,3 +95,12 @@ func TestFilterTranscriptWords(t *testing.T) {
 	require.Len(t, items, 1)
 	assert.Equal(t, []string{"vault", "rotate"}, items[0].Words)
 }
+
+func TestFilterMatchesTitle(t *testing.T) {
+	t.Parallel()
+	list := append([]session.Session{{ID: "5", Repo: "api", Title: "Movimentra PR", FirstPrompt: "/effort"}}, fixtures...)
+	items := Filter(list, FilterOptions{Query: "movi"})
+	require.Equal(t, []string{"5"}, ids(items))
+	assert.Equal(t, []int{0, 1, 2, 3}, items[0].Title)
+	assert.Empty(t, items[0].Prompt)
+}

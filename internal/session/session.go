@@ -21,11 +21,13 @@ type Session struct {
 	Cwd         string
 	Branch      string
 	LastActive  time.Time
+	Title       string
 	FirstPrompt string
 	LastPrompt  string
 	Repo        string
 	Worktree    string
 	Status      Status
+	Run         string
 	Files       []string
 	Text        string
 }
