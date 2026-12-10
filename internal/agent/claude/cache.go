@@ -16,7 +16,7 @@ type entry struct {
 
 type entries map[string]entry
 
-const cacheVersion = 2
+const cacheVersion = 3
 
 type cacheFile struct {
 	Version int     `json:"version"`

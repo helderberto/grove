@@ -62,3 +62,33 @@ func TestRowCutsPromptBeforeLabel(t *testing.T) {
 	assert.Contains(t, row, "…")
 	assert.Len(t, []rune(row), 30, row)
 }
+
+func TestRowShowsTitleOverPrompt(t *testing.T) {
+	t.Parallel()
+	m := newModel(Options{})
+	it := Item{Session: session.Session{Repo: "grove", Title: "PR #259", FirstPrompt: "/effort", Status: session.StatusLive}}
+	row := m.renderRow(it, false, 60)
+	assert.Contains(t, row, "grove PR #259")
+	assert.NotContains(t, row, "/effort")
+}
+
+func TestRowShowsPromptWhenOnlyPromptMatches(t *testing.T) {
+	t.Parallel()
+	m := newModel(Options{})
+	s := session.Session{Repo: "grove", Title: "PR #259", FirstPrompt: "refactor the parser", Status: session.StatusLive}
+	cases := []struct {
+		name string
+		it   Item
+		want string
+	}{
+		{"no match shows title", Item{Session: s}, "PR #259"},
+		{"title match shows title", Item{Session: s, Title: []int{0}}, "PR #259"},
+		{"prompt-only match shows prompt", Item{Session: s, Prompt: []int{0}}, "refactor the parser"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Contains(t, m.renderRow(c.it, false, 60), c.want)
+		})
+	}
+}

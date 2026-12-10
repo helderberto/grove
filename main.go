@@ -120,6 +120,9 @@ func defaultAgents() ([]agent.Agent, error) {
 	if cachePath, err := claude.DefaultCachePath(); err == nil {
 		claudeAgent.WithCache(cachePath)
 	}
+	if jobsRoot, err := claude.DefaultJobsRoot(); err == nil {
+		claudeAgent.WithJobs(jobsRoot)
+	}
 	return []agent.Agent{claudeAgent, codex.New(codexRoot), grok.New(grokRoot), copilot.New(copilotRoot), gemini.New(geminiRoot), sandwright.New(sandwrightRoot, slog.Default())}, nil
 }
 

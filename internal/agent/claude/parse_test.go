@@ -41,3 +41,28 @@ func TestParseFileTranscript(t *testing.T) {
 	assert.Equal(t, "fix the parser reading config", s.Text)
 	assert.Equal(t, []string{"/r/a.go", "/r/b.go", "/r/n.ipynb"}, s.Files)
 }
+
+func TestParseFileTitle(t *testing.T) {
+	t.Parallel()
+	prompt := `{"type":"user","cwd":"/r","message":{"content":"<command-name>/effort</command-name>"}}`
+	cases := []struct {
+		name  string
+		lines []string
+		want  string
+	}{
+		{"none", []string{prompt}, ""},
+		{"ai title, latest wins", []string{`{"type":"ai-title","aiTitle":"Old"}`, prompt, `{"type":"ai-title","aiTitle":"Fix login"}`}, "Fix login"},
+		{"empty ai title keeps earlier", []string{`{"type":"ai-title","aiTitle":"Fix login"}`, prompt, `{"type":"ai-title","aiTitle":""}`}, "Fix login"},
+		{"agent name beats ai title", []string{`{"type":"agent-name","agentName":"PR #259"}`, `{"type":"ai-title","aiTitle":"Fix login"}`, prompt}, "PR #259"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			path := filepath.Join(t.TempDir(), "s.jsonl")
+			require.NoError(t, os.WriteFile(path, []byte(strings.Join(c.lines, "\n")), 0o600))
+			s, ok := parseFile(path)
+			require.True(t, ok)
+			assert.Equal(t, c.want, s.Title)
+		})
+	}
+}

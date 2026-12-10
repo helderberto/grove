@@ -138,6 +138,8 @@ export const lsColumns: readonly Row[] = [
   ['7', 'Branch'],
   ['8', 'Working directory'],
   ['9', 'First prompt'],
+  ['10', 'Title, empty when the session has none'],
+  ['11', 'Run state of a background agent, such as background, done'],
 ];
 
 export const exitCodes: readonly Row[] = [

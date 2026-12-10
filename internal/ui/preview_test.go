@@ -141,3 +141,25 @@ func TestPreviewNoSnippetWithoutQuery(t *testing.T) {
 	m, _ := press(New(list, Options{}), tea.WindowSizeMsg{Width: 100, Height: 30})
 	assert.NotContains(t, m.renderPreview(60), "Transcript")
 }
+
+func TestPreviewTitle(t *testing.T) {
+	t.Parallel()
+	list := sample()
+	plain := sessionPreview(Item{Session: list[0]}, previewOptions{Width: 60, Theme: Branch})
+	assert.NotContains(t, plain, "Title")
+	list[0].Title = "PR\n#259"
+	out := sessionPreview(Item{Session: list[0]}, previewOptions{Width: 60, Theme: Branch})
+	assert.Contains(t, out, "Title")
+	assert.Contains(t, out, "PR #259")
+}
+
+func TestPreviewRun(t *testing.T) {
+	t.Parallel()
+	list := sample()
+	plain := sessionPreview(Item{Session: list[0]}, previewOptions{Width: 60, Theme: Branch})
+	assert.NotContains(t, plain, "background")
+	list[0].Run = "background, done"
+	out := sessionPreview(Item{Session: list[0]}, previewOptions{Width: 60, Theme: Branch})
+	assert.Contains(t, out, "Run")
+	assert.Contains(t, out, "background, done")
+}
