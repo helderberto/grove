@@ -383,19 +383,13 @@ Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `Resume
 
 ## Working with coding agents
 
-Open issues labelled `agent-ready` are scoped for an agent to finish alone. The repo ships config for sandwright and Sandcastle, which work through them in a sandbox:
+Open issues labelled `agent-ready` are scoped for an agent to finish alone. The repo ships config for sandwright, which works through them in a sandbox:
 
 ```bash
-# sandwright: parallel runs, checks, pull requests
 sandwright run --issues --budget 2h
-
-# Sandcastle: one loop, one issue per iteration
-cp .sandcastle/.env.example .sandcastle/.env   # add your tokens
-npm --prefix .sandcastle install
-npm --prefix .sandcastle run sandcastle
 ```
 
-Run one at a time, so two agents never take the same issue. Setup, tokens and how each one works: [docs/agent-workflows.md](docs/agent-workflows.md).
+Setup, tokens and how it works: [docs/agent-workflows.md](docs/agent-workflows.md).
 
 ---
 
