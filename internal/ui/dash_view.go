@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"strconv"
 	"strings"
 
@@ -57,7 +58,7 @@ func (d Dash) sessionRows(width, height int) []string {
 		r := dashRow{
 			Icon:      d.icons.Status(s.Status),
 			IconColor: d.theme.statusColor(s.Status),
-			Label:     s.Agent + " " + session.CollapseText(s.FirstPrompt, width),
+			Label:     s.Agent + " " + session.CollapseText(cmp.Or(s.Title, s.FirstPrompt), width),
 			Right:     relativeTime(d.now(), s.LastActive),
 		}
 		rows = append(rows, r.render(rowStyle{Width: width, Selected: i == d.sess, Theme: d.theme}))

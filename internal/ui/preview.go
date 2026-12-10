@@ -42,7 +42,11 @@ func sessionPreview(it Item, o previewOptions) string {
 	}
 	agent := lipgloss.NewStyle().Foreground(o.Theme.agentColor(s.Agent)).Render(prefix(o.Icons.Agent, s.Agent))
 	active := s.LastActive.Local().Format("2006-01-02 15:04") + " (" + relativeTime(o.Now, s.LastActive) + ")"
-	lines := []string{
+	var lines []string
+	if s.Title != "" {
+		lines = append(lines, field("Title", s.Title, it.Title))
+	}
+	lines = append(lines,
 		field("Repo", s.Repo, it.Repo),
 		field("Worktree", prefix(o.Icons.Worktree, worktree), shift(it.Worktree, o.Icons.Worktree)),
 		field("Branch", prefix(o.Icons.Branch, s.Branch), shift(it.Branch, o.Icons.Branch)),
@@ -54,7 +58,7 @@ func sessionPreview(it Item, o previewOptions) string {
 		o.Theme.section("First prompt", wrap.Render(o.Theme.highlight(s.FirstPrompt, it.Prompt, &text))),
 		"",
 		o.Theme.section("Last prompt", wrap.Render(o.Theme.highlight(s.LastPrompt, it.Last, &text))),
-	}
+	)
 	if snip, hits, ok := snippet(s.Text, it.Words); ok {
 		lines = append(lines, "", o.Theme.section("Transcript", wrap.Render(o.Theme.highlight(snip, hits, &text))))
 	}

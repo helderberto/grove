@@ -68,6 +68,7 @@ func TestSearchSummary(t *testing.T) {
 	assert.Equal(t, 3, s.FilesTouched)
 	assert.Equal(t, "cd /w/grove && claude --resume c1", s.Resume)
 	assert.Equal(t, "fix the parser token [redacted]", s.FirstPrompt)
+	assert.Equal(t, "Login PR", s.Title)
 }
 
 func TestSearchQuotesResumeCwd(t *testing.T) {

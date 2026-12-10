@@ -49,3 +49,11 @@ func TestRowCutsPromptBeforeLabel(t *testing.T) {
 	assert.Contains(t, row, "…")
 	assert.Len(t, []rune(row), 30, row)
 }
+
+func TestRowShowsTitleOverPrompt(t *testing.T) {
+	m := newModel(Options{})
+	it := Item{Session: session.Session{Repo: "grove", Title: "PR #259", FirstPrompt: "/effort", Status: session.StatusLive}}
+	row := m.renderRow(it, false, 60)
+	assert.Contains(t, row, "grove PR #259")
+	assert.NotContains(t, row, "/effort")
+}

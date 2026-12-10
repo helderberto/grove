@@ -44,7 +44,7 @@ func fixtures() []session.Session {
 	return []session.Session{
 		{
 			Agent: "claude", ID: "c1", Repo: "grove", Worktree: "wt", Branch: "main", Cwd: "/w/grove", Status: session.StatusLive,
-			LastActive: now.Add(-time.Hour), FirstPrompt: "fix the parser token " + secret(), LastPrompt: "done",
+			LastActive: now.Add(-time.Hour), Title: "Login PR", FirstPrompt: "fix the parser token " + secret(), LastPrompt: "done",
 			Files: []string{"/w/grove/a.go", "/w/grove/b.go", "/w/grove/a.go"},
 		},
 		{

@@ -3,6 +3,7 @@ package ui
 import (
 	"strings"
 	"testing"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -85,4 +86,13 @@ func borderBefore(view, title string) string {
 		}
 	}
 	return ""
+}
+
+func TestDashSessionRowShowsTitle(t *testing.T) {
+	trees := sampleTrees()
+	trees[0].Sessions[0].Title = "Parser rewrite"
+	d := NewDash(trees, DashOptions{Now: func() time.Time { return time.Date(2026, 1, 3, 3, 0, 0, 0, time.UTC) }})
+	out := strings.Join(d.sessionRows(60, 5), "\n")
+	assert.Contains(t, out, "Parser rewrite")
+	assert.NotContains(t, out, "fix parser")
 }

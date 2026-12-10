@@ -21,6 +21,7 @@ type Session struct {
 	Cwd         string
 	Branch      string
 	LastActive  time.Time
+	Title       string
 	FirstPrompt string
 	LastPrompt  string
 	Repo        string
