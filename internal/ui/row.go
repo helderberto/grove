@@ -41,6 +41,11 @@ func (m Model) renderRow(it Item, selected bool, width int) string {
 	label = truncate(label, room)
 	text := m.theme.highlight(label, idx, &base)
 	used := len([]rune(label))
+	if run := it.Session.Run; run != "" && room-used-1 > 0 {
+		run = truncate(run, room-used-1)
+		text += base.Render(" ") + base.Foreground(m.theme.runColor(it.Session)).Render(run)
+		used += 1 + len([]rune(run))
+	}
 	if rest := room - used - 1; rest > 0 && it.Session.FirstPrompt != "" {
 		prompt := truncate(oneLine(it.Session.FirstPrompt), rest)
 		text += base.Render(" ") + m.theme.highlight(prompt, it.Prompt, &muted)
@@ -70,6 +75,13 @@ func rowLabel(it Item) (string, []int) {
 		idx = append(idx, i+offset)
 	}
 	return s.Repo + "/" + s.Worktree, idx
+}
+
+func (t Theme) runColor(s session.Session) lipgloss.Color {
+	if s.NeedsYou() {
+		return t.Stale
+	}
+	return t.Muted
 }
 
 func (t Theme) statusColor(s session.Status) lipgloss.Color {

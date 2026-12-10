@@ -61,6 +61,16 @@ func TestPreviewShowsWorktreeDashWhenNone(t *testing.T) {
 	assert.Contains(t, out, "-")
 }
 
+func TestPreviewRunField(t *testing.T) {
+	list := sample()
+	list[0].Run = "blocked"
+	m, _ := press(New(list, Options{}), tea.WindowSizeMsg{Width: 100, Height: 30})
+	assert.Regexp(t, `Run\s+blocked`, m.renderPreview(60))
+	list[0].Run = ""
+	m, _ = press(New(list, Options{}), tea.WindowSizeMsg{Width: 100, Height: 30})
+	assert.NotContains(t, m.renderPreview(60), "Run ")
+}
+
 func TestPreviewEmptyWithoutItems(t *testing.T) {
 	m, _ := press(newModel(Options{}), typed("zzzzz"))
 	assert.Empty(t, m.renderPreview(60))

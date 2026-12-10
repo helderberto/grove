@@ -28,6 +28,19 @@ func TestRowTruncatesToWidth(t *testing.T) {
 	assert.Contains(t, row, "…")
 }
 
+func TestRowShowsRunStatusBeforePrompt(t *testing.T) {
+	m := newModel(Options{})
+	it := Item{Session: session.Session{Repo: "app", Worktree: "issue-12", Run: "blocked", FirstPrompt: "Fix the parser", Status: session.StatusLive}}
+	row := m.renderRow(it, false, 60)
+	assert.Contains(t, row, "app/issue-12 blocked Fix the parser")
+	assert.Len(t, []rune(row), 60, row)
+}
+
+func TestRunColor(t *testing.T) {
+	assert.Equal(t, Branch.Stale, Branch.runColor(session.Session{Run: "failed"}))
+	assert.Equal(t, Branch.Muted, Branch.runColor(session.Session{Run: "running"}))
+}
+
 func TestStatusColor(t *testing.T) {
 	assert.Equal(t, Branch.Gone, Branch.statusColor(session.StatusGone))
 	assert.Equal(t, Branch.Live, Branch.statusColor(session.StatusLive))

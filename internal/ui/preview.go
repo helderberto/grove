@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -54,6 +55,10 @@ func sessionPreview(it Item, o previewOptions) string {
 		o.Theme.section("First prompt", wrap.Render(o.Theme.highlight(s.FirstPrompt, it.Prompt, &text))),
 		"",
 		o.Theme.section("Last prompt", wrap.Render(o.Theme.highlight(s.LastPrompt, it.Last, &text))),
+	}
+	if s.Run != "" {
+		run := lipgloss.NewStyle().Foreground(o.Theme.runColor(s)).Render(s.Run)
+		lines = slices.Insert(lines, 5, field("Run", run, nil))
 	}
 	if snip, hits, ok := snippet(s.Text, it.Words); ok {
 		lines = append(lines, "", o.Theme.section("Transcript", wrap.Render(o.Theme.highlight(snip, hits, &text))))
