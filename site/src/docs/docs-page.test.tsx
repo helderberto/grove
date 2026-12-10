@@ -23,6 +23,7 @@ const cliSurface = [
   'file:<text>',
   'GROVE_ICONS=1',
   'XDG_CONFIG_HOME',
+  '$XDG_STATE_HOME/sandwright/runs/*.json',
   'brew update && brew upgrade grove',
   'group_by_repo = true',
   'theme = "auto"',

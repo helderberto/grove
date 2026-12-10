@@ -1,0 +1,1 @@
+- sandwright runs show in the picker with their agent and run status. Blocked and failed runs sort first, and choosing one resumes its agent in its worktree.
