@@ -141,3 +141,13 @@ func TestPreviewTitle(t *testing.T) {
 	assert.Contains(t, out, "Title")
 	assert.Contains(t, out, "PR #259")
 }
+
+func TestPreviewRun(t *testing.T) {
+	list := sample()
+	plain := sessionPreview(Item{Session: list[0]}, previewOptions{Width: 60, Theme: Branch})
+	assert.NotContains(t, plain, "background")
+	list[0].Run = "background, done"
+	out := sessionPreview(Item{Session: list[0]}, previewOptions{Width: 60, Theme: Branch})
+	assert.Contains(t, out, "Run")
+	assert.Contains(t, out, "background, done")
+}

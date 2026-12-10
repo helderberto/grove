@@ -27,6 +27,7 @@ type Session struct {
 	Repo        string
 	Worktree    string
 	Status      Status
+	Run         string
 	Files       []string
 	Text        string
 }

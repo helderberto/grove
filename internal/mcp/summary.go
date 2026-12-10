@@ -20,6 +20,7 @@ type sessionSummary struct {
 	Status       string `json:"status"`
 	LastActive   string `json:"last_active"`
 	Title        string `json:"title,omitempty"`
+	Run          string `json:"run,omitempty"`
 	FirstPrompt  string `json:"first_prompt"`
 	LastPrompt   string `json:"last_prompt"`
 	FilesTouched int    `json:"files_touched"`
@@ -32,6 +33,7 @@ func (s *server) summarize(ss session.Session) sessionSummary {
 		Status:       string(ss.Status),
 		LastActive:   ss.LastActive.UTC().Format(time.RFC3339),
 		Title:        session.CollapseText(redact.Text(ss.Title), promptCap),
+		Run:          ss.Run,
 		FirstPrompt:  session.CollapseText(redact.Text(ss.FirstPrompt), promptCap),
 		LastPrompt:   session.CollapseText(redact.Text(ss.LastPrompt), promptCap),
 		FilesTouched: len(ss.Files),

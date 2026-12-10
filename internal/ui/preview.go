@@ -52,6 +52,11 @@ func sessionPreview(it Item, o previewOptions) string {
 		field("Branch", prefix(o.Icons.Branch, s.Branch), shift(it.Branch, o.Icons.Branch)),
 		field("Path", s.Cwd, nil),
 		field("Agent", agent, nil),
+	)
+	if s.Run != "" {
+		lines = append(lines, field("Run", s.Run, nil))
+	}
+	lines = append(lines,
 		field("Session", s.ID, nil),
 		field("Last active", active, nil),
 		"",

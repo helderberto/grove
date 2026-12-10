@@ -15,6 +15,7 @@ type Claude struct {
 	root      string
 	cachePath string
 	parse     func(path string) (session.Session, bool)
+	jobsRoot  string
 }
 
 func New(projectsRoot string) *Claude {
@@ -69,11 +70,14 @@ func (c *Claude) Sessions() ([]session.Session, error) {
 	if c.cachePath != "" && (len(stale) > 0 || len(fresh) != len(cached)) {
 		saveCache(c.cachePath, fresh)
 	}
+	runs := loadRuns(c.jobsRoot)
 	resolver := session.NewResolver()
 	var out []session.Session
 	for _, e := range fresh {
 		if e.Session != nil {
-			out = append(out, resolver.New(*e.Session))
+			s := resolver.New(*e.Session)
+			s.Run = runs[s.ID]
+			out = append(out, s)
 		}
 	}
 	session.SortByRecent(out)
