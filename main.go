@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/signal"
 	"runtime/debug"
@@ -16,6 +17,7 @@ import (
 	"github.com/helderberto/grove/internal/agent/copilot"
 	"github.com/helderberto/grove/internal/agent/gemini"
 	"github.com/helderberto/grove/internal/agent/grok"
+	"github.com/helderberto/grove/internal/agent/sandwright"
 	"github.com/helderberto/grove/internal/cli"
 	"github.com/helderberto/grove/internal/config"
 	"github.com/helderberto/grove/internal/git"
@@ -110,11 +112,15 @@ func defaultAgents() ([]agent.Agent, error) {
 	if err != nil {
 		return nil, err
 	}
+	sandwrightRoot, err := sandwright.DefaultRoot()
+	if err != nil {
+		return nil, err
+	}
 	claudeAgent := claude.New(claudeRoot)
 	if cachePath, err := claude.DefaultCachePath(); err == nil {
 		claudeAgent.WithCache(cachePath)
 	}
-	return []agent.Agent{claudeAgent, codex.New(codexRoot), grok.New(grokRoot), copilot.New(copilotRoot), gemini.New(geminiRoot)}, nil
+	return []agent.Agent{claudeAgent, codex.New(codexRoot), grok.New(grokRoot), copilot.New(copilotRoot), gemini.New(geminiRoot), sandwright.New(sandwrightRoot, slog.Default())}, nil
 }
 
 func versionFrom(v string, info *debug.BuildInfo) string {
