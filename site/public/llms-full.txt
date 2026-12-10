@@ -35,11 +35,11 @@ grove is for the rest:
 | Agents | Claude Code | Claude Code, Codex, Copilot, Gemini and Grok in one list |
 | Opens with | the current worktree | every repo and worktree (`--here` for this repo) |
 | Session from another project | copies a `cd` and resume command to your clipboard | changes to its folder and resumes it |
-| Search | session names, titles and prompts | repo, branch, prompts and transcript text, plus `repo:`, `branch:`, `file:` and `age:` filters |
+| Search | session names, titles and prompts | repo, branch, titles, prompts and transcript text, plus `repo:`, `branch:`, `file:` and `age:` filters |
 | Files a session edited | not shown | listed in the preview, searchable with `file:` |
 | Beyond the picker | | `grove ls` for scripts, `grove dash` to browse and remove worktrees, `grove mcp` for AI apps |
 
-The other agents stay in one folder unless asked: Codex needs `codex resume --all`, and `gemini --resume` only sees the current project.
+The other agents stay in one folder unless you ask: Codex needs `codex resume --all`, and `gemini --resume` only sees the current project.
 
 ---
 
@@ -371,7 +371,7 @@ Cursor, in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 
 ## How it works
 
-1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl`, `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`) and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), plus `~/.claude/jobs/*/state.json` for background agents' run state, and recognizes every linked git worktree. grove finds the nearest `.git` above the session's directory. A `.git` folder is the main checkout. A `.git` file points at the main checkout, so the session joins that repo as a worktree named after its folder. This covers `git worktree add`, `claude --worktree <name>` and tools like sandwright, wherever the worktree lives.
+1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl`, `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`) and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes every linked git worktree. For background agents, it reads the run state from `~/.claude/jobs/*/state.json`. grove finds the nearest `.git` above the session's directory. A `.git` folder is the main checkout. A `.git` file points at the main checkout, so the session joins that repo as a worktree named after its folder. This covers `git worktree add`, `claude --worktree <name>` and tools like sandwright, wherever the worktree lives.
 2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`. With the folder deleted, grove can no longer ask git, so it recognizes worktrees only under `.claude/worktrees/<name>`, `.sandwright/worktrees/<name>` and the older `.sandcastle/worktrees/<name>`.
 3. **Resume.** grove changes to the session's directory and replaces itself with the agent's resume command through `exec`. No wrapper process stays behind.
 
