@@ -390,6 +390,10 @@ Cursor, in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 | Gemini CLI | ✅ Supported |
 | VS Code chat | ❌ Can't be resumed from a terminal |
 
+### sandwright runs
+
+grove also lists the runs [sandwright](https://github.com/helderberto/sandwright) left in `$XDG_STATE_HOME/sandwright/runs/*.json` (default `~/.local/state/sandwright`). Each run shows its repo, worktree, branch, agent and status. Blocked and failed runs need you, so they sort first. Choose one to resume its agent in its worktree. grove skips a run file it can't read and warns you.
+
 Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `ResumeCmd()`) in `internal/agent/<name>/`. See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-agent).
 
 ---

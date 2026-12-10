@@ -14,6 +14,13 @@ export function SectionsInternals() {
         <code>ResumeCmd()</code> in <code>internal/agent/&lt;name&gt;/</code>. See{' '}
         <a href={links.addAgent}>CONTRIBUTING.md</a>.
       </p>
+      <p>
+        <strong>sandwright runs.</strong> grove also lists the runs sandwright left in{' '}
+        <code>$XDG_STATE_HOME/sandwright/runs/*.json</code> (default{' '}
+        <code>~/.local/state/sandwright</code>). Each run shows its repo, worktree, branch, agent
+        and status. Blocked and failed runs need you, so they sort first. Choose one to resume its
+        agent in its worktree. grove skips a run file it can’t read and warns you.
+      </p>
 
       <h2 id="how-it-works">How it works</h2>
       <p>

@@ -54,7 +54,8 @@ func sessionPreview(it Item, o previewOptions) string {
 		field("Agent", agent, nil),
 	)
 	if s.Run != "" {
-		lines = append(lines, field("Run", s.Run, nil))
+		run := lipgloss.NewStyle().Foreground(o.Theme.runColor(s)).Render(s.Run)
+		lines = append(lines, field("Run", run, nil))
 	}
 	lines = append(lines,
 		field("Session", s.ID, nil),

@@ -37,5 +37,5 @@ func TestDefaultAgents(t *testing.T) {
 	for _, a := range got {
 		names = append(names, a.Name())
 	}
-	assert.Equal(t, []string{"claude", "codex", "grok", "copilot", "gemini"}, names)
+	assert.Equal(t, []string{"claude", "codex", "grok", "copilot", "gemini", "sandwright"}, names)
 }

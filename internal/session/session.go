@@ -32,6 +32,10 @@ type Session struct {
 	Text        string
 }
 
+func (s Session) NeedsYou() bool {
+	return s.Run == "blocked" || s.Run == "failed"
+}
+
 func New(s Session) Session {
 	return NewResolver().New(s)
 }
@@ -55,6 +59,9 @@ func StatusFor(cwd string) Status {
 
 func SortByRecent(list []Session) {
 	sort.SliceStable(list, func(i, j int) bool {
+		if list[i].NeedsYou() != list[j].NeedsYou() {
+			return list[i].NeedsYou()
+		}
 		return list[i].LastActive.After(list[j].LastActive)
 	})
 }
