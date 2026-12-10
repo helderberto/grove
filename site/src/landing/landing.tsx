@@ -43,9 +43,9 @@ export function Landing() {
             <div>
               <h2 id="how-h">Your repo is the trunk. Your worktrees are the branches.</h2>
               <p>
-                <code>claude --resume</code> lists the sessions of one project, so you{' '}
-                <code>cd</code> around and guess. grove reads every agent’s sessions, finds the
-                worktree each one ran in, and steps you back into it.
+                Each agent’s resume picker knows only its own sessions and usually starts in the
+                folder you’re in, so you <code>cd</code> around and guess. grove reads every agent’s
+                sessions, finds the worktree each one ran in, and steps you back into it.
               </p>
             </div>
             <ol className={styles.graph}>
