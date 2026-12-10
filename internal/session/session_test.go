@@ -20,6 +20,7 @@ func TestRepoWorktree(t *testing.T) {
 		{"/home/a/code/grove/.claude/worktrees/feat-x", "grove", "feat-x"},
 		{"/home/a/code/grove/.claude/worktrees/feat-x/sub/dir", "grove", "feat-x"},
 		{"/home/a/code/grove/.sandcastle/worktrees/feat-y/sub", "grove", "feat-y"},
+		{"/home/a/code/grove/.sandwright/worktrees/feat-z/sub", "grove", "feat-z"},
 		{"/", "/", ""},
 	}
 	for _, c := range cases {
@@ -89,6 +90,7 @@ func TestResolverGoneUsesMarkers(t *testing.T) {
 	}{
 		{"/gone/app/.claude/worktrees/feat", "app", "feat"},
 		{"/gone/app/.sandcastle/worktrees/job-1/sub", "app", "job-1"},
+		{"/gone/app/.sandwright/worktrees/job-2/sub", "app", "job-2"},
 		{"/gone/app-feat", "app-feat", ""},
 	}
 	r := NewResolver()

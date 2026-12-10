@@ -353,7 +353,7 @@ Cursor, in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 ## How it works
 
 1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl`, `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`) and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes every linked git worktree. grove finds the nearest `.git` above the session's directory. A `.git` folder is the main checkout. A `.git` file points at the main checkout, so the session joins that repo as a worktree named after its folder. This covers `git worktree add`, `claude --worktree <name>` and tools like sandwright, wherever the worktree lives.
-2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`. With the folder deleted, grove can no longer ask git, so it recognizes worktrees only under `.claude/worktrees/<name>` and `.sandcastle/worktrees/<name>`.
+2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`. With the folder deleted, grove can no longer ask git, so it recognizes worktrees only under `.claude/worktrees/<name>`, `.sandwright/worktrees/<name>` and the older `.sandcastle/worktrees/<name>`.
 3. **Resume.** grove changes to the session's directory and replaces itself with the agent's resume command through `exec`. No wrapper process stays behind.
 
 ---
@@ -385,19 +385,13 @@ Each agent implements a small `Agent` interface (`Name()`, `Sessions()`, `Resume
 
 ## Working with coding agents
 
-Open issues labelled `agent-ready` are scoped for an agent to finish alone. The repo ships config for sandwright and Sandcastle, which work through them in a sandbox:
+Open issues labelled `agent-ready` are scoped for an agent to finish alone. The repo ships config for sandwright, which works through them in a sandbox:
 
 ```bash
-# sandwright: parallel runs, checks, pull requests
 sandwright run --issues --budget 2h
-
-# Sandcastle: one loop, one issue per iteration
-cp .sandcastle/.env.example .sandcastle/.env   # add your tokens
-npm --prefix .sandcastle install
-npm --prefix .sandcastle run sandcastle
 ```
 
-Run one at a time, so two agents never take the same issue. Setup, tokens and how each one works: [docs/agent-workflows.md](docs/agent-workflows.md).
+Setup, tokens and how it works: [docs/agent-workflows.md](docs/agent-workflows.md).
 
 ---
 
