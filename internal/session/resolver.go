@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-var worktreeMarkers = []string{"/.claude/worktrees/", "/.sandcastle/worktrees/"}
+var worktreeMarkers = []string{"/.claude/worktrees/", "/.sandcastle/worktrees/", "/.sandwright/worktrees/"}
 
 type checkout struct {
 	repo, worktree string

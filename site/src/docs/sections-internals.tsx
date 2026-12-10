@@ -26,8 +26,8 @@ export function SectionsInternals() {
         <strong>Live or gone.</strong> A session is live while its directory exists, gone after.
         Gone sessions stay hidden until <code>--all</code> or <code>Ctrl-a</code>. With the folder
         deleted, git can’t be asked, so grove only recognizes worktrees under{' '}
-        <code>.claude/worktrees/&lt;name&gt;</code> and{' '}
-        <code>.sandcastle/worktrees/&lt;name&gt;</code>.
+        <code>.claude/worktrees/&lt;name&gt;</code>, <code>.sandwright/worktrees/&lt;name&gt;</code>{' '}
+        and the older <code>.sandcastle/worktrees/&lt;name&gt;</code>.
       </p>
       <p>
         <strong>Resume.</strong> grove changes to the session’s directory and execs the resume
