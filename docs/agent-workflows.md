@@ -17,34 +17,69 @@ The sandbox gives each run a private `$HOME`. Go's module and build caches start
 
 ---
 
-## sandwright
+## Set up
 
-Install sandwright from [its repo](https://github.com/helderberto/sandwright), then put the token in your machine config once:
+Once per machine. grove's tests start no servers, so it runs in sandwright's default sandbox, Seatbelt on macOS. No VM is needed.
 
-```bash
-mkdir -p ~/.config/sandwright
-echo "CLAUDE_CODE_OAUTH_TOKEN=<token>" >> ~/.config/sandwright/env
-sandwright doctor
-```
+- [ ] Install sandwright with pnpm, following its [getting started](https://github.com/helderberto/sandwright/blob/main/docs/getting-started.md).
+- [ ] Put the token in your machine config:
 
-Run it from the repo root:
+  ```bash
+  mkdir -p ~/.config/sandwright
+  echo "CLAUDE_CODE_OAUTH_TOKEN=<token>" >> ~/.config/sandwright/env
+  chmod 600 ~/.config/sandwright/env
+  ```
 
-```bash
-sandwright run --issues --budget 2h        # every ready issue, 2 at a time
-sandwright run --issues 1 2                # these issues only
-sandwright run --issues --watch --budget 8h  # keep picking up issues as they unblock
-```
+- [ ] From the repo root, run `sandwright doctor` and fix what it reports.
+- [ ] Keep the factory running: `sandwright watch add .`, then `sandwright service install`.
 
-`.sandwright/config.json` sets the checks and the parallelism:
+`.sandwright/config.json` sets what a run does. Its checks match the `lint` and `test` targets in the `Makefile`:
 
 ```json
 {
+  "setup": ["go mod download"],
   "checks": ["make lint", "make test"],
   "defaults": { "parallel": 2 }
 }
 ```
 
+If you rename a Makefile target, change the check too.
+
+---
+
+## Daily use
+
+Label an issue `agent-ready`. The watch picks it up within 5 minutes and builds it. Then:
+
+| Command | Does |
+|---|---|
+| `sandwright status` | Shows what runs and what needs you |
+| `sandwright dashboard` | The same in a browser, at http://localhost:4477 |
+| `sandwright continue <id> --note "..."` | Another pass on the same branch, with your guidance |
+| `sandwright retry <id>` | The same issue again, on a fresh branch |
+| `sandwright resolve <id>` | Marks a run you handled yourself |
+
+To run by hand: `sandwright run --issues --budget 2h`, or `--issues 1 2` for these issues only.
+
 A run that changes `.github/` isn't pushed: review it, then push it yourself. See sandwright's [tasks guide](https://github.com/helderberto/sandwright/blob/main/docs/tasks.md) for batches, retries and triage.
+
+---
+
+## After a reboot
+
+1. The service starts at login. Check it with `sandwright watch --list` and `sandwright doctor`.
+2. Interrupted runs resume on their own. `sandwright status` shows them.
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `sandwright doctor` reports a missing tool | Install it with `brew install go golangci-lint` |
+| First check is slow | Go's caches start empty in each run and fill on first use |
+| Issue never starts | It has a blocker open, or no `agent-ready` label |
+| Nothing starts after an update | Restart the service: `launchctl kickstart -k gui/$(id -u)/dev.sandwright.agent` |
 
 ---
 
