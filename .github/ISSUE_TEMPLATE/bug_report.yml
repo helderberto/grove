@@ -14,6 +14,14 @@ body:
       label: What you expected
     validations:
       required: true
+  - type: input
+    id: command
+    attributes:
+      label: Exact command run
+      description: The command or keys you pressed
+      placeholder: grove --agent claude
+    validations:
+      required: true
   - type: textarea
     id: steps
     attributes:
@@ -30,6 +38,17 @@ body:
       placeholder: v0.8.0
     validations:
       required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install method
+      options:
+        - Homebrew
+        - go install
+        - Release binary
+        - Built from source
+    validations:
+      required: true
   - type: input
     id: os
     attributes:
@@ -40,8 +59,8 @@ body:
   - type: input
     id: terminal
     attributes:
-      label: Terminal
-      placeholder: Ghostty 1.1, iTerm2 3.5
+      label: Terminal and shell
+      placeholder: Ghostty 1.1 with zsh, iTerm2 3.5 with fish
     validations:
       required: true
   - type: input
@@ -53,6 +72,6 @@ body:
     id: evidence
     attributes:
       label: Screenshots or evidence
-      description: Drag in screenshots or recordings, or paste error output. Redact private session content.
+      description: Drag in a terminal screenshot or a recording (asciinema, vhs), or paste the output. Redact private session content.
     validations:
       required: true

@@ -14,6 +14,20 @@ body:
       label: Proposed solution
     validations:
       required: true
+  - type: input
+    id: interface
+    attributes:
+      label: Command or keys you'd expect
+      placeholder: grove --sort recent, press s to sort
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checks that prove it's done, one per line.
+      value: |
+        - [ ]
+    validations:
+      required: true
   - type: textarea
     id: alternatives
     attributes:
