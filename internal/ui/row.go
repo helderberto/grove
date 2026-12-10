@@ -42,7 +42,7 @@ func (m Model) renderRow(it Item, selected bool, width int) string {
 	text := m.theme.highlight(label, idx, &base)
 	used := len([]rune(label))
 	desc, descIdx := it.Session.FirstPrompt, it.Prompt
-	if it.Session.Title != "" {
+	if it.Session.Title != "" && (len(it.Title) > 0 || len(it.Prompt) == 0) {
 		desc, descIdx = it.Session.Title, it.Title
 	}
 	if rest := room - used - 1; rest > 0 && desc != "" {

@@ -44,7 +44,7 @@ func sessionPreview(it Item, o previewOptions) string {
 	active := s.LastActive.Local().Format("2006-01-02 15:04") + " (" + relativeTime(o.Now, s.LastActive) + ")"
 	var lines []string
 	if s.Title != "" {
-		lines = append(lines, field("Title", s.Title, it.Title))
+		lines = append(lines, field("Title", oneLine(s.Title), it.Title))
 	}
 	lines = append(lines,
 		field("Repo", s.Repo, it.Repo),

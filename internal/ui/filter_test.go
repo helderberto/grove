@@ -97,6 +97,7 @@ func TestFilterTranscriptWords(t *testing.T) {
 }
 
 func TestFilterMatchesTitle(t *testing.T) {
+	t.Parallel()
 	list := append([]session.Session{{ID: "5", Repo: "api", Title: "Movimentra PR", FirstPrompt: "/effort"}}, fixtures...)
 	items := Filter(list, FilterOptions{Query: "movi"})
 	require.Equal(t, []string{"5"}, ids(items))

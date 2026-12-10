@@ -58,9 +58,9 @@ func parseFile(path string) (session.Session, bool) {
 		}
 		switch {
 		case l.Type == "ai-title":
-			aiTitle = l.AITitle
+			aiTitle = cmp.Or(l.AITitle, aiTitle)
 		case l.Type == "agent-name":
-			agentName = l.AgentName
+			agentName = cmp.Or(l.AgentName, agentName)
 		case carriesContext(l.Type):
 			apply(&s, l)
 		}

@@ -52,6 +52,7 @@ func TestParseFileTitle(t *testing.T) {
 	}{
 		{"none", []string{prompt}, ""},
 		{"ai title, latest wins", []string{`{"type":"ai-title","aiTitle":"Old"}`, prompt, `{"type":"ai-title","aiTitle":"Fix login"}`}, "Fix login"},
+		{"empty ai title keeps earlier", []string{`{"type":"ai-title","aiTitle":"Fix login"}`, prompt, `{"type":"ai-title","aiTitle":""}`}, "Fix login"},
 		{"agent name beats ai title", []string{`{"type":"agent-name","agentName":"PR #259"}`, `{"type":"ai-title","aiTitle":"Fix login"}`, prompt}, "PR #259"},
 	}
 	for _, c := range cases {

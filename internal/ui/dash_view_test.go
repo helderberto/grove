@@ -89,6 +89,7 @@ func borderBefore(view, title string) string {
 }
 
 func TestDashSessionRowShowsTitle(t *testing.T) {
+	t.Parallel()
 	trees := sampleTrees()
 	trees[0].Sessions[0].Title = "Parser rewrite"
 	d := NewDash(trees, DashOptions{Now: func() time.Time { return time.Date(2026, 1, 3, 3, 0, 0, 0, time.UTC) }})
