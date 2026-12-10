@@ -136,6 +136,33 @@ func TestSortByRecent(t *testing.T) {
 	assert.Equal(t, "new", list[0].ID)
 }
 
+func TestSortByRecentPutsRunsThatNeedYouFirst(t *testing.T) {
+	now := time.Now()
+	list := []Session{
+		{ID: "new", LastActive: now},
+		{ID: "running", Run: "running", LastActive: now.Add(-time.Minute)},
+		{ID: "failed", Run: "failed", LastActive: now.Add(-2 * time.Hour)},
+		{ID: "blocked", Run: "blocked", LastActive: now.Add(-time.Hour)},
+	}
+	SortByRecent(list)
+	ids := make([]string, 0, len(list))
+	for _, s := range list {
+		ids = append(ids, s.ID)
+	}
+	assert.Equal(t, []string{"blocked", "failed", "new", "running"}, ids)
+}
+
+func TestNeedsYou(t *testing.T) {
+	t.Parallel()
+	cases := map[string]bool{"blocked": true, "failed": true, "running": false, "done": false, "": false}
+	for run, want := range cases {
+		t.Run(run, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, want, Session{Run: run}.NeedsYou())
+		})
+	}
+}
+
 func TestCollapse(t *testing.T) {
 	got := CollapseText("  hello \n\t world  ", 200)
 	assert.Equal(t, "hello world", got)
