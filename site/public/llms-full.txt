@@ -129,7 +129,7 @@ repo:api age:>30d rotate  # api sessions idle over 30 days matching "rotate"
 
 `file:<text>` keeps sessions that edited a file whose path contains the text. The preview lists those files (relative to the session folder, first 8, then `+N more`) for Claude and Codex sessions. Transcript search covers the first 16 KB of each conversation for Claude, Codex and Gemini sessions; Copilot and Grok match on metadata only.
 
-Claude Code sessions show their title in the list: a background agent's name, or else the title Claude gave the session. Without one, the list shows the first prompt. The preview of a background agent (`claude agents`) also shows its run state, such as `background, done`.
+Claude Code sessions show their title in the list: a background agent's name, or else the title Claude gave the session. Without one, the list shows the first prompt. The preview of a background agent (`claude agents`) also shows its run state as Claude last recorded it, such as `background, done`. If your search matches only the first prompt, the row shows the prompt.
 
 Favorites are stored in `~/.config/grove/favorites`, one session ID per line.
 

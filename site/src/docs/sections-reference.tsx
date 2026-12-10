@@ -70,8 +70,9 @@ export function SectionsReference() {
       <p>
         Claude Code sessions show their title in the list: a background agent’s name, or else the
         title Claude gave the session. Without one, the list shows the first prompt. The preview of
-        a background agent (<code>claude agents</code>) also shows its run state, such as{' '}
-        <code>background, done</code>.
+        a background agent (<code>claude agents</code>) also shows its run state as Claude last
+        recorded it, such as <code>background, done</code>. If your search matches only the first
+        prompt, the row shows the prompt.
       </p>
       <p>
         An unknown field, such as <code>foo:bar</code>, is treated as plain text. So is a malformed
