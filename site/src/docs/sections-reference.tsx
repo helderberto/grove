@@ -41,7 +41,7 @@ export function SectionsReference() {
 
       <h2 id="filtering">Filtering</h2>
       <p>
-        Free text fuzzy-matches the repo, worktree, branch, first prompt and last prompt, and
+        Free text fuzzy-matches the repo, worktree, branch, title, first prompt and last prompt, and
         highlights the match. Spaces are ignored. Field terms narrow the list first, as
         case-insensitive substrings:
       </p>
@@ -66,6 +66,12 @@ export function SectionsReference() {
       <p>
         The preview also lists the files a session edited, relative to its folder, with a{' '}
         <code>+N more</code> when the list is long. Claude and Codex sessions have it.
+      </p>
+      <p>
+        Claude Code sessions show their title in the list: a background agent’s name, or else the
+        title Claude gave the session. Without one, the list shows the first prompt. The preview of
+        a background agent (<code>claude agents</code>) also shows its run state, such as{' '}
+        <code>background, done</code>.
       </p>
       <p>
         An unknown field, such as <code>foo:bar</code>, is treated as plain text. So is a malformed

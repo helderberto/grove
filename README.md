@@ -118,7 +118,7 @@ Enter does `cd` to the session's directory, then replaces grove with the agent's
 | `,`                  | Open settings (typed into the filter when it has text) |
 | `Esc`, `Ctrl-c`      | Quit                    |
 
-The filter fuzzy-matches repo, worktree, branch, first and last prompt. Every word you type must also appear in the session's messages (user and assistant text, case-insensitive), so you can find a session by something said in it. Metadata matches rank first, transcript-only matches after, and the preview shows a snippet around the first hit. Narrow it with field terms, matched as case-insensitive substrings:
+The filter fuzzy-matches repo, worktree, branch, title, first and last prompt. Every word you type must also appear in the session's messages (user and assistant text, case-insensitive), so you can find a session by something said in it. Metadata matches rank first, transcript-only matches after, and the preview shows a snippet around the first hit. Narrow it with field terms, matched as case-insensitive substrings:
 
 ```
 repo:sandwright fix     # sandwright sessions matching "fix"
@@ -130,6 +130,8 @@ repo:api age:>30d rotate  # api sessions idle over 30 days matching "rotate"
 `age:<2h` keeps sessions active less than 2 hours ago, `age:>4w` keeps those idle for more than 4 weeks. Units: `m` minutes, `h` hours, `d` days, `w` weeks. A malformed value (`age:abc`, `age:7d`, `age:<`) is treated as plain text, like an unknown field.
 
 `file:<text>` keeps sessions that edited a file whose path contains the text. The preview lists those files (relative to the session folder, first 8, then `+N more`) for Claude and Codex sessions. Transcript search covers the first 16 KB of each conversation for Claude, Codex and Gemini sessions; Copilot and Grok match on metadata only.
+
+Claude Code sessions show their title in the list: a background agent's name, or else the title Claude gave the session. Without one, the list shows the first prompt. The preview of a background agent (`claude agents`) also shows its run state, such as `background, done`.
 
 Favorites are stored in `~/.config/grove/favorites`, one session ID per line.
 
@@ -330,7 +332,7 @@ Four read-only tools:
 
 | Tool | What it does |
 | --- | --- |
-| `search_sessions` | Search with the picker's query syntax (`repo:`, `agent:`, `branch:`, `file:`, `age:`, free text including transcript text). Takes `query`, `include_gone` and `limit` (default 20, max 100). Returns id, agent, repo, worktree, branch, directory, status, last activity, first and last prompt, files touched and the resume command. |
+| `search_sessions` | Search with the picker's query syntax (`repo:`, `agent:`, `branch:`, `file:`, `age:`, free text including transcript text). Takes `query`, `include_gone` and `limit` (default 20, max 100). Returns id, agent, repo, worktree, branch, directory, status, last activity, title, run state, first and last prompt, files touched and the resume command. |
 | `read_session` | Read one session's user and assistant turns plus the files it touched. Takes `id`, `max_chars` (default 60000) and `offset`; a truncated page returns `next_offset`. Transcripts exist for Claude, Codex and Gemini. Other agents return their metadata and a note. |
 | `sessions_for_file` | Sessions that touched a file, newest first. Takes an absolute `path`, or a relative one with `repo`. |
 | `hotspots` | Files ranked by how many distinct sessions touched them. Takes optional `repo`, `age` (such as `30d`) and `limit`. |
@@ -371,7 +373,7 @@ Cursor, in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 
 ## How it works
 
-1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl`, `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`) and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), and recognizes every linked git worktree. grove finds the nearest `.git` above the session's directory. A `.git` folder is the main checkout. A `.git` file points at the main checkout, so the session joins that repo as a worktree named after its folder. This covers `git worktree add`, `claude --worktree <name>` and tools like sandwright, wherever the worktree lives.
+1. **Discovery.** grove reads `~/.claude/projects/*/*.jsonl`, `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`) and `~/.gemini/tmp/*/chats/session-*.jsonl` (or `$GEMINI_CLI_HOME/.gemini`), plus `~/.claude/jobs/*/state.json` for background agents' run state, and recognizes every linked git worktree. grove finds the nearest `.git` above the session's directory. A `.git` folder is the main checkout. A `.git` file points at the main checkout, so the session joins that repo as a worktree named after its folder. This covers `git worktree add`, `claude --worktree <name>` and tools like sandwright, wherever the worktree lives.
 2. **Live or gone.** A session is `live` if its working directory still exists, `gone` otherwise. Gone sessions stay hidden until you pass `--all` or press `Ctrl-a`. With the folder deleted, grove can no longer ask git, so it recognizes worktrees only under `.claude/worktrees/<name>`, `.sandwright/worktrees/<name>` and the older `.sandcastle/worktrees/<name>`.
 3. **Resume.** grove changes to the session's directory and replaces itself with the agent's resume command through `exec`. No wrapper process stays behind.
 

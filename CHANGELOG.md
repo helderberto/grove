@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Claude Code sessions show their title in the list and preview, and the filter matches it: a background agent's name, or else the title Claude gave the session.
+- The preview of a background agent (`claude agents`) shows its run state, such as `background, done`. `search_sessions` in `grove mcp` returns `title` and `run`.
+
 ## [0.9.0] - 2026-12-10
 
 ### Added
