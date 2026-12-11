@@ -1,6 +1,10 @@
 import { Arrow, ArrowHeads, Box, Drawing, Label } from './diagram-parts';
 
-export function LearningStacked({ label }: Readonly<{ label: string }>) {
+interface LearningStackedProps {
+  label: string;
+}
+
+export function LearningStacked({ label }: Readonly<LearningStackedProps>) {
   return (
     <Drawing label={label} viewBox="0 0 352 584" variant="stacked">
       <ArrowHeads prefix="learns" />

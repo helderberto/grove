@@ -4,7 +4,11 @@ interface Props {
   size?: number;
 }
 
-function Stroke({ size = 20, children }: Readonly<Props & { children: ReactNode }>) {
+interface StrokeProps extends Props {
+  children: ReactNode;
+}
+
+function Stroke({ size = 20, children }: Readonly<StrokeProps>) {
   return (
     <svg
       width={size}

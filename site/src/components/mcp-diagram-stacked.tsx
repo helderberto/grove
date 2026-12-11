@@ -1,7 +1,11 @@
 import styles from './diagram.module.css';
 import { Arrow, ArrowHeads, Box, Drawing, Label } from './diagram-parts';
 
-export function McpStacked({ label }: Readonly<{ label: string }>) {
+interface McpStackedProps {
+  label: string;
+}
+
+export function McpStacked({ label }: Readonly<McpStackedProps>) {
   return (
     <Drawing label={label} viewBox="0 0 352 624" variant="stacked">
       <ArrowHeads prefix="mcps" />

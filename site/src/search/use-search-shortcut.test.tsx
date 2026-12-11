@@ -1,13 +1,17 @@
 import { useSearchShortcut } from './use-search-shortcut';
 import { render } from '@/lib/testing-library';
 
-function Probe({ onOpen }: Readonly<{ onOpen: () => void }>) {
+interface ProbeProps {
+  onOpen: () => void;
+}
+
+function Probe({ onOpen }: Readonly<ProbeProps>) {
   useSearchShortcut(onOpen);
   return (
     <>
       <input aria-label="field" />
       <textarea aria-label="notes" />
-      <button>plain</button>
+      <button type="button">plain</button>
     </>
   );
 }

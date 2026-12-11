@@ -2,18 +2,20 @@ import { useRef } from 'react';
 import { useDismiss } from './use-dismiss';
 import { render, screen } from '@/lib/testing-library';
 
-function Probe({
-  onDismiss,
-  active = true,
-}: Readonly<{ onDismiss: () => void; active?: boolean }>) {
+interface ProbeProps {
+  onDismiss: () => void;
+  active?: boolean;
+}
+
+function Probe({ onDismiss, active = true }: Readonly<ProbeProps>) {
   const ref = useRef<HTMLDivElement>(null);
   useDismiss({ ref, active, onDismiss });
   return (
     <>
       <div ref={ref}>
-        <button>inside</button>
+        <button type="button">inside</button>
       </div>
-      <button>outside</button>
+      <button type="button">outside</button>
     </>
   );
 }
