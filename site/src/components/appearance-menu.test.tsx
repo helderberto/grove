@@ -61,7 +61,7 @@ describe('AppearanceMenu', () => {
     const { user } = render(
       <>
         <AppearanceMenu />
-        <button>elsewhere</button>
+        <button type="button">elsewhere</button>
       </>,
     );
     await user.click(trigger('Appearance: System'));

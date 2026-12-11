@@ -1,3 +1,4 @@
+import { runInThisContext } from 'node:vm';
 import docs from '#/site/docs/index.html?raw';
 import landing from '#/site/index.html?raw';
 import { appearanceKey, themeColors } from '@/lib/appearance';
@@ -6,7 +7,7 @@ import { stubColorScheme } from '@/lib/media-stub';
 const inline = (html: string) => /<script>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '';
 
 function run(html: string) {
-  new Function(inline(html))();
+  runInThisContext(inline(html));
 }
 
 describe.each([

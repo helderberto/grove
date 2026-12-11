@@ -9,9 +9,15 @@ function Probe() {
       <p>
         {appearance}/{scheme}
       </p>
-      <button onClick={() => setAppearance('light')}>light</button>
-      <button onClick={() => setAppearance('dark')}>dark</button>
-      <button onClick={() => setAppearance('system')}>system</button>
+      <button type="button" onClick={() => setAppearance('light')}>
+        light
+      </button>
+      <button type="button" onClick={() => setAppearance('dark')}>
+        dark
+      </button>
+      <button type="button" onClick={() => setAppearance('system')}>
+        system
+      </button>
     </>
   );
 }
