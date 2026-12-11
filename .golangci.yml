@@ -5,6 +5,13 @@ linters:
   default: standard
   enable:
     - bodyclose
+    - containedctx
+    - contextcheck
+    - errname
+    - gochecknoinits
+    - nakedret
+    - nilnil
+    - sloglint
     - errorlint
     - gocritic
     - gosec
@@ -22,6 +29,13 @@ linters:
     - unparam
     - usestdlibvars
   settings:
+    revive:
+      enable-default-rules: true
+      rules:
+        - name: deep-exit
+    sloglint:
+      no-mixed-args: true
+      context: scope
     nolintlint:
       require-explanation: true
       require-specific: true
