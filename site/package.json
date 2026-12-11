@@ -6,6 +6,7 @@
   "engines": {
     "node": "26.x"
   },
+  "packageManager": "pnpm@12.25.1",
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && node scripts/prerender.mjs",
@@ -23,7 +24,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@helderberto/eslint-config": "0.4.0",
+    "@helderberto/eslint-config": "0.6.1",
     "@helderberto/prettier-config": "0.1.1",
     "@helderberto/tsconfig": "0.2.0",
     "@helderberto/vite-config": "0.1.1",
