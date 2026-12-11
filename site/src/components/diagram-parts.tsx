@@ -63,7 +63,11 @@ export function Box({
 
 export const headId = (prefix: string, tone: 'plain' | 'accent') => `${prefix}-head-${tone}`;
 
-export function ArrowHeads({ prefix }: Readonly<{ prefix: string }>) {
+interface ArrowHeadsProps {
+  prefix: string;
+}
+
+export function ArrowHeads({ prefix }: Readonly<ArrowHeadsProps>) {
   return (
     <defs>
       <marker
@@ -166,10 +170,12 @@ export function Drawing({ label, viewBox, variant, children }: Readonly<DrawingP
   );
 }
 
-export function Figure({
-  caption,
-  children,
-}: Readonly<{ caption: string; children: React.ReactNode }>) {
+interface FigureProps {
+  caption: string;
+  children: React.ReactNode;
+}
+
+export function Figure({ caption, children }: Readonly<FigureProps>) {
   return (
     <figure className={styles.figure}>
       {children}

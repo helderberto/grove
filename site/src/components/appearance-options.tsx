@@ -12,7 +12,12 @@ export const appearanceOptions: readonly AppearanceOption[] = [
   { value: 'dark', label: 'Dark' },
 ];
 
-export function AppearanceIcon({ value, size }: Readonly<{ value: Appearance; size?: number }>) {
+interface AppearanceIconProps {
+  value: Appearance;
+  size?: number;
+}
+
+export function AppearanceIcon({ value, size }: Readonly<AppearanceIconProps>) {
   if (value === 'light') {
     return <SunIcon size={size} />;
   }

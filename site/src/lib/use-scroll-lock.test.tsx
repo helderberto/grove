@@ -1,7 +1,11 @@
 import { useScrollLock } from './use-scroll-lock';
 import { render } from '@/lib/testing-library';
 
-function Probe({ locked }: Readonly<{ locked: boolean }>) {
+interface ProbeProps {
+  locked: boolean;
+}
+
+function Probe({ locked }: Readonly<ProbeProps>) {
   useScrollLock(locked);
   return null;
 }

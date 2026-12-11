@@ -6,7 +6,11 @@ import { render, screen } from '@/lib/testing-library';
 const nord = themes.find((t) => t.name === 'nord');
 const branch = themes.find((t) => t.name === 'branch');
 
-function Probe({ theme }: Readonly<{ theme: NonNullable<typeof nord> }>) {
+interface ProbeProps {
+  theme: NonNullable<typeof nord>;
+}
+
+function Probe({ theme }: Readonly<ProbeProps>) {
   const ref = useRef<HTMLDivElement>(null);
   useThemeVars(ref, theme);
   return <div ref={ref} data-testid="box" />;

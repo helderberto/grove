@@ -24,7 +24,11 @@ export function NavLinks({ docs, onNavigate }: Readonly<Props>) {
   );
 }
 
-export function GitHubLink({ labelled }: Readonly<{ labelled?: boolean }>) {
+interface GitHubLinkProps {
+  labelled?: boolean;
+}
+
+export function GitHubLink({ labelled }: Readonly<GitHubLinkProps>) {
   return (
     <a
       href={links.repo}
