@@ -66,7 +66,7 @@ make lint      # gofmt, go vet, golangci-lint
 make install   # install grove locally
 ```
 
-CI (`.github/workflows/ci.yml`) runs these checks:
+CI (`.github/workflows/ci.yml`, proposed in [docs/proposals/github](docs/proposals/github/README.md) until a maintainer applies it) runs these checks:
 
 | Job | Runs | On |
 | --- | --- | --- |
