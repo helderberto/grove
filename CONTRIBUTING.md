@@ -90,12 +90,12 @@ The website lives in `site/` (React + Vite, deployed on Vercel):
 
 ```bash
 cd site
-npm ci
-npm run dev         # local server
-npm test            # vitest
-npm run typecheck   # tsc
-npm run lint        # eslint, @helderberto/eslint-config
-npm run format      # prettier, @helderberto/prettier-config
+pnpm install
+pnpm dev            # local server
+pnpm test           # vitest
+pnpm typecheck      # tsc
+pnpm lint           # eslint, @helderberto/eslint-config
+pnpm format         # prettier, @helderberto/prettier-config
 ```
 
 After changing `README.md` or `CONTRIBUTING.md`, run `make site-docs` so `llms-full.txt` stays current. `make test` fails until you do.
