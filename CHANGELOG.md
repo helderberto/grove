@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `v` in `grove dash` shows the selected worktree's diff (`git diff HEAD`) in your git pager, such as delta. Quit the pager to return.
+- `v` in `grove dash`, on a worktree with changes, shows its diff (`git diff HEAD`) in your git pager, such as delta. Quit the pager to return.
 
 ## [0.10.0] - 2026-12-10
 
