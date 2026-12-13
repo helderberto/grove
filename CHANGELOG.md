@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-13
+
 ### Added
 
 - `v` in `grove dash`, on a worktree with changes, shows its diff (`git diff HEAD`) in your git pager, such as delta. Quit the pager to return.
@@ -111,7 +113,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Built-in themes with live preview, and custom themes.
 - Optional vim keymap, Nerd Font icons and a help overlay.
 
-[Unreleased]: https://github.com/helderberto/grove/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/helderberto/grove/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/helderberto/grove/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/helderberto/grove/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/helderberto/grove/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/helderberto/grove/compare/v0.7.0...v0.8.0
