@@ -14,7 +14,7 @@ import (
 
 func TestDashViewRenders(t *testing.T) {
 	out := newDash().View()
-	for _, want := range []string{"1 Trees", "2 Sessions", "Preview", "grove", "grove/feat", "empty", "fix parser", "tune prompt", "Repo", "First prompt", "id-1", "resume"} {
+	for _, want := range []string{"1 Trees", "2 Sessions", "Preview", "grove", "grove/feat", "empty", "fix parser", "tune prompt", "Repo", "First prompt", "id-1", "resume", "v diff"} {
 		assert.Contains(t, out, want)
 	}
 	lines := strings.Split(out, "\n")

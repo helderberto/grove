@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"os/exec"
 	"os/signal"
 	"runtime/debug"
 	"syscall"
@@ -68,6 +69,7 @@ func main() {
 				Status: func(dir string) (git.Status, error) { return git.ReadStatus(ctx, dir) },
 				Remove: func(t git.Tree) error { return git.Remove(ctx, t) },
 				Dirty:  func(path string) bool { return git.Dirty(ctx, path) },
+				Diff:   func(dir string) *exec.Cmd { return git.DiffCmd(ctx, dir) },
 			}), ui.ProgramOptions(false)...)
 			return cli.DashResult{Session: d.Chosen(), Search: d.Search()}, err
 		},

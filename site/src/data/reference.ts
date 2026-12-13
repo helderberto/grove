@@ -105,6 +105,10 @@ export const dashKeys: readonly Row[] = [
     'd',
     'Remove a linked worktree with git worktree remove, after a y/N confirm. The main checkout stays',
   ],
+  [
+    'v',
+    'On a worktree with changes: show its diff (git diff HEAD) in your git pager, such as delta',
+  ],
   ['/', 'Open the fuzzy picker'],
   ['q, Esc, Ctrl-c', 'Quit'],
 ];

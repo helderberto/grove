@@ -27,6 +27,10 @@ describe('search', () => {
     expect(titles('worktree remove')).toContain('d');
   });
 
+  it('finds the dashboard diff key', () => {
+    expect(titles('worktree diff')).toContain('v');
+  });
+
   it('requires every word to match', () => {
     expect(titles('zzzz flags')).toEqual([]);
   });

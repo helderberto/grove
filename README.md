@@ -190,6 +190,7 @@ Filter mode:
 | `j` / `k`, `↑` / `↓` | Move within the panel          |
 | `Enter`              | On a tree: focus Sessions. On a session: resume it |
 | `d`                  | On a linked worktree: remove it (`git worktree remove`, after `y/N` confirm). The main checkout stays |
+| `v`                  | On a worktree with changes: show its diff (`git diff HEAD`) in your git pager, such as delta |
 | `/`                  | Open the fuzzy picker          |
 | `q`, `Esc`, `Ctrl-c` | Quit                           |
 
