@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"os/exec"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -23,6 +24,7 @@ type DashOptions struct {
 	Status func(dir string) (git.Status, error)
 	Remove func(git.Tree) error
 	Dirty  func(path string) bool
+	Diff   func(dir string) *exec.Cmd
 }
 
 type Dash struct {
@@ -39,6 +41,7 @@ type Dash struct {
 	confirm       *confirmRemove
 	remove        func(git.Tree) error
 	dirty         func(path string) bool
+	diff          func(dir string) *exec.Cmd
 	readStatus    func(dir string) (git.Status, error)
 	git           statusMsg
 }
@@ -52,7 +55,7 @@ func NewDash(trees []git.Tree, opts DashOptions) Dash {
 	if theme.Name == "" {
 		theme = Branch
 	}
-	return Dash{trees: trees, icons: IconSet(opts.Icons), now: now, theme: theme, remove: opts.Remove, dirty: opts.Dirty, readStatus: opts.Status}
+	return Dash{trees: trees, icons: IconSet(opts.Icons), now: now, theme: theme, remove: opts.Remove, dirty: opts.Dirty, diff: opts.Diff, readStatus: opts.Status}
 }
 
 func (d Dash) Chosen() *session.Session { return d.chosen }
@@ -102,6 +105,8 @@ func (d Dash) handleKey(k string) (Dash, tea.Cmd) {
 		return d.enter()
 	case "d":
 		return d.openRemove(), nil
+	case "v":
+		return d, d.openDiff()
 	}
 	return d, nil
 }
